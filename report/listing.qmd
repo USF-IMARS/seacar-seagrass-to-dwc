@@ -1,0 +1,9 @@
+---
+title: "Datasets"
+description: "One review page per SEACAR seagrass dataset processed into a Darwin Core Archive."
+listing:
+  contents: reports
+  type: grid
+  fields: [title, description, date]
+  sort: "date desc"
+---

@@ -1,0 +1,34 @@
+# pinned explicitly: default jupyter kernel autodiscovery can pick a stale
+# kernelspec from an unrelated environment (bit the parent repo) -- see README
+jupyter: python3
+
+project:
+  type: website
+  pre-render:
+  - generate_reports.py    # emits reports/<dataset_id>.qmd for every bundled dataset
+  render:
+  - index.qmd
+  - across.qmd
+  - reports/*.qmd
+  - listing.qmd
+
+website:
+  title: "SEACAR Seagrass to Darwin Core"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: listing.qmd
+        text: Datasets
+      - href: across.qmd
+        text: Across datasets
+    right:
+      - icon: github
+        href: https://github.com/7yl4r/seacar-seagrass-to-dwc
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-fold: true
+    code-summary: "Show code"

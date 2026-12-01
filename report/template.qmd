@@ -1,0 +1,266 @@
+---
+title: "__TITLE__"
+description: "__DESCRIPTION__"
+date: "__DATE__"
+---
+
+<!--
+Filled in per-dataset by generate_reports.py (a pre-render step, see
+_quarto.yml). This page is THE review surface for one dataset: it renders
+from report/bundles/<id>/ (small deterministic JSONs written by
+report_bundle.py after every pipeline stage) plus the human-editable
+write-ups. Nothing here re-fetches SEACAR, queries WoRMS, re-runs a
+transform, or calls an AI -- render is cheap, offline, and re-runnable
+after any edit.
+-->
+
+```{python}
+#| label: setup
+#| echo: false
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from seacar_seagrass_to_dwc.reviewable_docs import read_reviewable_doc, review_badge
+
+dataset_id = "__PROGRAM_ID__"  # baked in by generate_reports.py
+bundle = Path("../bundles") / dataset_id
+repo = Path("../..")
+
+meta = json.loads((bundle / "report_meta.json").read_text())
+agg = json.loads((bundle / "aggregates.json").read_text())
+state = json.loads((bundle / "review_state.json").read_text())
+profile = json.loads((bundle / "raw_data_profile.json").read_text()) if (bundle / "raw_data_profile.json").exists() else {}
+tprofile = json.loads((bundle / "transform_profile.json").read_text()) if (bundle / "transform_profile.json").exists() else {}
+```
+
+```{python}
+#| output: asis
+#| echo: false
+stage = state.get("stage") or "not started"
+STAGE_LABEL = {
+    "fetched": "① fetched", "transformed": "② transformed",
+    "archived": "③ archived", "not started": "⬚ not started",
+}
+print(f"**Stage: {STAGE_LABEL.get(stage, stage)}** · ")
+rv = state["reviewed"]
+parts = []
+for label, key in [("summary", "summary"), ("transformation", "transformation"), ("archive summary", "archive_summary")]:
+    s = rv[key]
+    parts.append(f"{label}: {'✅' if s['reviewed'] else ('⚠️ drafted' if s['drafted'] else '—')}")
+print(" · ".join(parts))
+```
+
+## About this dataset
+
+```{python}
+#| output: asis
+#| echo: false
+print(f"**Organization:** {meta.get('organization', '')}\n")
+if meta.get("managed_areas"):
+    print(f"**Managed area(s):** {', '.join(meta['managed_areas'])}\n")
+if meta.get("habitat"):
+    print(f"**Habitat:** {meta['habitat']}\n")
+print(f"**Source:** [{meta['source_download_url']}]({meta['source_download_url']})\n")
+if meta.get("citation"):
+    print(f"> {meta['citation']}")
+```
+
+## Raw data summary
+
+*AI-drafted, human-editable. Edit `datasets/__PROGRAM_ID__/summary.md`
+directly -- this section just renders it.*
+
+```{python}
+#| output: asis
+#| echo: false
+fm, body = read_reviewable_doc(repo / "datasets" / dataset_id / "summary.md")
+print(review_badge(fm))
+print()
+print(body or "_(nothing drafted yet)_")
+```
+
+### Raw data profile
+
+Deterministic, code-computed -- not AI-generated, recomputed every fetch run.
+
+```{python}
+#| output: asis
+#| echo: false
+if profile:
+    print(f"- **{profile['row_count']:,}** raw rows, **{profile['n_program_locations']}** stations, "
+          f"**{profile['n_species_ids']}** distinct SpeciesIDs")
+    dr = profile.get("sample_date_range") or {}
+    if dr.get("start"):
+        print(f"- sample dates: {dr['start']} to {dr['end']}")
+    flags = profile.get("qaqc_flag_counts") or {}
+    if flags:
+        print("- QAQC flags: " + ", ".join(f"`{k}` ({v:,})" for k, v in list(flags.items())[:8]))
+    if profile.get("unresolved_species"):
+        ids = ", ".join(f"{s['species_id']} ({s.get('common_identifier')})" for s in profile["unresolved_species"])
+        print(f"\n> ⚠️ **{len(profile['unresolved_species'])} SpeciesID(s) missing from Ref_Species entirely**: {ids}")
+    if profile.get("non_taxon_species"):
+        ids = ", ".join(f"{s['species_id']} ({s.get('common_identifier')})" for s in profile["non_taxon_species"])
+        print(f"\n- non-taxon placeholder codes (become event-level facts, not occurrences): {ids}")
+    params = profile.get("parameters") or []
+    if params:
+        rows = [{"ParameterID": p["parameter_id"], "rows": p["rows"], "name": p["name"], "units": p.get("units") or ""} for p in params]
+        print("\n**Parameters in the raw data:**\n")
+        print(pd.DataFrame(rows).to_markdown(index=False))
+else:
+    print("_(not fetched yet)_")
+```
+
+## Coverage
+
+```{python}
+#| echo: false
+counts = agg.get("counts") or {}
+epy = agg.get("events_per_year") or {}
+stations = agg.get("stations") or []
+if epy:
+    fig, ax = plt.subplots(figsize=(7, 3))
+    ax.bar(list(epy.keys()), list(epy.values()))
+    ax.set_title("Events per year")
+    ax.set_ylabel("events")
+    plt.xticks(rotation=45, ha="right")
+    plt.show()
+else:
+    print("_(no transformed events yet)_")
+
+if stations:
+    fig, ax = plt.subplots(figsize=(5, 5))
+    ax.scatter([s["lon"] for s in stations], [s["lat"] for s in stations], s=8, alpha=0.5)
+    ax.set_xlabel("longitude"); ax.set_ylabel("latitude")
+    ax.set_title("Event station locations -- sanity-check against the managed area(s) above")
+    ax.set_aspect("equal")
+    plt.show()
+```
+
+## Transformation
+
+*AI-drafted, human-editable. Edit `transformations/__PROGRAM_ID__/transformation.md`
+directly -- the mapping decisions and review checklist live there.*
+
+```{python}
+#| output: asis
+#| echo: false
+fm, body = read_reviewable_doc(repo / "transformations" / dataset_id / "transformation.md")
+print(review_badge(fm))
+print()
+print(body or "_(transform stage not run yet)_")
+```
+
+### What happened to the data
+
+```{python}
+#| output: asis
+#| echo: false
+if counts:
+    print(f"- **{counts.get('events', 0):,}** events, **{counts.get('occurrences', 0):,}** occurrences, "
+          f"**{counts.get('measurementOrFacts', 0):,}** measurements")
+for excl in (tprofile.get("exclusions") or [])[:20]:
+    if isinstance(excl, dict):
+        print(f"- excluded: {excl.get('reason', '?')} -- {excl.get('rows', excl.get('count', '?'))} row(s)")
+    else:
+        print(f"- excluded: {excl}")
+for w in (tprofile.get("warnings") or [])[:15]:
+    print(f"- warning: {w}")
+if not counts:
+    print("_(transform stage not run yet)_")
+```
+
+### Validation
+
+Deterministic contract checks (columns, keys, referential integrity) run after
+every AI transform attempt -- a transformation that fails these never reaches
+review.
+
+```{python}
+#| output: asis
+#| echo: false
+validation = agg.get("validation")
+if validation is None:
+    print("_(no archive built yet)_")
+else:
+    errs = validation.get("errors") or []
+    warns = validation.get("warnings") or []
+    counts_v = validation.get("counts") or {}
+    print(f"**{'✅ passed' if not errs else '❌ FAILED'}**"
+          + (f" -- {counts_v.get('events', 0):,} events, {counts_v.get('occurrences', 0):,} occurrences, "
+             f"{counts_v.get('measurementOrFacts', 0):,} measurements" if counts_v else ""))
+    for e in errs:
+        print(f"\n- ❌ {e}")
+    for w in warns:
+        print(f"\n- ⚠️ {w}")
+```
+
+## Species observed
+
+```{python}
+#| echo: false
+sp = agg.get("species_table") or []
+if sp:
+    (
+        pd.DataFrame(sp)
+        .rename(columns={"scientificName": "scientific name", "taxonRank": "rank",
+                         "scientificNameID": "WoRMS LSID", "occurrences": "occurrences",
+                         "events_present": "events present"})
+    )
+else:
+    print("_(no occurrences yet -- valid for mapping-only datasets)_")
+```
+
+## Measurement checks
+
+Validate transformed values against their documented method/scale. For
+Braun-Blanquet data, the class distribution below is the key check: reported
+`percentCover` values should sit at the documented class midpoints
+(0.1 / 0.5 / 2.5 / 15 / 38 / 63 / 88), with the raw class kept as provenance.
+
+```{python}
+#| echo: false
+mstats = agg.get("measurement_type_stats") or []
+if mstats:
+    display(pd.DataFrame(mstats))
+else:
+    print("_(no measurements yet)_")
+
+bb = agg.get("bb_class_counts") or {}
+for mtype, counts_by_value in bb.items():
+    fig, ax = plt.subplots(figsize=(6, 3))
+    vals = pd.Series({k: v for k, v in sorted(counts_by_value.items(), key=lambda kv: float(kv[0]) if kv[0] else 0)})
+    vals.plot(kind="bar", ax=ax)
+    ax.set_xlabel(mtype); ax.set_ylabel("count")
+    plt.xticks(rotation=0)
+    plt.show()
+```
+
+## Final Darwin Core Archive
+
+```{python}
+#| output: asis
+#| echo: false
+fm, body = read_reviewable_doc(repo / "archives" / dataset_id / "archive_summary.md")
+print(review_badge(fm))
+print()
+print(body or "_(archive not built yet -- build it after transformation review)_")
+print()
+print(f"Download the raw source data from the [SEACAR program page]({meta['source_download_url']}).")
+```
+
+## Human review & sign-off
+
+```{python}
+#| output: asis
+#| echo: false
+rows = []
+for label, key in [("summary.md", "summary"), ("transformation.md", "transformation"),
+                   ("archive_summary.md", "archive_summary")]:
+    s = state["reviewed"][key]
+    rows.append({"Write-up": label, "Reviewed": "yes" if s["reviewed"] else "no",
+                 "By": s["reviewed_by"] or "", "When": s["reviewed_at"] or ""})
+print(pd.DataFrame(rows).to_markdown(index=False))
+```

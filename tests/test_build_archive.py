@@ -1,0 +1,68 @@
+"""Archive build + validation on synthetic contract-valid tables."""
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from seacar_seagrass_to_dwc import build_archive, validate
+from tests.test_contract import _emof_frame, _event_frame, _occurrence_frame
+
+
+def _write_transformation(tmp_path: Path) -> Path:
+    output_dir = tmp_path / "transformations" / "570" / "output"
+    output_dir.mkdir(parents=True)
+    event = _event_frame()
+    occurrence = _occurrence_frame(list(event["eventID"]))
+    emof = _emof_frame(list(event["eventID"]), include_occurrence=True)
+    event.to_csv(output_dir / "event.csv", index=False)
+    occurrence.to_csv(output_dir / "occurrence.csv", index=False)
+    emof.to_csv(output_dir / "emof.csv", index=False)
+    (output_dir / "dataset.json").write_text(
+        '{"title": "Test Seagrass", "institution": "Test Org", "abstract": "A test.",'
+        ' "contacts": [{"name": "Jane Doe", "email": "jane@example.org"}],'
+        ' "methods": "Quadrat sampling."}'
+    )
+    return tmp_path / "transformations" / "570"
+
+
+def test_build_and_validate_roundtrip(tmp_path: Path):
+    transformation_dir = _write_transformation(tmp_path)
+    archive_dir = tmp_path / "archives" / "570" / "archive"
+    result = build_archive.build("570", transformation_dir, archive_dir)
+
+    assert result["record_counts"] == {"events": 2, "occurrences": 2, "measurementOrFacts": 2}
+    zip_path = Path(result["zip_path"])
+    assert zip_path.is_file()
+    with zipfile.ZipFile(zip_path) as zf:
+        assert set(zf.namelist()) == {
+            "event.txt", "occurrence.txt", "extendedmeasurementorfact.txt", "meta.xml", "eml.xml",
+        }
+
+    errors, warnings, counts = validate.validate_archive("570", archive_dir)
+    assert errors == []
+    assert counts == {"events": 2, "occurrences": 2, "measurementOrFacts": 2}
+
+
+def test_build_refuses_orphan_join(tmp_path: Path):
+    transformation_dir = _write_transformation(tmp_path)
+    orphan = _emof_frame(["urn:seacar:event:999:XX:2021-01-01:Q1"])
+    path = transformation_dir / "output" / "emof.csv"
+    orphan.to_csv(path, mode="a", header=False, index=False)
+
+    with pytest.raises(build_archive.ArchiveBuildError):
+        build_archive.build("570", transformation_dir, tmp_path / "archives" / "570" / "archive")
+
+
+def test_eml_has_title_and_counts(tmp_path: Path):
+    transformation_dir = _write_transformation(tmp_path)
+    archive_dir = tmp_path / "archives" / "570" / "archive"
+    build_archive.build("570", transformation_dir, archive_dir)
+
+    from lxml import etree
+    eml = etree.parse(str(archive_dir / "eml.xml")).getroot()
+    title = eml.find(".//{*}title")
+    assert title is not None and (title.text or "").strip() == "Test Seagrass"
+    comments = " ".join(
+        c.text for c in eml.iter(etree.Comment)
+    )
+    assert "events: 2" in comments

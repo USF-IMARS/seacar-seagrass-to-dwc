@@ -1,0 +1,210 @@
+# Darwin Core Archive target
+
+This repository turns each SEACAR seagrass dataset into its own Darwin Core
+Archive, using the **Event core + Occurrence extension + MeasurementOrFact
+extension** shape and the GOOS Seagrass Essential Ocean Variable data model
+where it applies (Duffy et al. 2026).
+
+The AI transform stage and the deterministic archive-building stage meet at
+this file and at `src/seacar_seagrass_to_dwc/contract.py` — the prompts,
+build script, validator, and tests all point here instead of redefining the
+target. Keep this document in sync with `contract.py`.
+
+## Pipeline contract
+
+```
+datasets/<dataset_id>/summary.md               # identity + human-reviewed raw-data summary
+data/raw/<dataset_id>/                         # fetched standardized export (deterministic)
+data/profile/<dataset_id>/                     # raw_data_profile.json, report_meta.json,
+                                               #   worms_lsids.json (deterministic)
+transformations/<dataset_id>/
+  transformation.md                            # human review document (AI-drafted)
+  transform.py                                 # deterministic, offline mapping code (AI-written)
+  output/
+    event.csv                                  # one row per event
+    occurrence.csv                             # one row per taxon occurrence
+    emof.csv                                   # one row per measurement/fact
+    dataset.json                               # EML/archive metadata
+    profile.json                               # counts, ranges, exclusions, warnings
+archives/<dataset_id>/
+  archive_summary.md                           # human review document for the archive
+  archive/
+    event.txt, occurrence.txt, extendedmeasurementorfact.txt
+    meta.xml, eml.xml, seacar-<dataset_id>-dwca.zip
+```
+
+The fetch stage creates the first two blocks. The AI transform stage creates
+the third (only after its outputs pass the contract validation in
+`ai.validate_outputs`). The archive stage builds the fourth, and refuses to
+run until a human sets `reviewed: true` in `transformation.md`.
+
+## Review front matter
+
+`transformation.md` and `archive_summary.md` both start with the same front
+matter. Only a human may change `reviewed` to `true`.
+
+```yaml
+---
+dataset_id: "570"
+generated_by: "<model or person>, <YYYY-MM-DD>"
+reviewed: false
+reviewed_by: null
+reviewed_at: null
+---
+```
+
+## Grain
+
+Choose the finest event grain the source data actually supports. Record the
+choice and the evidence for it in `transformation.md`.
+
+- **SEACAR quadrat data (the usual seagrass case)**: one Event = one quadrat
+  read at one station on one date:
+  `(ProgramID, ProgramLocationID, SampleDate, QuadIdentifier)`. Verify this
+  against the dataset before relying on it; transect programs may use a
+  different sample identifier.
+- **Discrete water column**: one Event = one sample at one station/date/depth.
+- **Continuous water column**: choose a defensible aggregation interval
+  (e.g. one Event per station per day) and document it.
+- **Acreage / mapping polygons**: one Event = one mapped area for one survey
+  date/year. If the source has no taxon-level rows, `occurrence.csv` may be
+  header-only — that is valid, say so in `transformation.md`.
+
+Never fabricate an event grain or an occurrence just to fill a table.
+
+## Table columns
+
+Columns must appear in exactly this order (`contract.py` is the source of
+truth). Empty values are empty strings.
+
+### `event.csv` (Event core)
+
+| Column | Guidance |
+|---|---|
+| `eventID` | Globally unique, stable, human-readable: `urn:seacar:event:<program_id>:<location>:<date>:<sample>` (dataset id included so archives can't collide). |
+| `eventDate` | ISO 8601 `YYYY-MM-DD`. Month/year-only sources use the documented first-of-month convention, recorded in `eventRemarks`. |
+| `year`, `month` | Integer year/month from `eventDate`. |
+| `samplingProtocol` | Method name/description (e.g. Braun-Blanquet quadrat, transect, aerial mapping). |
+| `sampleSizeValue` / `sampleSizeUnit` | Quadrat area, transect length, etc. |
+| `habitat` | Habitat classification from the source (e.g. `Submerged Aquatic Vegetation`). |
+| `decimalLatitude` / `decimalLongitude` | Decimal degrees, WGS84. Leave blank if the source has none — never guess. |
+| `geodeticDatum` | `WGS84` when coordinates are present. |
+| `countryCode` / `stateProvince` | `US` / `Florida` (or a more specific source value). |
+| `locality` | The managed area / water body name. Put the station/site/transect name in `eventRemarks`. |
+| `verbatimDepth` | Depth in metres if known; keep the raw unit in remarks. |
+| `eventRemarks` | Station/site, transect, quadrat, survey notes, date convention, QAQC flags. |
+
+### `occurrence.csv` (Occurrence extension)
+
+| Column | Guidance |
+|---|---|
+| `occurrenceID` | Globally unique, stable; nests the taxon under its event: `<eventID>:<SpeciesID>`. |
+| `eventID` | Must exist in `event.csv` (extension coreid). |
+| `basisOfRecord` | `HumanObservation` for field seagrass observations. |
+| `occurrenceStatus` | `present` / `absent` when the source records presence/absence; blank if unknown. **Keep absence records** for taxa that were checked for and not found. |
+| `scientificName` | Full scientific name. |
+| `scientificNameID` | WoRMS LSID where resolvable, e.g. `urn:lsid:marinespecies.org:taxname:208925`. Use the pipeline's pre-resolved cache at `data/profile/<id>/worms_lsids.json`; leave blank when unresolved and report it in `profile.json`. |
+| `taxonRank` | `species`, `genus`, `family`, etc. |
+| `kingdom`, `phylum`, `class`, `order`, `family`, `genus` | Higher classification from `Ref_Species`. |
+| `vernacularName` | Common name, if supplied. |
+| `taxonID` | Leave blank — do not invent an internal `urn:...` authority id. |
+| `occurrenceRemarks` | Drift/attached status, QAQC notes, source species code. |
+
+### `emof.csv` (MeasurementOrFact extension)
+
+| Column | Guidance |
+|---|---|
+| `measurementID` | Globally unique, stable; nests the parameter under its parent: `<eventID>:S<SpeciesID>:P<ParameterID>` (include the SpeciesID even for event-level facts — different non-taxon codes carry different facts). |
+| `eventID` | Must exist in `event.csv` (extension coreid). |
+| `occurrenceID` | Set for a taxon-level fact (must exist in `occurrence.csv`); blank for an event-level fact. |
+| `measurementType` | Controlled term, not a raw column header: `percentCover`, `canopyHeight`, `shootDensity`, `waterTemperature`, `salinity`, `dissolvedOxygen`, `pH`, `depth`, `secchiDepth`, etc. |
+| `measurementValue` | Numeric where possible; text only for a genuinely categorical fact. |
+| `measurementUnit` | Unit for the value (`percent`, `centimetre`, `count per square metre`, `degree Celsius`, `milligram per litre`, `metre`). |
+| `measurementMethod` | Method/provenance, e.g. `Braun-Blanquet cover-abundance scale`. |
+| `measurementRemarks` | Raw class/unit, QAQC description, other provenance. |
+
+### Presence/absence
+
+A Presence/Absence reading is never a MeasurementOrFact row. For a real taxon
+it sets `occurrenceStatus` (`1` → `present`, `0` → `absent`). For a
+non-taxon placeholder code there is no Occurrence to attach it to; document
+the choice and do not invent one.
+
+### Braun-Blanquet cover
+
+Report `percentCover` as the midpoint of the documented range; keep the raw
+class in `measurementMethod`/`measurementRemarks`:
+
+| Raw class | Reported `percentCover` midpoint |
+|---|---|
+| `0.1` (solitary, negligible) | `0.1` |
+| `0.5` (few, cover small) | `0.5` |
+| `1` (< 5%) | `2.5` |
+| `2` (5–25%) | `15` |
+| `3` (26–50%) | `38` |
+| `4` (51–75%) | `63` |
+| `5` (76–100%) | `88` |
+
+If a dataset uses a different documented scale, use its own ranges and say so.
+
+## Keys and referential integrity
+
+- `eventID` is the core id and join key for both extensions.
+- `occurrenceID` nests under an event; `measurementID` nests under whichever
+  parent it belongs to.
+- Keys must be stable across reruns: derive them from source fields, never
+  from row order, timestamps, or random values.
+- Every `eventID` in the extensions must exist in `event.csv`; every
+  non-blank `occurrenceID` in `emof.csv` must exist in `occurrence.csv`.
+- `eventID`, `occurrenceID`, `measurementID` must be unique in their tables.
+- Account for every source row: mapped, or listed in `profile.json`'s
+  `exclusions` with a reason.
+
+## Taxonomy
+
+- Prefer the `Ref_Species` sheet in the export's `SEACAR_Metadata.xlsx` — the
+  source's own WoRMS/Florida Plant Atlas reconciliation, offline.
+- `scientificNameID` comes from the pre-resolved cache
+  `data/profile/<id>/worms_lsids.json` (the fetch stage queried WoRMS once so
+  `transform.py` never needs the network). Leave blank when unresolved and
+  record it under `profile.json`'s `taxa.unresolved`.
+- Not every source species code is a taxon: aggregate/placeholder codes
+  ("Total seagrass", "No grass in quadrat", "Drift algae") become event-level
+  facts or remarks, never fabricated Occurrences.
+
+## `dataset.json`
+
+`build_archive.py` turns this into `eml.xml`. `title`, `institution`,
+`abstract`, `contacts`, and `methods` matter most; missing optional keys get
+sensible fallbacks, and coverage is computed from `event.csv` when absent.
+
+```json
+{
+  "title": "Charlotte Harbor Seagrass Monitoring",
+  "institution": "Florida Department of Environmental Protection (DEP)",
+  "citation": "Full citation...",
+  "abstract": "Short dataset description...",
+  "source_url": "https://data.florida-seacar.org/programs/details/570",
+  "contacts": [{"name": "Jane Doe", "role": "Point of contact", "email": "jane@example.org"}],
+  "methods": "Sampling and processing methods...",
+  "habitat": "Submerged Aquatic Vegetation",
+  "keywords": ["seagrass", "Charlotte Harbor"],
+  "license": "Data use statement...",
+  "geographic_coverage": {"west": -82.2, "east": -81.8, "south": 26.4, "north": 26.7},
+  "temporal_coverage": {"start": "2010-02-01", "end": "2025-09-01"}
+}
+```
+
+## `profile.json`
+
+Required keys: `record_counts`, `exclusions`, `warnings` (the AI stage's
+validation loop enforces these). Recommended: `input_files`, `date_range`,
+`coordinate_range`, `taxa` (`resolved`/`unresolved`), `parameters`
+(`mapped`/`unmapped`). This is the reviewer's quick check that the
+transformation saw the whole input and did not silently drop rows.
+
+## Archive validation
+
+`build_archive.py` refuses to build when referential-integrity checks fail;
+`validate.py` additionally checks `meta.xml`, `eml.xml`, and the zip
+contents. A build that fails validation is not ready to review.

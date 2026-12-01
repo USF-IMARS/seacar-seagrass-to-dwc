@@ -1,0 +1,32 @@
+---
+title: "SEACAR Seagrass to Darwin Core"
+---
+
+Florida SEACAR seagrass monitoring datasets, converted into **Darwin Core
+Archives** (Event core + Occurrence + MeasurementOrFact extensions, ready for
+IPT upload) and reviewed right here on this site.
+
+Each dataset goes through three stages:
+
+1. **Fetch** (deterministic) — the program's standardized export is
+   discovered on the SEACAR data portal, downloaded, parsed, and profiled;
+   taxonomy names are pre-resolved against WoRMS.
+2. **Transform** (AI-assisted) — an AI writes each dataset's own mapping code
+   and review document, validated against a fixed column contract before
+   anything reaches a human.
+3. **Archive** (deterministic) — after a human reviews the transformation,
+   the Darwin Core Archive is assembled and validated, and a summary is
+   written for a second human review.
+
+Review state is shown everywhere as banners: ⚠️ means *drafted, awaiting a
+data manager's sign-off*; ✅ means *reviewed*. Sign-off happens by flipping
+`reviewed: true` in the dataset's write-up files and re-rendering.
+
+- Browse the [dataset pages](listing.qmd) — one page per dataset.
+- See [across datasets](across.qmd) for totals, the review queue, and
+  cross-program checks.
+
+The source datasets are published by the
+[Florida SEACAR Data Discovery Interface](https://data.florida-seacar.org/);
+archives follow the GOOS Seagrass Essential Ocean Variable data model
+(Duffy et al. 2026).
