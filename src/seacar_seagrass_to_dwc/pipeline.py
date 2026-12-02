@@ -6,7 +6,7 @@
     python -m seacar_seagrass_to_dwc list
     python -m seacar_seagrass_to_dwc fetch 570
     python -m seacar_seagrass_to_dwc transform 570 [--force]
-    python -m seacar_seagrass_to_dwc archive 570 [--force]
+    python -m seacar_seagrass_to_dwc archive 570
     python -m seacar_seagrass_to_dwc run 570 3014 3016      # several at once
     python -m seacar_seagrass_to_dwc run --all              # every dataset under datasets/*/
     python -m seacar_seagrass_to_dwc status
@@ -55,10 +55,6 @@ DATA_ROOT = REPO_ROOT / "data"
 DATASETS_ROOT = REPO_ROOT / "datasets"
 TRANSFORMATIONS_ROOT = REPO_ROOT / "transformations"
 ARCHIVES_ROOT = REPO_ROOT / "archives"
-
-
-class NotReviewed(Exception):
-    """transformation.md has not been signed off (reviewed: true)."""
 
 
 def list_datasets() -> list[str]:
@@ -304,20 +300,6 @@ def run_transform(dataset_id: str, force: bool = False) -> dict:
 # ---------------------------------------------------------------- archive
 
 
-def _check_reviewed(dataset_id: str) -> None:
-    path = TRANSFORMATIONS_ROOT / dataset_id / "transformation.md"
-    if not path.is_file():
-        raise NotReviewed(
-            f"dataset {dataset_id}: no transformation.md yet (run the transform stage first)"
-        )
-    front_matter, _ = reviewable_docs.read_reviewable_doc(path)
-    if not front_matter.get("reviewed"):
-        raise NotReviewed(
-            f"dataset {dataset_id}: transformation.md is not reviewed -- flip reviewed: true "
-            "after human review (or pass --force for a draft archive)"
-        )
-
-
 def _rebuild_tables(dataset_id: str) -> None:
     transform_py = TRANSFORMATIONS_ROOT / dataset_id / "transform.py"
     output_dir = TRANSFORMATIONS_ROOT / dataset_id / "output"
@@ -367,14 +349,14 @@ def _archive_summary_lines(dataset_id: str, result: dict, validation: dict) -> l
     return lines
 
 
-def run_archive(dataset_id: str, force: bool = False) -> dict:
+def run_archive(dataset_id: str) -> dict:
     """Deterministic archive stage: rebuild tables, build + validate the DwC-A,
-    write archive_summary.md, update the report bundle."""
+    write archive_summary.md, update the report bundle.
+
+    Review is tracking, not a gate: archives are built even when the
+    transformation/archive summaries are still unreviewed.
+    """
     dataset_id = str(dataset_id)
-    if not force:
-        _check_reviewed(dataset_id)
-    else:
-        logger.warning("dataset %s: FORCE -- building from an unreviewed transformation", dataset_id)
 
     logger.info("=== dataset %s: rebuild transformation tables ===", dataset_id)
     _rebuild_tables(dataset_id)
@@ -419,9 +401,7 @@ def run_batch(dataset_ids: list[str], force: bool = False) -> int:
         try:
             run_fetch(dataset_id)
             run_transform(dataset_id, force=force)
-            run_archive(dataset_id, force=force)
-        except NotReviewed as exc:
-            logger.info("%s", exc)
+            run_archive(dataset_id)
         except Exception as exc:
             logger.error("dataset %s failed: %s", dataset_id, exc)
             failures.append((dataset_id, str(exc)))
@@ -492,7 +472,7 @@ def main() -> None:
     for name in ["fetch", "transform", "archive"]:
         p = sub.add_parser(name)
         p.add_argument("dataset_id")
-        if name != "fetch":
+        if name == "transform":
             p.add_argument("--force", action="store_true")
 
     p_run = sub.add_parser("run", help="fetch + transform + archive")
@@ -537,7 +517,7 @@ def main() -> None:
         run_transform(args.dataset_id, force=args.force)
         return
     if args.command == "archive":
-        run_archive(args.dataset_id, force=args.force)
+        run_archive(args.dataset_id)
         return
 
     if args.command == "run":

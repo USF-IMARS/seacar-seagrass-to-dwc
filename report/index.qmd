@@ -14,13 +14,14 @@ Each dataset goes through three stages:
 2. **Transform** (AI-assisted) — an AI writes each dataset's own mapping code
    and review document, validated against a fixed column contract before
    anything reaches a human.
-3. **Archive** (deterministic) — after a human reviews the transformation,
-   the Darwin Core Archive is assembled and validated, and a summary is
-   written for a second human review.
+3. **Archive** (deterministic) — the Darwin Core Archive is assembled and
+   validated as soon as the transformation outputs pass the contract, even
+   before human review. A summary is written for a second human review.
 
-Review state is shown everywhere as banners: ⚠️ means *drafted, awaiting a
-data manager's sign-off*; ✅ means *reviewed*. Sign-off happens by flipping
-`reviewed: true` in the dataset's write-up files and re-rendering.
+Review state is shown everywhere as banners and is independent of build
+status: ⚠️ means *built or drafted, awaiting a data manager's sign-off*; ✅
+means *reviewed*. Sign-off happens by flipping `reviewed: true` in the
+dataset's write-up files and re-rendering.
 
 - Browse the [dataset pages](listing.qmd) — one page per dataset.
 - See [across datasets](across.qmd) for totals, the review queue, and

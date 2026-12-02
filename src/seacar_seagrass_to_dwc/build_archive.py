@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble a Darwin Core Archive from a reviewed transformation.
+"""Assemble a Darwin Core Archive from a transformation.
 
 Input (written by the transformation stage):
 

@@ -24,8 +24,9 @@ for b in BUNDLES:
 
 ## Status
 
-One row per dataset, linked to its review page. This is the review queue:
-anything with a ⚠️ needs a look.
+One row per dataset, linked to its review page. `archive` is build status;
+`archive review` is human sign-off (independent of whether the archive exists).
+This is the review queue: anything with a ⚠️ needs a look.
 
 ```{python}
 #| echo: false
@@ -36,6 +37,8 @@ for did, meta in metas.items():
     rv = s.get("reviewed") or {}
     n_reviewed = sum(1 for v in rv.values() if v.get("reviewed"))
     stage = s.get("stage") or "not started"
+    archive_built = stage == "archived"
+    archive_reviewed = bool((rv.get("archive_summary") or {}).get("reviewed"))
     valid = (a.get("validation") or {}).get("errors") or []
     rows.append({
         "dataset": f"[{did}](reports/{did}.html)",
@@ -45,7 +48,12 @@ for did, meta in metas.items():
         "occurrences": counts.get("occurrences", 0),
         "measurements": counts.get("measurementOrFacts", 0),
         "validation": "ok" if not valid else "FAILED",
-        "reviewed": f"{n_reviewed}/3",
+        "archive": "built" if archive_built else "not built",
+        "archive review": (
+            ("✅ reviewed" if archive_reviewed else "⚠️ not reviewed")
+            if archive_built else "—"
+        ),
+        "reviews": f"{n_reviewed}/3",
     })
 if rows:
     display(

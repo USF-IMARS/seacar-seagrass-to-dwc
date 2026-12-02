@@ -31,7 +31,7 @@ help: targets ## Show target list plus variable hints
 	@echo "  N=<n>             run the first n SEACAR datasets from the inventory sheet"
 	@echo "  ID=\"<id> ...\"     run specific dataset id(s) instead of the sheet selection"
 	@echo "  SHEET=<path>      inventory CSV (default: the BEM sheet in the repo root)"
-	@echo "  FORCE=1           redo transform/archive (also allows an unreviewed archive)"
+	@echo "  FORCE=1           redo the AI transform (archives always rebuild)"
 	@echo "  OPENCODE_MODEL=<id>  prefer an opencode/*-free model (paid ids rejected)"
 	@echo "  PORT=<port>       preview port (default 4321)"
 

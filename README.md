@@ -7,7 +7,7 @@ website** as the core human-review artifact.
 
 Merges `../seacar-to-dwc` (deterministic fetch/parse/taxonomy/archive +
 review machinery) with `../seacar2dwc` (per-dataset AI-generated transforms +
-the review gate). See [`plan.md`](plan.md) for the full design.
+review front matter). See [`plan.md`](plan.md) for the full design.
 
 ## How a dataset flows
 
@@ -22,10 +22,11 @@ datasets/<id>/summary.md   (the only file you create: program_id front matter)
    transform ─ writes transformations/<id>/{transformation.md, transform.py,
                 output/*.csv}, validated against the column contract before
                 the stage counts as done
-        │        ── human review → flip reviewed: true ──
+        │        ── human review → flip reviewed: true (tracking only) ──
         ▼  deterministic
    archive ──── rebuild tables, build + validate the DwC-A zip, write
-                archives/<id>/archive_summary.md (no AI)
+                archives/<id>/archive_summary.md (no AI; built even before
+                the transformation is reviewed)
         │        ── human review → flip reviewed: true ──
         ▼
    IPT upload
@@ -33,8 +34,8 @@ datasets/<id>/summary.md   (the only file you create: program_id front matter)
 
 The review site (`make preview`, published with `make deploy`) shows each stage
 with ⚠️/✅ banners, validation tables, species/measurement checks, and a
-Braun-Blanquet → percentCover conversion table — that's where sign-off
-happens.
+Braun-Blanquet → percentCover conversion table. Build status and review status
+are separate: an archive can exist while its write-ups are still unreviewed.
 
 ## Quick start
 
@@ -45,12 +46,12 @@ make help                     # list every target with a short description
 make status                   # what's done / reviewed so far
 make preview                  # local review site at http://localhost:4321
 
-make run N=3                  # fetch → AI transform the first 3 datasets from the sheet
+make run N=3                  # fetch → AI transform → archive the first 3 sheet datasets
 make run                      # ... or every Seagrass=Y dataset in the sheet
 make run ID="570 565"         # ... or explicit program id(s)
 
-# review transformations/<id>/transformation.md in `make preview`, flip reviewed: true,
-# then re-run the same command to build + validate the DwC-A for reviewed datasets
+# archives are built automatically; review them in `make preview` and flip
+# reviewed: true in the write-ups when they pass sign-off
 make deploy                   # render + publish the review site to GitHub Pages
 ```
 
@@ -66,8 +67,8 @@ Batch runs are **resumable**: completed stages are skipped via sentinels, one
 dataset's failure doesn't block the rest, and the AI stage rotates through
 opencode's free models (`opencode/*-free`) when quota runs out. It rejects
 paid model ids; use `OPENCODE_MODEL` / `OPENCODE_FALLBACK_MODELS` only to
-reorder or narrow the free-model rotation. Re-running `make run ...` after a
-review is how archives get built.
+reorder or narrow the free-model rotation. Archives are built without waiting
+for review; review flags only change the status shown on the site.
 
 The Python CLI remains available for finer control, e.g.
 `python -m seacar_seagrass_to_dwc programs`,

@@ -44,12 +44,16 @@ STAGE_LABEL = {
     "fetched": "① fetched", "transformed": "② transformed",
     "archived": "③ archived", "not started": "⬚ not started",
 }
-print(f"**Stage: {STAGE_LABEL.get(stage, stage)}** · ")
+archive_built = (repo / "archives" / dataset_id / "archive" / "meta.xml").is_file()
+print(
+    f"**Stage: {STAGE_LABEL.get(stage, stage)}** · "
+    f"**Archive: {'✅ built' if archive_built else '⬚ not built'}** · "
+)
 rv = state["reviewed"]
 parts = []
 for label, key in [("summary", "summary"), ("transformation", "transformation"), ("archive summary", "archive_summary")]:
     s = rv[key]
-    parts.append(f"{label}: {'✅' if s['reviewed'] else ('⚠️ drafted' if s['drafted'] else '—')}")
+    parts.append(f"{label}: {'✅ reviewed' if s['reviewed'] else ('⚠️ not reviewed' if s['drafted'] else '—')}")
 print(" · ".join(parts))
 ```
 
@@ -240,13 +244,16 @@ for mtype, counts_by_value in bb.items():
 
 ## Final Darwin Core Archive
 
+The archive is built automatically once the transformation outputs validate.
+The badge below tracks human review; it does not control whether the archive exists.
+
 ```{python}
 #| output: asis
 #| echo: false
 fm, body = read_reviewable_doc(repo / "archives" / dataset_id / "archive_summary.md")
 print(review_badge(fm))
 print()
-print(body or "_(archive not built yet -- build it after transformation review)_")
+print(body or "_(archive not built yet)_")
 print()
 print(f"Download the raw source data from the [SEACAR program page]({meta['source_download_url']}).")
 ```

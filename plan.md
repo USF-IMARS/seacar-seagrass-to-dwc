@@ -10,7 +10,7 @@ This merges two parent projects, taking the best of each:
 | Parent | What it got right | What we drop |
 |---|---|---|
 | `../seacar-to-dwc` | fully deterministic pipeline: auto-discover/fetch/parse from `data.florida-seacar.org`, `Ref_Species` taxonomy, WoRMS LSID cache, review front-matter machinery, quarto report with ⚠️/✅ banners | the single hardcoded transform (only ever worked for program 570) |
-| `../seacar2dwc` | per-dataset AI-generated `transform.py` + `transformation.md` via opencode, shared column contract, deterministic archive build + validation, `reviewed: true` gate, batch run report | manual multi-GB `data/input/` placement, AI having to explore raw files blind, the redundant AI archive stage, non-seagrass datasets |
+| `../seacar2dwc` | per-dataset AI-generated `transform.py` + `transformation.md` via opencode, shared column contract, deterministic archive build + validation, `reviewed: true` sign-off tracking, batch run report | manual multi-GB `data/input/` placement, AI having to explore raw files blind, the redundant AI archive stage, non-seagrass datasets |
 
 ## Scope
 
@@ -29,7 +29,6 @@ empty" expectation.
    (datasets/<id>/   │ parse → profile →      │   │ + transformation.md   │   │ + EML + archive_       │    (quarto site,
     summary.md)      │ WoRMS pre-resolve      │   │ run + validate loop   │   │   summary.md           │    local render)
                      └────────────────────────┘   └───────────────────────┘   └────────────────────────┘
-                                                              ▲ human review: reviewed: true gates stage 4
 ```
 
 - **Deterministic everything that can be deterministic.** Fetch, profiling,
@@ -42,6 +41,9 @@ empty" expectation.
 - **No AI in the archive stage** (a `seacar2dwc` lesson): the build script
   assembles the zip from the contract tables and writes `archive_summary.md`
   from profile facts + validation results.
+- **Review is tracking, not a gate:** the archive is built once the transform
+  outputs validate, even if the write-ups are still unreviewed. The quarto
+  report shows build status and human review status separately.
 
 ## Repo layout
 
@@ -113,13 +115,15 @@ Sentinel: `output/event.csv` exists *and* validation passed. Failure after
 retries is recorded in `transformations/<id>/error.log` and does not abort a
 batch.
 
-### 3. `archive` (deterministic, review-gated)
-Refuses to run unless `transformation.md` has `reviewed: true` (`FORCE=1` for
-drafts). Rebuilds the tables from `transform.py`, assembles the DwC-A via
+### 3. `archive` (deterministic)
+Runs once the transform outputs validate, regardless of review status.
+Rebuilds the tables from `transform.py`, assembles the DwC-A via
 `build_archive.py` (contract columns → TSVs → `meta.xml` → `eml.xml` from
 `dataset.json` → zip), validates via `validate.py`, and writes
 `archives/<id>/archive_summary.md` deterministically (counts, coverage,
-validation results, warnings, review checklist; `reviewed: false`).
+validation results, warnings, review checklist). The archive summary starts
+with `reviewed: false`; human sign-off is tracked on the quarto report rather
+than blocking the build.
 
 ### 4. Reports (quarto site, rendered locally)
 The site is the **review surface**, structured so a program manager who knows
@@ -177,8 +181,9 @@ make preview                  # host the site at http://localhost:4321 for revie
 make deploy                   # render + publish _site to gh-pages
 ```
 
-- Stages skip via sentinels so `make run` is **resumable** after crashes or
-  quota exhaustion; `FORCE=1` forces a redo.
+- Fetch/transform stages skip via sentinels so `make run` is **resumable**
+  after crashes or quota exhaustion; `FORCE=1` forces a transform redo.
+  Archives always rebuild once the transform outputs are valid.
 - One dataset's failure never aborts a batch; failures are summarized at the
   end and exit nonzero. The default is sequential — parallel AI runs just burn
   quota faster.
@@ -189,13 +194,14 @@ make deploy                   # render + publish _site to gh-pages
 
 ## Review workflow
 
-1. `make run ID=<id>` → `make preview` → open the dataset's page.
+1. `make run ID=<id>` builds the archive as soon as the transform validates;
+   then `make preview` and open the dataset's page.
 2. Findings go back into the artifacts, never the report: edit
    `transformation.md` wording, fix `transform.py`, or add notes for the next
    AI run; rerun the same command.
 3. Sign-off: flip `reviewed: true` (+ `reviewed_by`/`reviewed_at`) in
-   `transformation.md` front matter, then rerun `make run ID=<id>` to build and
-   validate the archive.
+   `transformation.md` front matter, then rerun `make run ID=<id>` to refresh
+   the report and archive.
 4. Review `archive_summary.md` the same way; when both are reviewed, the
    archive is IPT-ready. Re-render/deploy to update the site.
 
