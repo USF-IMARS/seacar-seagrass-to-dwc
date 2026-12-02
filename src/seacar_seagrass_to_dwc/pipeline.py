@@ -1,6 +1,7 @@
 """End-to-end orchestration per dataset: fetch -> transform -> archive.
 
     python -m seacar_seagrass_to_dwc programs [--all]        # SEACAR programs to choose from
+    python -m seacar_seagrass_to_dwc sheet --limit 3         # first 3 SEACAR datasets in the BEM sheet
     python -m seacar_seagrass_to_dwc add 570 3014            # onboard from that catalog
     python -m seacar_seagrass_to_dwc list
     python -m seacar_seagrass_to_dwc fetch 570
@@ -37,6 +38,7 @@ from . import (
     discover,
     docs_scaffold,
     fetch,
+    inventory,
     parse,
     profile,
     report_bundle,
@@ -134,6 +136,33 @@ def run_programs(
         '\nOnboard with: make add DATASETS="<id> [<id> ...]"\n'
         "Then run them: make dataset DATASET_ID=\"<id> [<id> ...]\""
     )
+
+
+def run_sheet(limit: int | None = None, sheet_path: Path | None = None, as_json: bool = False) -> None:
+    """Print dataset ids selected from the BEM inventory CSV (Seagrass=Y),
+    resolved to SEACAR program ids. ``--limit N`` keeps the first N resolved
+    datasets in sheet order -- the CLI behind ``make dataset N=3``."""
+    selection = inventory.select(REPO_ROOT, limit=limit, sheet_path=sheet_path)
+    if as_json:
+        print(
+            json.dumps(
+                {
+                    "dataset_ids": selection.dataset_ids,
+                    "seagrass_rows": selection.seagrass_rows,
+                    "skipped": [
+                        {"program": program, "reason": reason}
+                        for program, reason in selection.skipped
+                    ],
+                },
+                indent=2,
+            )
+        )
+        return
+
+    for dataset_id in selection.dataset_ids:
+        print(dataset_id)
+    for program, reason in selection.skipped:
+        print(f"skipped: {program} ({reason})", file=sys.stderr)
 
 
 def run_add(dataset_ids: list[str], refresh: bool = False) -> None:
@@ -445,6 +474,15 @@ def main() -> None:
     p_programs.add_argument("--refresh", action="store_true", help="re-scrape the SEACAR catalog")
     p_programs.add_argument("--json", action="store_true", help="machine-readable output")
 
+    p_sheet = sub.add_parser(
+        "sheet", help="select dataset ids from the BEM inventory CSV (Seagrass=Y)"
+    )
+    p_sheet.add_argument(
+        "--limit", type=int, metavar="N", help="keep the first N resolved datasets"
+    )
+    p_sheet.add_argument("--sheet", type=Path, help="inventory CSV path")
+    p_sheet.add_argument("--json", action="store_true", help="machine-readable output")
+
     p_add = sub.add_parser(
         "add", help="onboard dataset(s) from the SEACAR catalog (creates summary.md)"
     )
@@ -482,6 +520,10 @@ def main() -> None:
         run_programs(
             show_all=args.all, refresh=args.refresh, habitat=args.habitat, as_json=args.json
         )
+        return
+
+    if args.command == "sheet":
+        run_sheet(limit=args.limit, sheet_path=args.sheet, as_json=args.json)
         return
 
     if args.command == "add":

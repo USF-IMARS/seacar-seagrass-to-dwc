@@ -168,9 +168,12 @@ deploy:
 
 ```make
 make programs                 # list SEACAR programs to choose from (seagrass-only)
+make sheet N=3                # show the first 3 Seagrass=Y datasets in the BEM sheet
 make add DATASETS="570 3014"  # onboard chosen programs (creates datasets/<id>/summary.md)
+make add N=3                  # ... or the first N from the BEM sheet
 make dataset DATASET_ID=570   # fetch → profile → AI transform (one program; accepts several)
-make all                      # the same chain for every onboarded dataset
+make dataset N=3              # ... or the first N from the BEM sheet
+make all [N=3]                # the same chain for every onboarded dataset (or first N in sheet)
 make archive DATASET_ID=570   # review-gated deterministic DwC-A build+validate (FORCE=1)
 make archives                 # archive every reviewed dataset
 make status                   # stage/counts/validation/review table

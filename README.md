@@ -42,15 +42,26 @@ happens.
 pip install -e ".[dev,report]"      # + the opencode CLI on PATH
 
 make programs                 # list the 40 SEACAR seagrass programs to choose from
-make add DATASETS="570 565"   # onboard a few (creates datasets/<id>/summary.md)
+make sheet N=3                # show the first 3 datasets flagged in the BEM sheet
+make add N=3                  # onboard those (creates datasets/<id>/summary.md)
 
-make dataset DATASET_ID="570 565"   # fetch → AI transform for both
+make dataset N=3              # fetch → AI transform the first 3 datasets from the sheet
+make dataset DATASET_ID="570 565"   # ... or by explicit program id
 # ... review transformations/570/transformation.md in `make preview`, flip reviewed: true ...
 make archive DATASET_ID=570   # build + validate the DwC-A
 
 make all        # the whole chain for every dataset under datasets/*/
+make all N=5    # or just the first 5 datasets from the BEM sheet
 make status     # what's done / reviewed where
 ```
+
+`N=...` selects the first *n* resolved SEACAR datasets from rows flagged `Y`
+in the **Seagrass** column of
+`FL DEP BEM Inventory & OBIS Ingestion Compilation - Final BEM.csv`, in sheet
+order, and resolves their names to SEACAR program ids. Rows outside SEACAR or
+without a catalog-name match are skipped (shown by `make sheet N=...`), so the
+selection is deterministic. Use `SHEET=<path>` to point at another inventory
+CSV.
 
 `make programs` scrapes SEACAR's monitoring-program catalog (cached under
 `data/catalog/`, works offline afterwards) and shows only Submerged Aquatic
@@ -68,9 +79,10 @@ exits nonzero at the end), and the AI stage rotates models
 | Target | What it does |
 |---|---|
 | `make programs` | list SEACAR programs to choose from (seagrass-only; `ALL=1` for all) |
-| `make add DATASETS="570 565"` | onboard programs from that catalog (`datasets/<id>/summary.md`) |
-| `make dataset DATASET_ID=<id>` | fetch + AI transform + review-gated archive, one dataset (or several: `DATASET_ID="570 565"`) |
-| `make all` | the same chain for every dataset under `datasets/*/` |
+| `make sheet N=3` | show the first 3 Seagrass datasets in the BEM inventory sheet |
+| `make add DATASETS="570 565"` / `make add N=3` | onboard programs from that catalog (`datasets/<id>/summary.md`) |
+| `make dataset DATASET_ID=<id>` / `make dataset N=3` | fetch + AI transform + review-gated archive, by id or first N from the sheet |
+| `make all [N=3]` | the same chain for every dataset under `datasets/*/`, or the first N from the sheet |
 | `make archive DATASET_ID=<id>` / `make archives` | deterministic DwC-A build + validate (`FORCE=1` for drafts) |
 | `make status` | stage / counts / review status per dataset |
 | `make report` / `make preview` | render the site / host it live at `http://localhost:4321` |
@@ -80,6 +92,7 @@ exits nonzero at the end), and the AI stage rotates models
 ## Layout
 
 ```
+FL DEP BEM ... Final BEM.csv   inventory sheet: Seagrass=Y rows select datasets
 docs/dwc-target.md              the DwC target contract (columns, keys, taxonomy)
 prompts/transformation.md       the one AI prompt template
 datasets/<id>/summary.md        dataset identity + AI-drafted, human-reviewed summary
