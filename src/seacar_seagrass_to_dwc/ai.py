@@ -9,8 +9,8 @@ Flow per dataset (one titled opencode session, so the model keeps its context):
    parse with exactly the contract columns, keys are unique, joins are valid,
    and profile.json carries its required keys
 4. on missing outputs or contract failures, continue the same session with the
-   failure text as a nudge, up to MAX_ATTEMPTS, rotating models (models after
-   the first come from OPENCODE_FALLBACK_MODELS) when a run fails outright
+   failure text as a nudge, up to MAX_ATTEMPTS, rotating through opencode's
+   free models when a run fails outright
 
 Everything here is the automation wrapper -- the judgment lives in the prompt
 (prompts/transformation.md) and the contract (contract.py / docs/dwc-target.md).
@@ -42,6 +42,20 @@ EXPECTED_OUTPUTS = [
     "output/profile.json",
 ]
 
+# Default rotation order for the AI stage. Keep this list limited to free
+# opencode models: `opencode models | grep '^opencode/.*-free$'`.
+FREE_MODELS = [
+    "opencode/seaglass-alpha-free",
+    "opencode/tidepool-alpha-free",
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/mimo-v2.6-flash-free",
+    "opencode/nemotron-3.5-super-vl-free",
+    "opencode/hy4-flash-free",
+    "opencode/iceman-free",
+    "opencode/flint-40b-free",
+    "opencode/nemotron-3.5-lightning-free",
+]
+
 
 class AIStageError(Exception):
     """The AI transform stage failed after all attempts."""
@@ -62,14 +76,32 @@ def render_prompt(dataset_id: str, repo_root: Path) -> str:
     )
 
 
+def _is_free_model(model: str) -> bool:
+    return model.startswith("opencode/") and model.endswith("-free")
+
+
 def _models() -> list[str]:
-    """First model from OPENCODE_MODEL (or opencode's default), then fallbacks."""
-    models = []
+    """Return only opencode free models.
+
+    OPENCODE_MODEL / OPENCODE_FALLBACK_MODELS may reorder or narrow the
+    rotation, but every requested id must be an ``opencode/*-free`` model.
+    With no override the full FREE_MODELS rotation is used.
+    """
+    requested: list[str] = []
     if os.environ.get("OPENCODE_MODEL"):
-        models.append(os.environ["OPENCODE_MODEL"])
+        requested.append(os.environ["OPENCODE_MODEL"])
     fallbacks = os.environ.get("OPENCODE_FALLBACK_MODELS", "")
-    models += [m for m in fallbacks.replace(",", " ").split() if m]
-    return models
+    requested += [m for m in fallbacks.replace(",", " ").split() if m]
+
+    invalid = sorted({m for m in requested if not _is_free_model(m)})
+    if invalid:
+        raise AIStageError(
+            "the AI stage only uses opencode free models (opencode/*-free); "
+            f"rejected: {', '.join(invalid)}"
+        )
+
+    # Preserve caller order while removing duplicates.
+    return list(dict.fromkeys(requested)) or list(FREE_MODELS)
 
 
 def _opencode_args(model: str | None, title: str | None = None, session_id: str | None = None) -> list[str]:
@@ -172,21 +204,20 @@ def run_transform(
 
     prompt = render_prompt(dataset_id, repo_root)
     title = f"seacar-seagrass transform {dataset_id}"
-    models = _models() or [None]  # None = opencode's configured default model
+    models = _models()
 
     errors: list[str] = []
     warnings: list[str] = []
     for model_index, model in enumerate(models):
         for attempt in range(1, MAX_ATTEMPTS + 1):
-            label = model or "<default>"
             logger.info(
                 "dataset %s: opencode transform attempt %d (model %s, round %d/%d)",
-                dataset_id, attempt, label, model_index + 1, len(models),
+                dataset_id, attempt, model, model_index + 1, len(models),
             )
             code = _run_opencode(prompt, model, title)
             errors, warnings = validate_outputs(dataset_id, transformation_dir)
             if not errors and code == 0:
-                return {"ok": True, "attempts": attempt, "model_used": label, "errors": [], "warnings": warnings}
+                return {"ok": True, "attempts": attempt, "model_used": model, "errors": [], "warnings": warnings}
             if code != 0 and not errors:
                 errors = [f"opencode exited with code {code} and produced no valid outputs"]
 
@@ -204,11 +235,11 @@ def run_transform(
                     return {
                         "ok": True,
                         "attempts": attempt,
-                        "model_used": label,
+                        "model_used": model,
                         "errors": [],
                         "warnings": warnings,
                     }
-        logger.warning("dataset %s: model %s exhausted; %s", dataset_id, model or "<default>",
+        logger.warning("dataset %s: model %s exhausted; %s", dataset_id, model,
                        "rotating to next model" if model_index + 1 < len(models) else "no models left")
 
     error_log = transformation_dir / "error.log"

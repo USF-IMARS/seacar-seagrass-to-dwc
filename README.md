@@ -63,9 +63,11 @@ selection). Use `SHEET=<path>` to point at another inventory CSV. With no `N`
 or `ID`, `make run` runs every resolved dataset in the sheet.
 
 Batch runs are **resumable**: completed stages are skipped via sentinels, one
-dataset's failure doesn't block the rest, and the AI stage rotates models
-(`OPENCODE_FALLBACK_MODELS`) when quota runs out. Re-running `make run ...`
-after a review is how archives get built.
+dataset's failure doesn't block the rest, and the AI stage rotates through
+opencode's free models (`opencode/*-free`) when quota runs out. It rejects
+paid model ids; use `OPENCODE_MODEL` / `OPENCODE_FALLBACK_MODELS` only to
+reorder or narrow the free-model rotation. Re-running `make run ...` after a
+review is how archives get built.
 
 The Python CLI remains available for finer control, e.g.
 `python -m seacar_seagrass_to_dwc programs`,

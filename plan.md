@@ -77,7 +77,7 @@ Package modules (mostly ported from the parents):
 - `ai.py` — opencode runner: renders the prompt, runs `opencode run --auto`
   with a titled session, nudges on missing outputs, **validates the output
   contract and feeds failures back to the same session** (bounded retries,
-  model rotation for quota exhaustion).
+  rotation across opencode free models for quota exhaustion).
 - `report_bundle.py` — after every stage, writes the small per-dataset
   `report/bundles/<id>/` data the site renders from (gitignored; see below).
 - `pipeline.py` — the CLI orchestrating stages: `fetch`, `transform`,
@@ -107,7 +107,8 @@ and runs opencode. The prompt requires:
 After the model finishes, the runner validates outputs against
 `contract.py` (column order, key uniqueness, referential integrity, required
 `profile.json` keys) and feeds any failure back into the same session for a
-bounded number of retries, rotating models if one is exhausted/failing.
+bounded number of retries, rotating through opencode free models if one is
+exhausted/failing.
 Sentinel: `output/event.csv` exists *and* validation passed. Failure after
 retries is recorded in `transformations/<id>/error.log` and does not abort a
 batch.
