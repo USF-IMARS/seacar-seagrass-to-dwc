@@ -167,6 +167,7 @@ deploy:
 ## Make targets
 
 ```make
+make help / make targets      # list every target with a short description
 make programs                 # list SEACAR programs to choose from (seagrass-only)
 make sheet N=3                # show the first 3 Seagrass=Y datasets in the BEM sheet
 make add DATASETS="570 3014"  # onboard chosen programs (creates datasets/<id>/summary.md)

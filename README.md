@@ -41,6 +41,7 @@ happens.
 ```bash
 pip install -e ".[dev,report]"      # + the opencode CLI on PATH
 
+make help                     # list every target with a short description
 make programs                 # list the 40 SEACAR seagrass programs to choose from
 make sheet N=3                # show the first 3 datasets flagged in the BEM sheet
 make add N=3                  # onboard those (creates datasets/<id>/summary.md)
@@ -78,6 +79,7 @@ exits nonzero at the end), and the AI stage rotates models
 
 | Target | What it does |
 |---|---|
+| `make help` / `make targets` | list every target with a short description |
 | `make programs` | list SEACAR programs to choose from (seagrass-only; `ALL=1` for all) |
 | `make sheet N=3` | show the first 3 Seagrass datasets in the BEM inventory sheet |
 | `make add DATASETS="570 565"` / `make add N=3` | onboard programs from that catalog (`datasets/<id>/summary.md`) |
