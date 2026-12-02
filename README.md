@@ -14,7 +14,7 @@ the review gate). See [`plan.md`](plan.md) for the full design.
 ```
 datasets/<id>/summary.md   (the only file you create: program_id front matter)
         │
-        ▼  make dataset DATASET_ID=<id>
+        ▼  make run ID=<id>
    fetch  ──── deterministic: discover page, download export, parse, profile,
                 pre-resolve WoRMS LSIDs (offline cache for the AI)
         │
@@ -42,54 +42,47 @@ happens.
 pip install -e ".[dev,report]"      # + the opencode CLI on PATH
 
 make help                     # list every target with a short description
-make programs                 # list the 40 SEACAR seagrass programs to choose from
-make sheet N=3                # show the first 3 datasets flagged in the BEM sheet
-make add N=3                  # onboard those (creates datasets/<id>/summary.md)
+make status                   # what's done / reviewed so far
+make preview                  # local review site at http://localhost:4321
 
-make dataset N=3              # fetch → AI transform the first 3 datasets from the sheet
-make dataset DATASET_ID="570 565"   # ... or by explicit program id
-# ... review transformations/570/transformation.md in `make preview`, flip reviewed: true ...
-make archive DATASET_ID=570   # build + validate the DwC-A
+make run N=3                  # fetch → AI transform the first 3 datasets from the sheet
+make run                      # ... or every Seagrass=Y dataset in the sheet
+make run ID="570 565"         # ... or explicit program id(s)
 
-make all        # the whole chain for every dataset under datasets/*/
-make all N=5    # or just the first 5 datasets from the BEM sheet
-make status     # what's done / reviewed where
+# review transformations/<id>/transformation.md in `make preview`, flip reviewed: true,
+# then re-run the same command to build + validate the DwC-A for reviewed datasets
+make deploy                   # render + publish the review site to GitHub Pages
 ```
 
 `N=...` selects the first *n* resolved SEACAR datasets from rows flagged `Y`
 in the **Seagrass** column of
 `FL DEP BEM Inventory & OBIS Ingestion Compilation - Final BEM.csv`, in sheet
 order, and resolves their names to SEACAR program ids. Rows outside SEACAR or
-without a catalog-name match are skipped (shown by `make sheet N=...`), so the
-selection is deterministic. Use `SHEET=<path>` to point at another inventory
-CSV.
-
-`make programs` scrapes SEACAR's monitoring-program catalog (cached under
-`data/catalog/`, works offline afterwards) and shows only Submerged Aquatic
-Vegetation programs by default — use `ALL=1` for every program, or
-`python -m seacar_seagrass_to_dwc programs --habitat "Submerged Aquatic
-Vegetation" --json` for machine-readable output.
+without a catalog-name match are skipped (reported while resolving the
+selection). Use `SHEET=<path>` to point at another inventory CSV. With no `N`
+or `ID`, `make run` runs every resolved dataset in the sheet.
 
 Batch runs are **resumable**: completed stages are skipped via sentinels, one
-dataset's failure doesn't block the rest (`run --all` collects failures and
-exits nonzero at the end), and the AI stage rotates models
-(`OPENCODE_FALLBACK_MODELS`) when quota runs out.
+dataset's failure doesn't block the rest, and the AI stage rotates models
+(`OPENCODE_FALLBACK_MODELS`) when quota runs out. Re-running `make run ...`
+after a review is how archives get built.
+
+The Python CLI remains available for finer control, e.g.
+`python -m seacar_seagrass_to_dwc programs`,
+`python -m seacar_seagrass_to_dwc sheet --limit 3`, or
+`python -m seacar_seagrass_to_dwc archive 570`.
 
 ## Make targets
 
 | Target | What it does |
 |---|---|
 | `make help` / `make targets` | list every target with a short description |
-| `make programs` | list SEACAR programs to choose from (seagrass-only; `ALL=1` for all) |
-| `make sheet N=3` | show the first 3 Seagrass datasets in the BEM inventory sheet |
-| `make add DATASETS="570 565"` / `make add N=3` | onboard programs from that catalog (`datasets/<id>/summary.md`) |
-| `make dataset DATASET_ID=<id>` / `make dataset N=3` | fetch + AI transform + review-gated archive, by id or first N from the sheet |
-| `make all [N=3]` | the same chain for every dataset under `datasets/*/`, or the first N from the sheet |
-| `make archive DATASET_ID=<id>` / `make archives` | deterministic DwC-A build + validate (`FORCE=1` for drafts) |
+| `make run N=<n>` | run the pipeline for the first N datasets in the BEM sheet |
+| `make run` | run the pipeline for every dataset in the BEM sheet |
+| `make run ID="570 565"` | run the pipeline for explicit dataset id(s) |
 | `make status` | stage / counts / review status per dataset |
-| `make report` / `make preview` | render the site / host it live at `http://localhost:4321` |
-| `make deploy` | render locally, publish rendered HTML to GitHub Pages |
-| `make clean [DATASET_ID=<id>]` | drop generated outputs, keep review docs |
+| `make preview` / `make serve` | serve the review site at `http://localhost:4321` |
+| `make deploy` | render and publish the review site to GitHub Pages |
 
 ## Layout
 

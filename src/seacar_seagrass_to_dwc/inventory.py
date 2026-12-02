@@ -110,8 +110,8 @@ def select(
     """Resolve sheet rows to SEACAR program ids, keeping sheet order.
 
     ``limit`` is the number of *resolved* datasets to return (the ``N`` in
-    ``make dataset N=3``), not the number of raw rows. Rows that are not
-    SEACAR or have no catalog match are skipped and recorded.
+    ``make run N=3``), not the number of raw rows. Rows that are not SEACAR
+    or have no catalog match are skipped and recorded.
     """
     if limit is not None and limit < 0:
         raise ValueError("limit must be zero or greater")

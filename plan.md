@@ -168,39 +168,33 @@ deploy:
 
 ```make
 make help / make targets      # list every target with a short description
-make programs                 # list SEACAR programs to choose from (seagrass-only)
-make sheet N=3                # show the first 3 Seagrass=Y datasets in the BEM sheet
-make add DATASETS="570 3014"  # onboard chosen programs (creates datasets/<id>/summary.md)
-make add N=3                  # ... or the first N from the BEM sheet
-make dataset DATASET_ID=570   # fetch → profile → AI transform (one program; accepts several)
-make dataset N=3              # ... or the first N from the BEM sheet
-make all [N=3]                # the same chain for every onboarded dataset (or first N in sheet)
-make archive DATASET_ID=570   # review-gated deterministic DwC-A build+validate (FORCE=1)
-make archives                 # archive every reviewed dataset
+make run N=3                  # pipeline for the first 3 Seagrass=Y datasets in the BEM sheet
+make run                      # ... or every dataset in the BEM sheet
+make run ID="570 3014"        # ... or explicit dataset id(s)
 make status                   # stage/counts/validation/review table
-make report                   # quarto render (no publish)
 make preview                  # host the site at http://localhost:4321 for reviewing
 make deploy                   # render + publish _site to gh-pages
-make clean [DATASET_ID=<id>]  # drop generated outputs, keep review docs
 ```
 
-- Stages skip via sentinels so `make all` is **resumable** after crashes or
-  quota exhaustion; `TRANSFORM=1` / `FETCH=1` forces a redo.
+- Stages skip via sentinels so `make run` is **resumable** after crashes or
+  quota exhaustion; `FORCE=1` forces a redo.
 - One dataset's failure never aborts a batch; failures are summarized at the
-  end and exit nonzero. `make -j` works (targets independent) but the default
-  is sequential — parallel AI runs just burn quota faster.
-- Dataset discovery: `python -m seacar_seagrass_to_dwc list` globs
-  `datasets/*/summary.md` (skipping `_template`). Onboarding = create
-  `datasets/<id>/summary.md` with `program_id` front matter.
+  end and exit nonzero. The default is sequential — parallel AI runs just burn
+  quota faster.
+- Dataset discovery: the BEM inventory's `Seagrass=Y` rows resolve to SEACAR
+  program ids in sheet order. `make run ID=...` is the explicit-id escape
+  hatch; fetching also auto-scaffolds a missing
+  `datasets/<id>/summary.md`.
 
 ## Review workflow
 
-1. `make dataset DATASET_ID=<id>` → `make preview` → open the dataset's page.
+1. `make run ID=<id>` → `make preview` → open the dataset's page.
 2. Findings go back into the artifacts, never the report: edit
    `transformation.md` wording, fix `transform.py`, or add notes for the next
-   AI run; rerun the stage.
+   AI run; rerun the same command.
 3. Sign-off: flip `reviewed: true` (+ `reviewed_by`/`reviewed_at`) in
-   `transformation.md` front matter → `make archive` unblocks.
+   `transformation.md` front matter, then rerun `make run ID=<id>` to build and
+   validate the archive.
 4. Review `archive_summary.md` the same way; when both are reviewed, the
    archive is IPT-ready. Re-render/deploy to update the site.
 
@@ -263,7 +257,7 @@ make clean [DATASET_ID=<id>]  # drop generated outputs, keep review docs
    runner, pipeline CLI, Makefile, prompt, docs, quarto site, tests.
 2. **First dataset end-to-end**: run program 570 through all stages; review
    page renders with real data.
-3. **Batch**: `make all` over the SAV corpus; triage failures; distribute
+3. **Batch**: `make run` over the SAV corpus; triage failures; distribute
    reviews.
 4. **Site polish + deploy**: across-page refinements, `make deploy`, review
    queue driven from the dashboard.

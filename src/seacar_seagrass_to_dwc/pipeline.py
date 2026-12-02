@@ -15,10 +15,10 @@
 data/catalog/) and defaults to the Submerged Aquatic Vegetation subset;
 `add` onboards the ids you pick by creating datasets/<id>/summary.md.
 
-`run` is what the Makefile's `dataset`/`all` targets call: it walks datasets
-one at a time, collects failures instead of aborting, and exits nonzero at
-the end if anything failed, so a batch is resumable and one bad dataset
-never blocks the rest.
+`run` is what the Makefile's `run` target calls: it walks datasets one at a
+time, collects failures instead of aborting, and exits nonzero at the end if
+anything failed, so a batch is resumable and one bad dataset never blocks the
+rest.
 """
 from __future__ import annotations
 
@@ -133,15 +133,15 @@ def run_programs(
             f"{indicators[:34]:<34}  {(e.get('region') or '-'):<9}  {name}"
         )
     print(
-        '\nOnboard with: make add DATASETS="<id> [<id> ...]"\n'
-        "Then run them: make dataset DATASET_ID=\"<id> [<id> ...]\""
+        '\nRun programs with: make run ID="<id> [<id> ...]"\n'
+        "Or run the sheet selection with: make run N=<n>"
     )
 
 
 def run_sheet(limit: int | None = None, sheet_path: Path | None = None, as_json: bool = False) -> None:
     """Print dataset ids selected from the BEM inventory CSV (Seagrass=Y),
     resolved to SEACAR program ids. ``--limit N`` keeps the first N resolved
-    datasets in sheet order -- the CLI behind ``make dataset N=3``."""
+    datasets in sheet order -- the CLI behind ``make run N=3``."""
     selection = inventory.select(REPO_ROOT, limit=limit, sheet_path=sheet_path)
     if as_json:
         print(
@@ -185,7 +185,7 @@ def run_add(dataset_ids: list[str], refresh: bool = False) -> None:
         )
         print(f"dataset {dataset_id}: ready at datasets/{dataset_id}/summary.md")
     print(
-        '\nrun them with: make dataset DATASET_ID="'
+        '\nrun them with: make run ID="'
         + " ".join(str(i) for i in dataset_ids)
         + '"'
     )
