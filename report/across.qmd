@@ -12,6 +12,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from seacar_seagrass_to_dwc.report_plots import station_groups_map
+
 BUNDLES = sorted(Path("bundles").iterdir()) if Path("bundles").is_dir() else []
 
 metas, aggs, states = {}, {}, {}
@@ -31,7 +33,7 @@ This is the review queue: anything with a ⚠️ needs a look.
 ```{python}
 #| echo: false
 rows = []
-for did, meta in metas.items():
+for did in metas:
     a, s = aggs.get(did, {}), states.get(did, {})
     counts = a.get("counts") or {}
     rv = s.get("reviewed") or {}
@@ -42,18 +44,15 @@ for did, meta in metas.items():
     valid = (a.get("validation") or {}).get("errors") or []
     rows.append({
         "dataset": f"[{did}](reports/{did}.html)",
-        "title": (meta.get("title") or "")[:45],
         "stage": stage,
         "events": counts.get("events", 0),
-        "occurrences": counts.get("occurrences", 0),
-        "measurements": counts.get("measurementOrFacts", 0),
         "validation": "ok" if not valid else "FAILED",
         "archive": "built" if archive_built else "not built",
         "archive review": (
             ("✅ reviewed" if archive_reviewed else "⚠️ not reviewed")
             if archive_built else "—"
         ),
-        "reviews": f"{n_reviewed}/3",
+        "all reviews": f"{n_reviewed}/3",
     })
 if rows:
     display(
@@ -80,71 +79,18 @@ print(f"**{len(metas)}** dataset(s) bundled · **{n_archived}** archived · "
 
 ## Where the data is
 
-Every dataset's station locations on one map, colored by program — a one-glance
-check that everything landed where it should.
+Transformed station locations from every dataset, colored by program, over a
+bundled Natural Earth coastline basemap.
 
 ```{python}
 #| echo: false
 #| fig-height: 7
-fig, ax = plt.subplots(figsize=(8, 7))
-for did in sorted(aggs):
-    stations = aggs[did].get("stations") or []
-    if stations:
-        ax.scatter([s["lon"] for s in stations], [s["lat"] for s in stations],
-                   s=6, alpha=0.5, label=str(did))
-ax.set_xlabel("longitude"); ax.set_ylabel("latitude")
-ax.set_aspect("equal")
-ax.legend(fontsize=7, markerscale=2, ncol=2)
-ax.set_title("Station locations by dataset")
-plt.show()
-```
-
-## When the data is from
-
-Events per year, stacked across datasets — shows each program's temporal
-coverage and any gaps.
-
-```{python}
-#| echo: false
-#| fig-height: 6
-epy_by_did = {d: (aggs[d].get("events_per_year") or {}) for d in sorted(aggs)}
-epy_by_did = {d: v for d, v in epy_by_did.items() if v}
-if epy_by_did:
-    all_years = sorted({y for v in epy_by_did.values() for y in v})
-    fig, ax = plt.subplots(figsize=(10, 5))
-    bottom = {y: 0 for y in all_years}
-    for d, v in epy_by_did.items():
-        ax.bar([str(y) for y in all_years], [v.get(y, 0) for y in all_years],
-               bottom=[bottom[y] for y in all_years], label=d)
-        for y in all_years:
-            bottom[y] += v.get(y, 0)
-    ax.set_title("Events per year, stacked by dataset")
-    ax.set_ylabel("events")
-    ax.legend(fontsize=7, ncol=2)
-    plt.xticks(rotation=45, ha="right")
+groups = {did: aggs[did].get("stations") or [] for did in sorted(aggs)}
+if any(groups.values()):
+    station_groups_map(groups)
     plt.show()
 else:
-    print("_(no transformed events yet)_")
-```
-
-## Braun-Blanquet classes across datasets
-
-Reported value distributions per dataset — the shared conversion check
-(documented midpoints: 0.1 / 0.5 / 2.5 / 15 / 38 / 63 / 88).
-
-```{python}
-#| echo: false
-for did in sorted(aggs):
-    bb = aggs[did].get("bb_class_counts") or {}
-    for mtype, counts_by_value in bb.items():
-        fig, ax = plt.subplots(figsize=(6, 2.5))
-        pd.Series({k: v for k, v in sorted(counts_by_value.items(), key=lambda kv: float(kv[0]) if kv[0] else 0)}).plot(kind="bar", ax=ax)
-        ax.set_title(f"{did}: {mtype}")
-        ax.set_ylabel("count")
-        plt.xticks(rotation=0)
-        plt.show()
-if not any(aggs[d].get("bb_class_counts") for d in aggs):
-    print("_(no Braun-Blanquet measurements yet)_")
+    print("_(no transformed stations yet)_")
 ```
 
 ## Unmapped / unresolved burden

@@ -23,6 +23,9 @@ status: ⚠️ means *built or drafted, awaiting a data manager's sign-off*; ✅
 means *reviewed*. Sign-off happens by flipping `reviewed: true` in the
 dataset's write-up files and re-rendering.
 
+Plots use only transformed event/occurrence/eMoF outputs; station maps include
+a bundled Natural Earth coastline basemap.
+
 - Browse the [dataset pages](listing.qmd) — one page per dataset.
 - See [across datasets](across.qmd) for totals, the review queue, and
   cross-program checks.

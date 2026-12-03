@@ -23,6 +23,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from seacar_seagrass_to_dwc.report_plots import station_map
 from seacar_seagrass_to_dwc.reviewable_docs import read_reviewable_doc, review_badge
 
 dataset_id = "__PROGRAM_ID__"  # baked in by generate_reports.py
@@ -33,7 +34,19 @@ meta = json.loads((bundle / "report_meta.json").read_text())
 agg = json.loads((bundle / "aggregates.json").read_text())
 state = json.loads((bundle / "review_state.json").read_text())
 profile = json.loads((bundle / "raw_data_profile.json").read_text()) if (bundle / "raw_data_profile.json").exists() else {}
-tprofile = json.loads((bundle / "transform_profile.json").read_text()) if (bundle / "transform_profile.json").exists() else {}
+
+
+def demote_headings(text: str) -> str:
+    """Keep long write-ups readable inside a collapsed callout."""
+    lines, in_fence = [], False
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            in_fence = not in_fence
+        elif not in_fence and line.startswith("#"):
+            line = "#" + line
+        lines.append(line)
+    return "\n".join(lines)
 ```
 
 ```{python}
@@ -83,64 +96,53 @@ directly -- this section just renders it.*
 fm, body = read_reviewable_doc(repo / "datasets" / dataset_id / "summary.md")
 print(review_badge(fm))
 print()
-print(body or "_(nothing drafted yet)_")
+if body:
+    print('::: {.callout-note collapse="true"}')
+    print(f"**Full raw-data write-up** — {fm.get('generated_by') or 'AI-drafted'}")
+    print()
+    print(demote_headings(body))
+    print(":::")
+else:
+    print("_(nothing drafted yet)_")
 ```
 
-### Raw data profile
-
-Deterministic, code-computed -- not AI-generated, recomputed every fetch run.
+**Profile at a glance** (deterministic, from the fetch stage):
 
 ```{python}
 #| output: asis
 #| echo: false
 if profile:
-    print(f"- **{profile['row_count']:,}** raw rows, **{profile['n_program_locations']}** stations, "
-          f"**{profile['n_species_ids']}** distinct SpeciesIDs")
     dr = profile.get("sample_date_range") or {}
+    bits = [
+        f"**{profile['row_count']:,}** raw rows",
+        f"**{profile['n_program_locations']:,}** stations",
+        f"**{profile['n_species_ids']:,}** SpeciesIDs",
+    ]
     if dr.get("start"):
-        print(f"- sample dates: {dr['start']} to {dr['end']}")
-    flags = profile.get("qaqc_flag_counts") or {}
-    if flags:
-        print("- QAQC flags: " + ", ".join(f"`{k}` ({v:,})" for k, v in list(flags.items())[:8]))
-    if profile.get("unresolved_species"):
-        ids = ", ".join(f"{s['species_id']} ({s.get('common_identifier')})" for s in profile["unresolved_species"])
-        print(f"\n> ⚠️ **{len(profile['unresolved_species'])} SpeciesID(s) missing from Ref_Species entirely**: {ids}")
-    if profile.get("non_taxon_species"):
-        ids = ", ".join(f"{s['species_id']} ({s.get('common_identifier')})" for s in profile["non_taxon_species"])
-        print(f"\n- non-taxon placeholder codes (become event-level facts, not occurrences): {ids}")
-    params = profile.get("parameters") or []
-    if params:
-        rows = [{"ParameterID": p["parameter_id"], "rows": p["rows"], "name": p["name"], "units": p.get("units") or ""} for p in params]
-        print("\n**Parameters in the raw data:**\n")
-        print(pd.DataFrame(rows).to_markdown(index=False))
+        bits.append(f"sampled {dr['start']}–{dr.get('end', '')}")
+    unresolved = len(profile.get("unresolved_species") or [])
+    if unresolved:
+        bits.append(f"**{unresolved}** unresolved SpeciesID(s)")
+    print(" · ".join(bits))
 else:
     print("_(not fetched yet)_")
 ```
 
 ## Coverage
 
+Plots use the **transformed** event table only (never the raw profile). The
+basemap is a bundled Natural Earth coastline; compare the stations with the
+managed area(s) above.
+
 ```{python}
 #| echo: false
 counts = agg.get("counts") or {}
-epy = agg.get("events_per_year") or {}
 stations = agg.get("stations") or []
-if epy:
-    fig, ax = plt.subplots(figsize=(7, 3))
-    ax.bar(list(epy.keys()), list(epy.values()))
-    ax.set_title("Events per year")
-    ax.set_ylabel("events")
-    plt.xticks(rotation=45, ha="right")
+if stations:
+    station_map(stations, title=f"Transformed event stations — dataset {dataset_id}")
     plt.show()
 else:
-    print("_(no transformed events yet)_")
-
-if stations:
-    fig, ax = plt.subplots(figsize=(5, 5))
-    ax.scatter([s["lon"] for s in stations], [s["lat"] for s in stations], s=8, alpha=0.5)
-    ax.set_xlabel("longitude"); ax.set_ylabel("latitude")
-    ax.set_title("Event station locations -- sanity-check against the managed area(s) above")
-    ax.set_aspect("equal")
-    plt.show()
+    print("_(no transformed stations yet)_")
 ```
 
 ## Transformation
@@ -154,25 +156,24 @@ directly -- the mapping decisions and review checklist live there.*
 fm, body = read_reviewable_doc(repo / "transformations" / dataset_id / "transformation.md")
 print(review_badge(fm))
 print()
-print(body or "_(transform stage not run yet)_")
+if body:
+    print('::: {.callout-note collapse="true"}')
+    print(f"**Full transformation write-up** — {fm.get('generated_by') or 'AI-drafted'}")
+    print()
+    print(demote_headings(body))
+    print(":::")
+else:
+    print("_(transform stage not run yet)_")
 ```
-
-### What happened to the data
 
 ```{python}
 #| output: asis
 #| echo: false
 if counts:
-    print(f"- **{counts.get('events', 0):,}** events, **{counts.get('occurrences', 0):,}** occurrences, "
-          f"**{counts.get('measurementOrFacts', 0):,}** measurements")
-for excl in (tprofile.get("exclusions") or [])[:20]:
-    if isinstance(excl, dict):
-        print(f"- excluded: {excl.get('reason', '?')} -- {excl.get('rows', excl.get('count', '?'))} row(s)")
-    else:
-        print(f"- excluded: {excl}")
-for w in (tprofile.get("warnings") or [])[:15]:
-    print(f"- warning: {w}")
-if not counts:
+    print(f"**Transformed:** {counts.get('events', 0):,} events · "
+          f"{counts.get('occurrences', 0):,} occurrences · "
+          f"{counts.get('measurementOrFacts', 0):,} measurements")
+else:
     print("_(transform stage not run yet)_")
 ```
 
@@ -203,12 +204,15 @@ else:
 
 ## Species observed
 
+Top 10 taxa by occurrence count, from the transformed occurrence table.
+
 ```{python}
 #| echo: false
 sp = agg.get("species_table") or []
 if sp:
+    print(f"_{len(sp):,} taxon record(s); showing up to 10._\n")
     (
-        pd.DataFrame(sp)
+        pd.DataFrame(sp[:10])
         .rename(columns={"scientificName": "scientific name", "taxonRank": "rank",
                          "scientificNameID": "WoRMS LSID", "occurrences": "occurrences",
                          "events_present": "events present"})
@@ -217,29 +221,21 @@ else:
     print("_(no occurrences yet -- valid for mapping-only datasets)_")
 ```
 
-## Measurement checks
+## Measurements
 
-Validate transformed values against their documented method/scale. For
-Braun-Blanquet data, the class distribution below is the key check: reported
-`percentCover` values should sit at the documented class midpoints
-(0.1 / 0.5 / 2.5 / 15 / 38 / 63 / 88), with the raw class kept as provenance.
+Summary of the transformed eMoF table. Braun-Blanquet class conversions are
+documented in `transformation.md`.
 
 ```{python}
 #| echo: false
 mstats = agg.get("measurement_type_stats") or []
 if mstats:
-    display(pd.DataFrame(mstats))
+    (
+        pd.DataFrame(mstats[:10])
+        .rename(columns={"measurementType": "measurement type", "count": "rows"})
+    )
 else:
     print("_(no measurements yet)_")
-
-bb = agg.get("bb_class_counts") or {}
-for mtype, counts_by_value in bb.items():
-    fig, ax = plt.subplots(figsize=(6, 3))
-    vals = pd.Series({k: v for k, v in sorted(counts_by_value.items(), key=lambda kv: float(kv[0]) if kv[0] else 0)})
-    vals.plot(kind="bar", ax=ax)
-    ax.set_xlabel(mtype); ax.set_ylabel("count")
-    plt.xticks(rotation=0)
-    plt.show()
 ```
 
 ## Final Darwin Core Archive
@@ -253,7 +249,14 @@ The badge below tracks human review; it does not control whether the archive exi
 fm, body = read_reviewable_doc(repo / "archives" / dataset_id / "archive_summary.md")
 print(review_badge(fm))
 print()
-print(body or "_(archive not built yet)_")
+if body:
+    print('::: {.callout-note collapse="true"}')
+    print(f"**Full archive summary** — {fm.get('generated_by') or 'AI-drafted'}")
+    print()
+    print(demote_headings(body))
+    print(":::")
+else:
+    print("_(archive not built yet)_")
 print()
 print(f"Download the raw source data from the [SEACAR program page]({meta['source_download_url']}).")
 ```

@@ -1,5 +1,6 @@
 # Fetched source data and everything derived from it (regenerable)
 data/
+!report/data/
 transformations/*/output/
 transformations/*/error.log
 archives/*/archive/

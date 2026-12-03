@@ -135,19 +135,16 @@ write-ups:
 - **`index.qmd`** — basic index: what the project is, pipeline in three lines,
   review-badge explainer.
 - **`listing.qmd`** — grid gallery of dataset pages with review-status badges.
-- **`reports/<id>.qmd`** — per-dataset review page, same sections every time,
-  each labeled with who produced it: status header (stage badges + sign-off
-  table) · program identity · raw-data summary (`summary.md` + badge) · raw
-  data profile · coverage map + date histogram · transformation
-  (`transformation.md` + badge) · applied mapping table (what each
-  ParameterID/SpeciesID became) · validation results (pass/fail table) ·
-  species table (incl. WoRMS resolution) · measurement checks (per-type
-  distributions; **Braun-Blanquet → percentCover midpoint table**) · archive
-  summary + link to the SEACAR source page.
-- **`across.qmd`** — cross-dataset page: totals, per-program table (links to
-  pages, doubles as status dashboard), all-station map colored by program,
-  events/year stacked by program, Braun-Blanquet class distributions across
-  programs, measurement-type inventory, unresolved-taxa burden.
+- **`reports/<id>.qmd`** — concise per-dataset review page: status header
+  (stage/archive/review badges) · program identity · raw-data summary
+  (`summary.md` + badge, full write-up collapsed) · compact profile line ·
+  transformed-station map with a coastline basemap · transformation
+  (`transformation.md` + badge, full write-up collapsed) · transformed counts
+  + validation · top-10 species table · measurement summary · archive summary
+  + SEACAR source link · sign-off table.
+- **`across.qmd`** — cross-dataset page: totals, compact status table, and a
+  single all-station map (transformed data) colored by program over a
+  coastline basemap. No raw-data plots.
 
 Chart guards: heavy datasets are aggregated before plotting (value-count
 caps, map downsampling) so rendering ~25 pages stays fast.

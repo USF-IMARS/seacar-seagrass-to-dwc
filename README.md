@@ -99,6 +99,7 @@ data/                           fetched exports, profiles, WoRMS cache (gitignor
 archives/<id>/                  archive_summary.md (tracked) + archive/ (gitignored)
 src/seacar_seagrass_to_dwc/     the pipeline package
 report/                         quarto review site (rendered locally, deployed as HTML)
+report/data/                    bundled Natural Earth coastline for offline maps
 tests/                          offline pytest suite
 ```
 
