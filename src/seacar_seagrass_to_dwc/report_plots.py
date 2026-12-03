@@ -1,8 +1,9 @@
 """Small shared plotting helpers for the Quarto review site.
 
-Every plot here is fed from ``report/bundles/<id>/aggregates.json``, i.e. the
-transformation outputs -- never from the raw SEACAR profile. Station maps use a
-bundled Natural Earth 110m coastline (public domain) so rendering stays offline.
+Every plot here is fed from ``report/bundles/<id>/archive_details.json``, i.e.
+the final Darwin Core Archive -- never from raw SEACAR exports or transformation
+CSVs. Station maps use a bundled Natural Earth 110m coastline (public domain)
+so rendering stays offline.
 If geopandas is unavailable the stations still plot without a basemap rather
 than breaking the review render.
 """
@@ -71,9 +72,9 @@ def _finish(ax, bounds, title: str) -> None:
 def station_map(
     stations: list[dict],
     ax=None,
-    title: str = "Transformed event stations",
+    title: str = "Archive event stations",
 ) -> "plt.Axes":
-    """Plot transformed station locations over a coastline basemap."""
+    """Plot archive event locations over a coastline basemap."""
     if ax is None:
         _, ax = plt.subplots(figsize=(7, 5))
 
@@ -85,7 +86,7 @@ def station_map(
         lons, lats = zip(*points)
         ax.scatter(
             lons, lats, s=12, c="#c62828", alpha=0.75,
-            edgecolors="white", linewidths=0.3, label="transformed stations", zorder=2,
+            edgecolors="white", linewidths=0.3, label="archive stations", zorder=2,
         )
 
     _finish(ax, bounds, title)
@@ -95,9 +96,9 @@ def station_map(
 def station_groups_map(
     groups: dict[str, list[dict]],
     ax=None,
-    title: str = "Transformed event stations by dataset",
+    title: str = "Archive event stations by dataset",
 ) -> "plt.Axes":
-    """Plot several datasets' transformed stations on one coastline basemap."""
+    """Plot several datasets' archived stations on one coastline basemap."""
     if ax is None:
         _, ax = plt.subplots(figsize=(8, 7))
 

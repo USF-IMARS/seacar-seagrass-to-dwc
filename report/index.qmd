@@ -1,36 +1,34 @@
 ---
-title: "SEACAR Seagrass to Darwin Core"
+title: "SEACAR Seagrass Darwin Core Archives"
 ---
 
-Florida SEACAR seagrass monitoring datasets, converted into **Darwin Core
-Archives** (Event core + Occurrence + MeasurementOrFact extensions, ready for
-IPT upload) and reviewed right here on this site.
+This site shows **data details from completed Darwin Core Archives** built from
+Florida SEACAR seagrass monitoring datasets. Each archive is an Event core with
+Occurrence and MeasurementOrFact extensions, ready for an IPT or other DwC-A
+endpoint.
 
-Each dataset goes through three stages:
+Pages only appear for datasets whose archive has been built. Every number,
+table, and plot is computed from the final archive on disk — the published
+event/occurrence/eMoF tables, `eml.xml`, `meta.xml`, and the zip package — not
+from raw SEACAR exports or intermediate transformation files.
 
-1. **Fetch** (deterministic) — the program's standardized export is
-   discovered on the SEACAR data portal, downloaded, parsed, and profiled;
-   taxonomy names are pre-resolved against WoRMS.
-2. **Transform** (AI-assisted) — an AI writes each dataset's own mapping code
-   and review document, validated against a fixed column contract before
-   anything reaches a human.
-3. **Archive** (deterministic) — the Darwin Core Archive is assembled and
-   validated as soon as the transformation outputs pass the contract, even
-   before human review. A summary is written for a second human review.
+Each dataset page includes:
 
-Review state is shown everywhere as banners and is independent of build
-status: ⚠️ means *built or drafted, awaiting a data manager's sign-off*; ✅
-means *reviewed*. Sign-off happens by flipping `reviewed: true` in the
-dataset's write-up files and re-rendering.
+- **Spatial extent** — bounding box, centroid, station map, coordinate
+  coverage, and event localities.
+- **Temporal extent** — date range, unique dates, and events per year.
+- **Taxonomic extent** — taxa, occurrence status, WoRMS LSIDs, and
+  classification completeness.
+- **Measurement extent** — measurement types, units, methods, and value ranges.
+- **Archive checks** — validation results, table relationships, blank fields,
+  controlled values, file sizes, EML metadata, and sample records.
 
-Plots use only transformed event/occurrence/eMoF outputs; station maps include
-a bundled Natural Earth coastline basemap.
+- Browse [dataset pages](listing.qmd) for individual archives.
+- See [across archives](across.qmd) for totals, cross-archive checks, and one
+  map of all archived stations.
 
-- Browse the [dataset pages](listing.qmd) — one page per dataset.
-- See [across datasets](across.qmd) for totals, the review queue, and
-  cross-program checks.
-
-The source datasets are published by the
-[Florida SEACAR Data Discovery Interface](https://data.florida-seacar.org/);
-archives follow the GOOS Seagrass Essential Ocean Variable data model
+Use `make status` to see pipeline progress for datasets that are not yet
+archived. The source datasets are published by the
+[Florida SEACAR Data Discovery Interface](https://data.florida-seacar.org/).
+Archives follow the GOOS Seagrass Essential Ocean Variable data model
 (Duffy et al. 2026).

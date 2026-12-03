@@ -1,6 +1,6 @@
 ---
-title: "Across datasets"
-description: "Totals, status, and cross-program checks for every SEACAR seagrass dataset processed so far."
+title: "Across archives"
+description: "Totals and cross-archive checks for every completed SEACAR seagrass Darwin Core Archive."
 ---
 
 ```{python}
@@ -16,52 +16,25 @@ from seacar_seagrass_to_dwc.report_plots import station_groups_map
 
 BUNDLES = sorted(Path("bundles").iterdir()) if Path("bundles").is_dir() else []
 
-metas, aggs, states = {}, {}, {}
-for b in BUNDLES:
-    if (b / "report_meta.json").is_file():
-        metas[b.name] = json.loads((b / "report_meta.json").read_text())
-        aggs[b.name] = json.loads((b / "aggregates.json").read_text())
-        states[b.name] = json.loads((b / "review_state.json").read_text())
-```
+details = {}
+for bundle in BUNDLES:
+    details_path = bundle / "archive_details.json"
+    if not details_path.is_file():
+        continue
+    data = json.loads(details_path.read_text())
+    archive = data.get("archive") or {}
+    archive_dir = Path("..") / str(archive.get("path") or "")
+    if (archive_dir / "meta.xml").is_file():
+        details[data.get("dataset_id") or bundle.name] = data
 
-## Status
 
-One row per dataset, linked to its review page. `archive` is build status;
-`archive review` is human sign-off (independent of whether the archive exists).
-This is the review queue: anything with a ⚠️ needs a look.
-
-```{python}
-#| echo: false
-rows = []
-for did in metas:
-    a, s = aggs.get(did, {}), states.get(did, {})
-    counts = a.get("counts") or {}
-    rv = s.get("reviewed") or {}
-    n_reviewed = sum(1 for v in rv.values() if v.get("reviewed"))
-    stage = s.get("stage") or "not started"
-    archive_built = stage == "archived"
-    archive_reviewed = bool((rv.get("archive_summary") or {}).get("reviewed"))
-    valid = (a.get("validation") or {}).get("errors") or []
-    rows.append({
-        "dataset": f"[{did}](reports/{did}.html)",
-        "stage": stage,
-        "events": counts.get("events", 0),
-        "validation": "ok" if not valid else "FAILED",
-        "archive": "built" if archive_built else "not built",
-        "archive review": (
-            ("✅ reviewed" if archive_reviewed else "⚠️ not reviewed")
-            if archive_built else "—"
-        ),
-        "all reviews": f"{n_reviewed}/3",
-    })
-if rows:
-    display(
-        pd.DataFrame(rows)
-        .sort_values("dataset")
-        .reset_index(drop=True)
-    )
-else:
-    print("_(no datasets bundled yet -- run the pipeline first)_")
+def human_bytes(value: int) -> str:
+    size = float(value or 0)
+    for unit in ["B", "KB", "MB", "GB", "TB"]:
+        if size < 1024 or unit == "TB":
+            return f"{size:.1f} {unit}" if unit != "B" else f"{int(size)} B"
+        size /= 1024
+    return f"{size:.1f} TB"
 ```
 
 ## Totals
@@ -69,49 +42,116 @@ else:
 ```{python}
 #| output: asis
 #| echo: false
-tot_events = sum((aggs[d].get("counts") or {}).get("events", 0) for d in metas)
-tot_occ = sum((aggs[d].get("counts") or {}).get("occurrences", 0) for d in metas)
-tot_mof = sum((aggs[d].get("counts") or {}).get("measurementOrFacts", 0) for d in metas)
-n_archived = sum(1 for d in metas if states.get(d, {}).get("stage") == "archived")
-print(f"**{len(metas)}** dataset(s) bundled · **{n_archived}** archived · "
-      f"**{tot_events:,}** events · **{tot_occ:,}** occurrences · **{tot_mof:,}** measurements")
+tot_events = sum((d["archive"]["record_counts"] or {}).get("events", 0) for d in details.values())
+tot_occ = sum((d["archive"]["record_counts"] or {}).get("occurrences", 0) for d in details.values())
+tot_mof = sum((d["archive"]["record_counts"] or {}).get("measurementOrFacts", 0) for d in details.values())
+taxa_names = {
+    taxon["scientificName"]
+    for d in details.values()
+    for taxon in (d.get("taxonomic", {}).get("taxa_table") or [])
+}
+print(
+    f"**{len(details):,}** completed archive(s) · "
+    f"**{tot_events:,}** events · **{tot_occ:,}** occurrences · "
+    f"**{tot_mof:,}** measurements · "
+    f"**{len(taxa_names):,}** distinct scientific name(s)"
+)
 ```
 
-## Where the data is
-
-Transformed station locations from every dataset, colored by program, over a
-bundled Natural Earth coastline basemap.
-
-```{python}
-#| echo: false
-#| fig-height: 7
-groups = {did: aggs[did].get("stations") or [] for did in sorted(aggs)}
-if any(groups.values()):
-    station_groups_map(groups)
-    plt.show()
-else:
-    print("_(no transformed stations yet)_")
-```
-
-## Unmapped / unresolved burden
-
-What each dataset's transform flagged — the things most worth a human look.
+## Archive summary
 
 ```{python}
 #| echo: false
 rows = []
-for did in sorted(aggs):
-    tprof_path = Path("bundles") / did / "transform_profile.json"
-    if not tprof_path.is_file():
-        continue
-    tprof = json.loads(tprof_path.read_text())
-    taxon = (tprof.get("taxa") or {})
-    unresolved = taxon.get("unresolved") if isinstance(taxon, dict) else None
+for dataset_id, data in sorted(details.items()):
+    archive = data["archive"]
+    summary = data.get("summary") or {}
+    temporal = data.get("temporal") or {}
+    date_range = temporal.get("date_range") or {}
+    validation = data.get("validation") or {}
     rows.append({
-        "dataset": did,
-        "exclusions": len(tprof.get("exclusions") or []),
-        "warnings": len(tprof.get("warnings") or []),
-        "unresolved taxa": len(unresolved) if isinstance(unresolved, (list, dict)) else None,
+        "dataset": f"[{dataset_id}](reports/{dataset_id}.html)",
+        "title": summary.get("title") or f"SEACAR {dataset_id}",
+        "events": (archive.get("record_counts") or {}).get("events", 0),
+        "occurrences": (archive.get("record_counts") or {}).get("occurrences", 0),
+        "measurements": (archive.get("record_counts") or {}).get("measurementOrFacts", 0),
+        "taxa": (data.get("taxonomic") or {}).get("taxa", 0),
+        "start": date_range.get("start") or "—",
+        "end": date_range.get("end") or "—",
+        "validation": "✅ passed" if validation.get("passed") else "❌ failed",
+        "size": human_bytes(archive.get("zip_bytes", 0)),
     })
-pd.DataFrame(rows) if rows else print("_(transform profiles pending)_")
+if rows:
+    frame = pd.DataFrame(rows)
+    display(
+        frame.style.format(
+            {
+                "events": "{:,}",
+                "occurrences": "{:,}",
+                "measurements": "{:,}",
+                "taxa": "{:,}",
+            }
+        ).hide(axis="index")
+    )
+else:
+    print("_(no completed archives yet -- run `make run` first)_")
+```
+
+## Archive checks
+
+```{python}
+#| echo: false
+rows = []
+for dataset_id, data in sorted(details.items()):
+    spatial = data.get("spatial") or {}
+    temporal = data.get("temporal") or {}
+    taxonomic = data.get("taxonomic") or {}
+    relationships = data.get("relationships") or {}
+    validation = data.get("validation") or {}
+    rows.append({
+        "dataset": f"[{dataset_id}](reports/{dataset_id}.html)",
+        "stations": spatial.get("unique_stations", 0),
+        "missing coordinates": spatial.get("events_without_coordinates", 0),
+        "missing dates": temporal.get("events_without_valid_dates", 0),
+        "unresolved LSIDs": len(taxonomic.get("unresolved_lsid") or []),
+        "occurrences without measurements": relationships.get("occurrences_without_measurements", 0),
+        "warnings": len(validation.get("warnings") or []),
+        "errors": len(validation.get("errors") or []),
+    })
+if rows:
+    frame = pd.DataFrame(rows)
+    display(
+        frame.style.format(
+            {
+                "stations": "{:,}",
+                "missing coordinates": "{:,}",
+                "missing dates": "{:,}",
+                "unresolved LSIDs": "{:,}",
+                "occurrences without measurements": "{:,}",
+                "warnings": "{:,}",
+                "errors": "{:,}",
+            }
+        ).hide(axis="index")
+    )
+else:
+    print("_(no completed archives yet)_")
+```
+
+## Archived station locations
+
+Every archived dataset's event coordinates over a bundled Natural Earth
+coastline basemap. Datasets are colored by SEACAR program.
+
+```{python}
+#| echo: false
+#| fig-height: 7
+groups = {
+    dataset_id: (data.get("spatial") or {}).get("stations") or []
+    for dataset_id, data in sorted(details.items())
+}
+if any(groups.values()):
+    station_groups_map(groups, title="Archived event stations by dataset")
+    plt.show()
+else:
+    print("_(no archived station coordinates yet)_")
 ```

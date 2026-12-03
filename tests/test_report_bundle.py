@@ -1,8 +1,9 @@
-"""Report bundle aggregates computed from small synthetic transformation outputs."""
+"""Report bundles contain archive-only details for completed DwC-As."""
 import json
 from pathlib import Path
 
-from seacar_seagrass_to_dwc import report_bundle
+from seacar_seagrass_to_dwc import build_archive, report_bundle
+from tests.test_build_archive import _write_transformation
 from tests.test_contract import _emof_frame, _event_frame, _occurrence_frame
 
 
@@ -22,27 +23,7 @@ def _fake_repo(tmp_path: Path) -> Path:
     (profile_dir / "raw_data_profile.json").write_text(
         json.dumps({"row_count": 10, "n_program_locations": 2, "n_species_ids": 1})
     )
-    (profile_dir / "report_meta.json").write_text(
-        json.dumps({"title": "Test Seagrass", "organization": "Test Org"})
-    )
     return tmp_path
-
-
-def test_aggregates(tmp_path: Path):
-    repo = _fake_repo(tmp_path)
-    agg = report_bundle._aggregates("570", repo_root=repo)
-
-    assert agg["counts"] == {"events": 2, "occurrences": 2, "measurementOrFacts": 2}
-    assert agg["events_per_year"] == {"2020": 1, "2021": 1}
-    # both events are at the same (lat, lon, locality) -- one station
-    assert len(agg["stations"]) == 1
-    species = agg["species_table"]
-    assert len(species) == 1
-    assert species[0]["scientificName"] == "Halodule wrightii"
-    assert species[0]["occurrences"] == 2
-    stats = agg["measurement_type_stats"]
-    assert stats[0]["measurementType"] == "percentCover"
-    assert stats[0]["count"] == 2
 
 
 def test_stage_detection(tmp_path: Path):
@@ -61,14 +42,33 @@ def test_stage_detection(tmp_path: Path):
     assert report_bundle._stage("570", repo_root=repo) == "fetched"
 
 
-def test_write_bundle(tmp_path: Path, monkeypatch):
+def test_write_bundle_skips_datasets_without_archive(tmp_path: Path, monkeypatch):
     repo = _fake_repo(tmp_path)
     monkeypatch.setattr(report_bundle, "BUNDLES_ROOT", tmp_path / "report" / "bundles")
+
     out = report_bundle.write_bundle("570", repo_root=repo)
-    names = {p.name for p in out.iterdir()}
-    assert {"report_meta.json", "raw_data_profile.json", "aggregates.json", "review_state.json"} <= names
-    meta = json.loads((out / "report_meta.json").read_text())
-    assert meta["program_id"] == "570"
-    assert meta["archive_filename"] == "seacar-570-dwca.zip"
-    agg = json.loads((out / "aggregates.json").read_text())
-    assert agg["stage"] == "transformed"
+
+    assert out.is_dir()
+    assert list(out.iterdir()) == []
+
+
+def test_write_bundle_from_final_archive(tmp_path: Path, monkeypatch):
+    transformation_dir = _write_transformation(tmp_path)
+    archive_dir = tmp_path / "archives" / "570" / "archive"
+    build_archive.build("570", transformation_dir, archive_dir)
+
+    monkeypatch.setattr(report_bundle, "BUNDLES_ROOT", tmp_path / "report" / "bundles")
+    out = tmp_path / "report" / "bundles" / "570"
+    out.mkdir(parents=True)
+    # stale workflow-era files must be removed
+    for name in ["aggregates.json", "raw_data_profile.json", "review_state.json"]:
+        (out / name).write_text("{}")
+
+    report_bundle.write_bundle("570", repo_root=tmp_path)
+
+    assert {path.name for path in out.iterdir()} == {"archive_details.json"}
+    details = json.loads((out / "archive_details.json").read_text())
+    assert details["dataset_id"] == "570"
+    assert details["archive"]["record_counts"]["events"] == 2
+    assert details["validation"]["passed"] is True
+    assert details["summary"]["title"] == "Test Seagrass"

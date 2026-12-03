@@ -30,5 +30,5 @@ def test_station_maps_render_with_basemap():
 
     fig, ax = plt.subplots()
     report_plots.station_groups_map({"570": stations, "571": stations}, ax=ax)
-    assert ax.get_title() == "Transformed event stations by dataset"
+    assert ax.get_title() == "Archive event stations by dataset"
     plt.close(fig)

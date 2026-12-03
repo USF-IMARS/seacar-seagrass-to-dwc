@@ -20,7 +20,7 @@ FORCE_FLAG := $(if $(FORCE),--force,)
 .PHONY: help targets run preview serve deploy status
 
 targets: ## List make targets with short descriptions
-	@echo "seacar-seagrass-to-dwc -- SEACAR seagrass datasets to reviewed Darwin Core Archives"
+	@echo "seacar-seagrass-to-dwc -- SEACAR seagrass datasets to validated Darwin Core Archives"
 	@echo ""
 	@echo "Targets:"
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+([[:space:]]+[a-zA-Z0-9_-]+)*:.*## / { n=split($$1, names, /[[:space:]]+/); for (i=1; i<=n; i++) printf "  %-22s %s\n", names[i], $$2 }' $(MAKEFILE_LIST)
@@ -46,10 +46,10 @@ run: ## Run the pipeline for N datasets, ID=..., or every dataset in the sheet
 	echo "running dataset(s): $$ids"; \
 	$(PYTHON) -m $(MODULE) run $$ids $(FORCE_FLAG)
 
-preview serve: ## Serve the Quarto review site at http://localhost:4321
+preview serve: ## Serve the Quarto archive QA site at http://localhost:4321
 	cd report && quarto preview --port "$(PORT)" --no-browser
 
-deploy: ## Render + publish the review site to GitHub Pages
+deploy: ## Render + publish the archive QA site to GitHub Pages
 	cd report && quarto publish gh-pages --no-prompt
 
 status: ## Show stage/counts/review status per dataset

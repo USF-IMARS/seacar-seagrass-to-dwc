@@ -45,7 +45,7 @@ def test_archive_builds_without_transformation_review(tmp_path: Path, monkeypatc
     monkeypatch.setattr(
         pipeline.report_bundle, "BUNDLES_ROOT", tmp_path / "report" / "bundles"
     )
-    monkeypatch.setattr(pipeline.report_bundle, "write_bundle", lambda dataset_id: None)
+    monkeypatch.setattr(pipeline.report_bundle, "write_bundle", lambda dataset_id, **kwargs: None)
 
     result = pipeline.run_archive("570")
 

@@ -5,7 +5,7 @@ jupyter: python3
 project:
   type: website
   pre-render:
-  - generate_reports.py    # emits reports/<dataset_id>.qmd for every bundled dataset
+  - generate_reports.py    # emits reports/<dataset_id>.qmd for every completed archive
   render:
   - index.qmd
   - across.qmd
@@ -21,7 +21,7 @@ website:
       - href: listing.qmd
         text: Datasets
       - href: across.qmd
-        text: Across datasets
+        text: Across archives
     right:
       - icon: github
         href: https://github.com/7yl4r/seacar-seagrass-to-dwc

@@ -368,9 +368,6 @@ def run_archive(dataset_id: str) -> dict:
 
     errors, warnings, counts = validate.validate_archive(dataset_id, archive_dir)
     validation = {"errors": errors, "warnings": warnings, "counts": counts}
-    (report_bundle._bundle_dir(dataset_id) / "validation.json").write_text(
-        json.dumps(validation, indent=2)
-    )
     if errors:
         raise RuntimeError(f"dataset {dataset_id}: archive failed validation: {errors}")
 
@@ -382,7 +379,7 @@ def run_archive(dataset_id: str) -> dict:
         _archive_summary_lines(dataset_id, result, validation),
     )
 
-    report_bundle.write_bundle(dataset_id)
+    report_bundle.write_bundle(dataset_id, validation=validation)
     logger.info(
         "dataset %s: archive ready at %s (review archives/%s/archive_summary.md)",
         dataset_id, result["zip_path"], dataset_id,

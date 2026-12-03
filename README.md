@@ -2,8 +2,8 @@
 
 Turn **FL SEACAR seagrass program datasets** into reviewed Darwin Core
 Archives (**Event core + Occurrence + MeasurementOrFact extensions**, ready
-for IPT), with an AI-assisted transformation stage and a **quarto review
-website** as the core human-review artifact.
+for IPT), with an AI-assisted transformation stage and a **quarto archive QA
+site** that reports the final archive's data details.
 
 Merges `../seacar-to-dwc` (deterministic fetch/parse/taxonomy/archive +
 review machinery) with `../seacar2dwc` (per-dataset AI-generated transforms +
@@ -32,10 +32,13 @@ datasets/<id>/summary.md   (the only file you create: program_id front matter)
    IPT upload
 ```
 
-The review site (`make preview`, published with `make deploy`) shows each stage
-with ⚠️/✅ banners, validation tables, species/measurement checks, and a
-Braun-Blanquet → percentCover conversion table. Build status and review status
-are separate: an archive can exist while its write-ups are still unreviewed.
+The archive QA site (`make preview`, published with `make deploy`) shows one
+page per completed archive, computed from the final archive tables, EML,
+`meta.xml`, and zip package. Pages cover spatial, temporal, taxonomic, and
+measurement extent plus validation, table relationships, blank fields, file
+sizes, metadata, and sample records. Build status and review status are
+separate: an archive can exist while its write-ups are still unreviewed, and
+review flags are not part of the QA report.
 
 ## Quick start
 
@@ -44,15 +47,15 @@ pip install -e ".[dev,report]"      # + the opencode CLI on PATH
 
 make help                     # list every target with a short description
 make status                   # what's done / reviewed so far
-make preview                  # local review site at http://localhost:4321
+make preview                  # local archive QA site at http://localhost:4321
 
 make run N=3                  # fetch → AI transform → archive the first 3 sheet datasets
 make run                      # ... or every Seagrass=Y dataset in the sheet
 make run ID="570 565"         # ... or explicit program id(s)
 
-# archives are built automatically; review them in `make preview` and flip
-# reviewed: true in the write-ups when they pass sign-off
-make deploy                   # render + publish the review site to GitHub Pages
+# archives are built automatically; inspect the final archive data in
+# `make preview` and flip reviewed: true in the write-ups when they pass sign-off
+make deploy                   # render + publish the archive QA site to GitHub Pages
 ```
 
 `N=...` selects the first *n* resolved SEACAR datasets from rows flagged `Y`
@@ -84,8 +87,8 @@ The Python CLI remains available for finer control, e.g.
 | `make run` | run the pipeline for every dataset in the BEM sheet |
 | `make run ID="570 565"` | run the pipeline for explicit dataset id(s) |
 | `make status` | stage / counts / review status per dataset |
-| `make preview` / `make serve` | serve the review site at `http://localhost:4321` |
-| `make deploy` | render and publish the review site to GitHub Pages |
+| `make preview` / `make serve` | serve the archive QA site at `http://localhost:4321` |
+| `make deploy` | render and publish the archive QA site to GitHub Pages |
 
 ## Layout
 
@@ -98,7 +101,7 @@ transformations/<id>/           transform.py + transformation.md (tracked)
 data/                           fetched exports, profiles, WoRMS cache (gitignored)
 archives/<id>/                  archive_summary.md (tracked) + archive/ (gitignored)
 src/seacar_seagrass_to_dwc/     the pipeline package
-report/                         quarto review site (rendered locally, deployed as HTML)
+report/                         quarto archive QA site (rendered locally, deployed as HTML)
 report/data/                    bundled Natural Earth coastline for offline maps
 tests/                          offline pytest suite
 ```
@@ -106,7 +109,7 @@ tests/                          offline pytest suite
 ## Tests
 
 ```bash
-pytest    # offline; contract, review-doc parsing, prompt/contract drift, bundle aggregates
+pytest    # offline; contract, review-doc parsing, prompt drift, archive details/bundle
 ```
 
 ## Deploying the site

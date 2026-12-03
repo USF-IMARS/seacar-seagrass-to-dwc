@@ -37,8 +37,8 @@ The fetch stage creates the first two blocks. The AI transform stage creates
 the third (only after its outputs pass the contract validation in
 `ai.validate_outputs`). The archive stage builds the fourth as soon as the
 transform outputs validate, regardless of review status. `reviewed: true` in
-`transformation.md` / `archive_summary.md` tracks human sign-off and is shown
-on the quarto report; it is not a build gate.
+`transformation.md` / `archive_summary.md` tracks human sign-off; it is not a
+build gate and is not part of the archive-data QA report.
 
 ## Review front matter
 

@@ -5,13 +5,10 @@ date: "__DATE__"
 ---
 
 <!--
-Filled in per-dataset by generate_reports.py (a pre-render step, see
-_quarto.yml). This page is THE review surface for one dataset: it renders
-from report/bundles/<id>/ (small deterministic JSONs written by
-report_bundle.py after every pipeline stage) plus the human-editable
-write-ups. Nothing here re-fetches SEACAR, queries WoRMS, re-runs a
-transform, or calls an AI -- render is cheap, offline, and re-runnable
-after any edit.
+Filled in per-dataset by generate_reports.py. Everything below is read from
+the completed Darwin Core Archive on disk (report/bundles/<id>/archive_details.json).
+No raw SEACAR exports, transformation CSVs, AI write-ups, or review badges are
+shown here: this page is a check on what will actually be published.
 -->
 
 ```{python}
@@ -24,253 +21,437 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from seacar_seagrass_to_dwc.report_plots import station_map
-from seacar_seagrass_to_dwc.reviewable_docs import read_reviewable_doc, review_badge
 
 dataset_id = "__PROGRAM_ID__"  # baked in by generate_reports.py
 bundle = Path("../bundles") / dataset_id
-repo = Path("../..")
+details = json.loads((bundle / "archive_details.json").read_text())
 
-meta = json.loads((bundle / "report_meta.json").read_text())
-agg = json.loads((bundle / "aggregates.json").read_text())
-state = json.loads((bundle / "review_state.json").read_text())
-profile = json.loads((bundle / "raw_data_profile.json").read_text()) if (bundle / "raw_data_profile.json").exists() else {}
+archive = details["archive"]
+eml = details.get("eml") or {}
+spatial = details["spatial"]
+temporal = details["temporal"]
+taxonomic = details["taxonomic"]
+measurements = details["measurements"]
+relationships = details["relationships"]
+validation = details["validation"]
 
 
-def demote_headings(text: str) -> str:
-    """Keep long write-ups readable inside a collapsed callout."""
-    lines, in_fence = [], False
-    for line in text.splitlines():
-        stripped = line.lstrip()
-        if stripped.startswith(("```", "~~~")):
-            in_fence = not in_fence
-        elif not in_fence and line.startswith("#"):
-            line = "#" + line
-        lines.append(line)
-    return "\n".join(lines)
+def human_bytes(value: int) -> str:
+    size = float(value or 0)
+    for unit in ["B", "KB", "MB", "GB", "TB"]:
+        if size < 1024 or unit == "TB":
+            return f"{size:.1f} {unit}" if unit != "B" else f"{int(size)} B"
+        size /= 1024
+    return f"{size:.1f} TB"
+
+
+def number(value, digits: int = 4) -> str:
+    if value is None:
+        return "—"
+    try:
+        return f"{float(value):,.{digits}f}"
+    except (TypeError, ValueError):
+        return str(value)
 ```
+
+## Archive at a glance
 
 ```{python}
 #| output: asis
 #| echo: false
-stage = state.get("stage") or "not started"
-STAGE_LABEL = {
-    "fetched": "① fetched", "transformed": "② transformed",
-    "archived": "③ archived", "not started": "⬚ not started",
-}
-archive_built = (repo / "archives" / dataset_id / "archive" / "meta.xml").is_file()
+counts = archive["record_counts"]
 print(
-    f"**Stage: {STAGE_LABEL.get(stage, stage)}** · "
-    f"**Archive: {'✅ built' if archive_built else '⬚ not built'}** · "
+    f"**Archive:** `{archive['filename']}` ({human_bytes(archive['zip_bytes'])})"
+    + (f" · built **{archive['built_at'][:10]}**" if archive.get("built_at") else "")
 )
-rv = state["reviewed"]
-parts = []
-for label, key in [("summary", "summary"), ("transformation", "transformation"), ("archive summary", "archive_summary")]:
-    s = rv[key]
-    parts.append(f"{label}: {'✅ reviewed' if s['reviewed'] else ('⚠️ not reviewed' if s['drafted'] else '—')}")
-print(" · ".join(parts))
+print(
+    f"\n**Records:** **{counts['events']:,}** events · "
+    f"**{counts['occurrences']:,}** occurrences · "
+    f"**{counts['measurementOrFacts']:,}** measurements"
+)
+if eml.get("organization"):
+    print(f"\n**Publisher / creator:** {eml['organization']}")
+if eml.get("source_url"):
+    print(f"\n**Source:** [{eml['source_url']}]({eml['source_url']})")
+if eml.get("citation"):
+    print(f"\n> {eml['citation']}")
 ```
-
-## About this dataset
 
 ```{python}
 #| output: asis
 #| echo: false
-print(f"**Organization:** {meta.get('organization', '')}\n")
-if meta.get("managed_areas"):
-    print(f"**Managed area(s):** {', '.join(meta['managed_areas'])}\n")
-if meta.get("habitat"):
-    print(f"**Habitat:** {meta['habitat']}\n")
-print(f"**Source:** [{meta['source_download_url']}]({meta['source_download_url']})\n")
-if meta.get("citation"):
-    print(f"> {meta['citation']}")
-```
-
-## Raw data summary
-
-*AI-drafted, human-editable. Edit `datasets/__PROGRAM_ID__/summary.md`
-directly -- this section just renders it.*
-
-```{python}
-#| output: asis
-#| echo: false
-fm, body = read_reviewable_doc(repo / "datasets" / dataset_id / "summary.md")
-print(review_badge(fm))
-print()
-if body:
-    print('::: {.callout-note collapse="true"}')
-    print(f"**Full raw-data write-up** — {fm.get('generated_by') or 'AI-drafted'}")
-    print()
-    print(demote_headings(body))
-    print(":::")
+if validation.get("passed"):
+    suffix = ""
+    if validation.get("warnings"):
+        suffix = f" with **{len(validation['warnings']):,}** warning(s)"
+    print(f"**Validation:** ✅ passed{suffix}")
 else:
-    print("_(nothing drafted yet)_")
+    print(f"**Validation:** ❌ failed — **{len(validation.get('errors') or []):,}** error(s)")
+    for error in validation.get("errors") or []:
+        print(f"\n- ❌ {error}")
+for warning in validation.get("warnings") or []:
+    print(f"\n- ⚠️ {warning}")
 ```
 
-**Profile at a glance** (deterministic, from the fetch stage):
+## Spatial extent
 
 ```{python}
 #| output: asis
 #| echo: false
-if profile:
-    dr = profile.get("sample_date_range") or {}
-    bits = [
-        f"**{profile['row_count']:,}** raw rows",
-        f"**{profile['n_program_locations']:,}** stations",
-        f"**{profile['n_species_ids']:,}** SpeciesIDs",
-    ]
-    if dr.get("start"):
-        bits.append(f"sampled {dr['start']}–{dr.get('end', '')}")
-    unresolved = len(profile.get("unresolved_species") or [])
-    if unresolved:
-        bits.append(f"**{unresolved}** unresolved SpeciesID(s)")
-    print(" · ".join(bits))
+bbox = spatial.get("bbox")
+centroid = spatial.get("centroid")
+if bbox:
+    print(
+        f"**Bounding box:** west **{number(bbox['west'], 6)}** · east **{number(bbox['east'], 6)}** · "
+        f"south **{number(bbox['south'], 6)}** · north **{number(bbox['north'], 6)}**"
+    )
+    print(
+        f"\n**Centroid:** {number(centroid['lat'], 6)}, {number(centroid['lon'], 6)} · "
+        f"**{spatial['unique_stations']:,}** unique coordinate pair(s) · "
+        f"**{spatial['unique_localities']:,}** locality value(s)"
+    )
+    print(
+        f"\n**Coordinate coverage:** **{spatial['events_with_coordinates']:,}** of "
+        f"**{spatial['events']:,}** events "
+        f"({spatial['events_with_coordinates'] / max(spatial['events'], 1):.1%})"
+    )
+    if spatial.get("bbox_matches_eml") is True:
+        print("\n✅ The EML bounding box matches the archive event coordinates.")
+    elif spatial.get("bbox_matches_eml") is False:
+        print("\n⚠️ The EML bounding box does **not** match the archive event coordinates.")
 else:
-    print("_(not fetched yet)_")
+    print("_(no event coordinates in the archive)_")
 ```
-
-## Coverage
-
-Plots use the **transformed** event table only (never the raw profile). The
-basemap is a bundled Natural Earth coastline; compare the stations with the
-managed area(s) above.
 
 ```{python}
 #| echo: false
-counts = agg.get("counts") or {}
-stations = agg.get("stations") or []
+stations = spatial.get("stations") or []
 if stations:
-    station_map(stations, title=f"Transformed event stations — dataset {dataset_id}")
+    if spatial.get("stations_truncated"):
+        print(
+            f"_Showing {len(stations):,} of {spatial['unique_stations']:,} coordinate pairs "
+            "on the map; the table data below is not sampled._"
+        )
+    station_map(stations, title=f"Archive event stations — dataset {dataset_id}")
     plt.show()
 else:
-    print("_(no transformed stations yet)_")
-```
-
-## Transformation
-
-*AI-drafted, human-editable. Edit `transformations/__PROGRAM_ID__/transformation.md`
-directly -- the mapping decisions and review checklist live there.*
-
-```{python}
-#| output: asis
-#| echo: false
-fm, body = read_reviewable_doc(repo / "transformations" / dataset_id / "transformation.md")
-print(review_badge(fm))
-print()
-if body:
-    print('::: {.callout-note collapse="true"}')
-    print(f"**Full transformation write-up** — {fm.get('generated_by') or 'AI-drafted'}")
-    print()
-    print(demote_headings(body))
-    print(":::")
-else:
-    print("_(transform stage not run yet)_")
+    print("_(no station coordinates to map)_")
 ```
 
 ```{python}
-#| output: asis
 #| echo: false
-if counts:
-    print(f"**Transformed:** {counts.get('events', 0):,} events · "
-          f"{counts.get('occurrences', 0):,} occurrences · "
-          f"{counts.get('measurementOrFacts', 0):,} measurements")
-else:
-    print("_(transform stage not run yet)_")
-```
-
-### Validation
-
-Deterministic contract checks (columns, keys, referential integrity) run after
-every AI transform attempt -- a transformation that fails these never reaches
-review.
-
-```{python}
-#| output: asis
-#| echo: false
-validation = agg.get("validation")
-if validation is None:
-    print("_(no archive built yet)_")
-else:
-    errs = validation.get("errors") or []
-    warns = validation.get("warnings") or []
-    counts_v = validation.get("counts") or {}
-    print(f"**{'✅ passed' if not errs else '❌ FAILED'}**"
-          + (f" -- {counts_v.get('events', 0):,} events, {counts_v.get('occurrences', 0):,} occurrences, "
-             f"{counts_v.get('measurementOrFacts', 0):,} measurements" if counts_v else ""))
-    for e in errs:
-        print(f"\n- ❌ {e}")
-    for w in warns:
-        print(f"\n- ⚠️ {w}")
-```
-
-## Species observed
-
-Top 10 taxa by occurrence count, from the transformed occurrence table.
-
-```{python}
-#| echo: false
-sp = agg.get("species_table") or []
-if sp:
-    print(f"_{len(sp):,} taxon record(s); showing up to 10._\n")
-    (
-        pd.DataFrame(sp[:10])
-        .rename(columns={"scientificName": "scientific name", "taxonRank": "rank",
-                         "scientificNameID": "WoRMS LSID", "occurrences": "occurrences",
-                         "events_present": "events present"})
+localities = spatial.get("localities") or []
+if localities:
+    display(
+        pd.DataFrame(localities[:12])[
+            ["locality", "events", "stations", "west", "east", "south", "north"]
+        ].rename(
+            columns={
+                "locality": "locality (blank values are reported as-is)",
+                "events": "events",
+                "stations": "coordinate pairs",
+                "west": "west",
+                "east": "east",
+                "south": "south",
+                "north": "north",
+            }
+        )
     )
 else:
-    print("_(no occurrences yet -- valid for mapping-only datasets)_")
+    print("_(no localities available)_")
 ```
 
-## Measurements
-
-Summary of the transformed eMoF table. Braun-Blanquet class conversions are
-documented in `transformation.md`.
+## Temporal extent
 
 ```{python}
+#| output: asis
 #| echo: false
-mstats = agg.get("measurement_type_stats") or []
-if mstats:
-    (
-        pd.DataFrame(mstats[:10])
-        .rename(columns={"measurementType": "measurement type", "count": "rows"})
+date_range = temporal.get("date_range")
+if date_range:
+    print(
+        f"**Date range:** **{date_range['start']}** → **{date_range['end']}** · "
+        f"**{temporal['years_covered']:,}** year(s) · "
+        f"**{temporal['unique_dates']:,}** unique date(s)"
     )
 else:
-    print("_(no measurements yet)_")
+    print("_(no valid event dates in the archive)_")
+print(
+    f"\n**Date coverage:** **{temporal['events_with_valid_dates']:,}** of "
+    f"**{temporal['events']:,}** events with a valid date"
+)
+if temporal.get("date_range_matches_eml") is True:
+    print("\n✅ The EML temporal coverage matches the archive event dates.")
+elif temporal.get("date_range_matches_eml") is False:
+    print("\n⚠️ The EML temporal coverage does **not** match the archive event dates.")
 ```
 
-## Final Darwin Core Archive
-
-The archive is built automatically once the transformation outputs validate.
-The badge below tracks human review; it does not control whether the archive exists.
-
 ```{python}
-#| output: asis
 #| echo: false
-fm, body = read_reviewable_doc(repo / "archives" / dataset_id / "archive_summary.md")
-print(review_badge(fm))
-print()
-if body:
-    print('::: {.callout-note collapse="true"}')
-    print(f"**Full archive summary** — {fm.get('generated_by') or 'AI-drafted'}")
-    print()
-    print(demote_headings(body))
-    print(":::")
+events_per_year = temporal.get("events_per_year") or {}
+if events_per_year:
+    years = [int(year) for year in events_per_year]
+    counts_by_year = [int(count) for count in events_per_year.values()]
+    fig, ax = plt.subplots(figsize=(8, 2.8))
+    ax.bar(years, counts_by_year, color="#2e7d32")
+    ax.set_title("Archive events per year")
+    ax.set_ylabel("events")
+    ax.set_xlabel("year")
+    if len(years) > 12:
+        step = max(1, len(years) // 12)
+        ax.set_xticks(years[::step])
+    plt.xticks(rotation=45, ha="right")
+    plt.tight_layout()
+    plt.show()
 else:
-    print("_(archive not built yet)_")
-print()
-print(f"Download the raw source data from the [SEACAR program page]({meta['source_download_url']}).")
+    print("_(no valid years to plot)_")
 ```
 
-## Human review & sign-off
+## Taxonomic extent
 
 ```{python}
 #| output: asis
 #| echo: false
-rows = []
-for label, key in [("summary.md", "summary"), ("transformation.md", "transformation"),
-                   ("archive_summary.md", "archive_summary")]:
-    s = state["reviewed"][key]
-    rows.append({"Write-up": label, "Reviewed": "yes" if s["reviewed"] else "no",
-                 "By": s["reviewed_by"] or "", "When": s["reviewed_at"] or ""})
-print(pd.DataFrame(rows).to_markdown(index=False))
+print(
+    f"**Taxa:** **{taxonomic['taxa']:,}** · "
+    f"**Occurrences:** **{taxonomic['occurrences']:,}** "
+    f"(**{taxonomic['present']:,}** present, **{taxonomic['absent']:,}** absent)"
+)
+print(
+    "\n**Ranks:** "
+    + " · ".join(f"{rank}: {count:,}" for rank, count in taxonomic.get("ranks", {}).items())
+)
+print(
+    "\n**Kingdoms:** "
+    + " · ".join(f"{kingdom}: {count:,}" for kingdom, count in taxonomic.get("kingdoms", {}).items())
+)
+if taxonomic.get("unresolved_lsid"):
+    print(
+        f"\n\n⚠️ **{len(taxonomic['unresolved_lsid']):,}** taxon/taxa without a "
+        "`scientificNameID` (WoRMS LSID):"
+    )
+    for row in taxonomic["unresolved_lsid"]:
+        print(f"\n- *{row['scientificName']}* — {row['occurrences']:,} occurrence(s)")
+else:
+    print("\n\n✅ All taxa have a `scientificNameID` (WoRMS LSID).")
 ```
+
+```{python}
+#| echo: false
+taxa = taxonomic.get("taxa_table") or []
+if taxa:
+    shown = taxa[:30]
+    if len(taxa) > len(shown):
+        print(f"_Showing the {len(shown):,} most frequent taxa of {len(taxa):,}._")
+    display(
+        pd.DataFrame(shown)[
+            [
+                "scientificName",
+                "taxonRank",
+                "kingdom",
+                "present",
+                "absent",
+                "events_present",
+                "occurrences",
+                "scientificNameID",
+            ]
+        ].rename(
+            columns={
+                "scientificName": "scientific name",
+                "taxonRank": "rank",
+                "kingdom": "kingdom",
+                "present": "present",
+                "absent": "absent",
+                "events_present": "present events",
+                "occurrences": "occurrences",
+                "scientificNameID": "WoRMS LSID",
+            }
+        )
+    )
+else:
+    print("_(no occurrence rows in the archive)_")
+```
+
+```{python}
+#| output: asis
+#| echo: false
+blank = taxonomic.get("classification_blank") or {}
+if blank:
+    print(
+        "**Blank classification fields:** "
+        + " · ".join(f"{field}: {count:,}" for field, count in blank.items())
+    )
+```
+
+## Measurement extent
+
+```{python}
+#| output: asis
+#| echo: false
+print(
+    f"**Measurement rows:** **{measurements['rows']:,}** · "
+    f"**occurrence-level:** **{measurements['occurrence_level']:,}** · "
+    f"**event-level:** **{measurements['event_level']:,}** · "
+    f"**blank values:** **{measurements['blank_values']:,}**"
+)
+```
+
+```{python}
+#| echo: false
+types = measurements.get("types") or []
+if types:
+    display(
+        pd.DataFrame(types).rename(
+            columns={
+                "measurementType": "measurement type",
+                "measurementUnit": "unit",
+                "rows": "rows",
+                "occurrence_level": "occurrence-level",
+                "event_level": "event-level",
+                "blank_values": "blank values",
+                "min": "min",
+                "max": "max",
+                "mean": "mean",
+            }
+        )
+    )
+else:
+    print("_(no measurement rows in the archive)_")
+```
+
+```{python}
+#| output: asis
+#| echo: false
+methods = measurements.get("methods") or []
+if methods:
+    print("**Measurement methods:**")
+    for row in methods[:10]:
+        print(f"\n- {row['measurementMethod']} — {row['rows']:,} row(s)")
+    if len(methods) > 10:
+        print(f"\n_(Showing {10:,} of {len(methods):,} methods.)_")
+```
+
+## Data integrity
+
+```{python}
+#| echo: false
+relationship_rows = [
+    ("Events with occurrences", relationships["events_with_occurrences"]),
+    ("Events without occurrences", relationships["events_without_occurrences"]),
+    ("Events with measurements", relationships["events_with_measurements"]),
+    ("Events without measurements", relationships["events_without_measurements"]),
+    ("Occurrences with measurements", relationships["occurrences_with_measurements"]),
+    ("Occurrences without measurements", relationships["occurrences_without_measurements"]),
+    ("Measurements linked to occurrences", relationships["measurements_occurrence_level"]),
+    ("Measurements linked to events only", relationships["measurements_event_level"]),
+]
+display(
+    pd.DataFrame(relationship_rows, columns=["check", "rows"]).style.format({"rows": "{:,}"})
+)
+```
+
+```{python}
+#| echo: false
+for label, title in [("event", "Event"), ("occurrence", "Occurrence"), ("emof", "eMoF")]:
+    missing = [row for row in details["fields"][label] if row["blank"]]
+    print(f"{title} table: ", end="")
+    if missing:
+        print(f"{len(missing)} field(s) have blank values.")
+        display(
+            pd.DataFrame(missing)[["field", "blank", "populated", "distinct"]].rename(
+                columns={
+                    "field": "field",
+                    "blank": "blank rows",
+                    "populated": "populated rows",
+                    "distinct": "distinct values",
+                }
+            )
+        )
+    else:
+        print(f"all {len(details['fields'][label]):,} fields are fully populated.")
+```
+
+```{python}
+#| echo: false
+key_values = details.get("key_values") or {}
+event_values = key_values.get("event") or []
+occurrence_values = key_values.get("occurrence") or []
+if event_values:
+    print("Event controlled values")
+    display(
+        pd.DataFrame(event_values).rename(
+            columns={"field": "field", "value": "value", "rows": "rows"}
+        )
+    )
+if occurrence_values:
+    print("Occurrence controlled values")
+    display(
+        pd.DataFrame(occurrence_values).rename(
+            columns={"field": "field", "value": "value", "rows": "rows"}
+        )
+    )
+```
+
+## Archive files and EML metadata
+
+```{python}
+#| echo: false
+files = pd.DataFrame(archive["files"])
+files["rows"] = files["rows"].map(lambda value: f"{int(value):,}" if pd.notna(value) else "—")
+files["size"] = files["bytes"].map(human_bytes)
+display(files[["name", "rows", "size"]].rename(columns={"name": "file", "rows": "rows"}))
+if archive.get("zip_entries"):
+    print(f"Zip entries: {', '.join(archive['zip_entries'])}")
+```
+
+```{python}
+#| output: asis
+#| echo: false
+if eml.get("title"):
+    print(f"**EML title:** {eml['title']}")
+if eml.get("package_id"):
+    print(f"\n**EML package ID:** `{eml['package_id']}`")
+if eml.get("pub_date"):
+    print(f"\n**EML publication date:** {eml['pub_date']}")
+if eml.get("keywords"):
+    print(f"\n**Keywords:** {', '.join(eml['keywords'])}")
+if eml.get("citation"):
+    print(f"\n> {eml['citation']}")
+```
+
+```{python}
+#| echo: false
+contacts = eml.get("contacts") or []
+if contacts:
+    display(
+        pd.DataFrame(contacts).rename(
+            columns={
+                "name": "name",
+                "organization": "organization",
+                "role": "role",
+                "email": "email",
+                "phone": "phone",
+            }
+        )
+    )
+else:
+    print("_(no EML contacts found)_")
+```
+
+## Sample records
+
+::: {.callout-note collapse="true"}
+The first few rows of each archive table, shown as they will be published.
+
+```{python}
+#| echo: false
+for label, key, columns in [
+    ("Event", "event", ["eventID", "eventDate", "decimalLatitude", "decimalLongitude", "locality"]),
+    ("Occurrence", "occurrence", ["occurrenceID", "occurrenceStatus", "scientificName", "scientificNameID"]),
+    ("eMoF", "emof", ["measurementID", "measurementType", "measurementValue", "measurementUnit", "occurrenceID"]),
+]:
+    rows = details.get("samples", {}).get(key) or []
+    if rows:
+        print(f"{label}:")
+        display(pd.DataFrame(rows)[columns])
+```
+:::
