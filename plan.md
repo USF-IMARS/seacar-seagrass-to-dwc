@@ -31,6 +31,10 @@ empty" expectation.
                      └────────────────────────┘   └───────────────────────┘   └────────────────────────┘
 ```
 
+- **Simple transforms, verified archives.** Keeping each transformation short
+  and checking data quality on the final archive (the review site's OBIS checks)
+  matters more than carrying every source intricacy into the archive. Leave a
+  quirk out and document it rather than add special-case mapping logic.
 - **Deterministic everything that can be deterministic.** Fetch, profiling,
   WoRMS pre-resolution, archive assembly, validation, EML, and the
   deterministic parts of the review docs never touch a model.

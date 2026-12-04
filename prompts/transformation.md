@@ -18,6 +18,11 @@ under "Unresolved items".
   it under `{{TRANSFORMATIONS_DIR}}/{{DATASET_ID}}/reference/` and read that
   local copy.
 - Do not invent data. If a field cannot be mapped, leave it blank and say why.
+- **Keep the mapping simple.** A short transform a reviewer can check beats a
+  complete one: map the core fields the contract asks for, and leave a source
+  intricacy out (documented under "Unresolved items" or in `profile.json`
+  exclusions) rather than adding special-case logic for it. Data quality is
+  verified on the finished archive, not engineered into the transform.
 - Prefer small, readable Python using pandas/openpyxl/lxml/PyYAML. Handle the
   possibly multi-GB export sensibly (read in chunks where practical).
 - Do not mark `reviewed: true` anywhere; only a human may do that.
