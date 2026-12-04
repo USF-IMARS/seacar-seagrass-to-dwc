@@ -13,7 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
-report = ["matplotlib>=3.8", "jupyter>=1.0", "geopandas>=1.0"]
+report = ["matplotlib>=3.8", "jupyter>=1.0"]
 
 [project.scripts]
 seacar-seagrass-to-dwc = "seacar_seagrass_to_dwc.pipeline:main"

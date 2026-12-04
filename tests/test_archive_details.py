@@ -82,8 +82,13 @@ def test_build_from_final_archive(tmp_path: Path):
         "end": "2021-03-15",
     }
 
-    assert details["fields"]["event"][0]["field"] == "eventID"
-    assert details["fields"]["event"][0]["blank"] == 0
+    checks = {c["id"]: c for c in details["qc"]["checks"]}
+    assert checks["dates"]["status"] == "pass"
+    assert checks["identifiers"]["status"] == "pass"
+    assert checks["extension_eventids"]["status"] == "pass"
+    assert checks["onland"]["status"] == "skip"  # tests run offline
+    describe = {row["field"]: row for row in details["qc"]["describe"]["event"]}
+    assert describe["eventID"]["distinct"] == describe["eventID"]["n"] == 2
     assert details["samples"]["event"][0]["eventDate"] == "2021-03-15"
 
     assert (archive_dir / "event.txt").is_file()

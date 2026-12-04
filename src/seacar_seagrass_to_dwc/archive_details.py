@@ -8,24 +8,21 @@ check on what will actually be published.
 from __future__ import annotations
 
 import json
+import math
 import zipfile
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from lxml import etree
 
-from .contract import EMOF_COLUMNS, EVENT_COLUMNS, OCCURRENCE_COLUMNS, read_table
+from . import qc
+from .contract import ARCHIVE_FILES, ARCHIVE_TABLES, archive_zip_name, read_table
 from .validate import validate_archive
 
-ARCHIVE_TABLES = {
-    "event": ("event.txt", EVENT_COLUMNS),
-    "occurrence": ("occurrence.txt", OCCURRENCE_COLUMNS),
-    "emof": ("extendedmeasurementorfact.txt", EMOF_COLUMNS),
-}
 MAX_MAP_POINTS = 2000
 SAMPLE_ROWS = 3
-REMARK_COLUMNS = {"eventRemarks", "occurrenceRemarks", "measurementRemarks"}
 
 
 def _jsonable(value):
@@ -110,7 +107,6 @@ def _parse_eml(path: Path) -> dict:
     date_range = None
     coverage = _local(root, "temporalCoverage")
     if coverage is not None:
-        start = _text(coverage, "calendarDate")
         # The first calendarDate is the begin date; the last is the end date.
         dates = [
             "".join(el.itertext()).strip()
@@ -152,14 +148,6 @@ def _float(value):
     except (TypeError, ValueError):
         return None
     return None if pd.isna(number) else number
-
-
-def _date_range(frame: pd.DataFrame) -> dict | None:
-    dates = pd.to_datetime(frame["eventDate"].replace("", pd.NA), errors="coerce", format="%Y-%m-%d")
-    valid = dates.dropna()
-    if valid.empty:
-        return None
-    return {"start": valid.min().date().isoformat(), "end": valid.max().date().isoformat()}
 
 
 def _bbox_matches(eml_bbox: dict | None, bbox: dict | None) -> bool | None:
@@ -251,10 +239,13 @@ def _spatial(event: pd.DataFrame, eml: dict) -> dict:
 
 
 def _temporal(event: pd.DataFrame, eml: dict) -> dict:
-    raw_dates = event["eventDate"].astype(str)
-    dates = pd.to_datetime(raw_dates.replace("", pd.NA), errors="coerce", format="%Y-%m-%d")
+    dates = pd.to_datetime(event["eventDate"].replace("", pd.NA), errors="coerce", format="%Y-%m-%d")
     valid = dates.notna()
-    date_range = _date_range(event)
+    date_range = (
+        {"start": dates.min().date().isoformat(), "end": dates.max().date().isoformat()}
+        if valid.any()
+        else None
+    )
     years = dates[valid].dt.year.astype(int)
     months = dates[valid].dt.month.astype(int)
     return {
@@ -274,6 +265,33 @@ def _temporal(event: pd.DataFrame, eml: dict) -> dict:
         },
         "date_range_matches_eml": _date_range_matches(eml.get("date_range"), date_range),
     }
+
+
+# Event columns with numeric values worth a distribution: (column, unit column or fixed unit).
+EVENT_VALUE_FIELDS = [
+    ("verbatimDepth", None, "m"),            # docs/dwc-target.md: depth in metres
+    ("sampleSizeValue", "sampleSizeUnit", None),
+]
+
+
+def _event_values(event: pd.DataFrame) -> list[dict]:
+    """Distribution of each numeric event field, with blank / non-numeric counts."""
+    fields = []
+    for column, unit_column, unit in EVENT_VALUE_FIELDS:
+        raw = event[column]
+        values = pd.to_numeric(raw, errors="coerce")
+        if unit_column:
+            units = event.loc[raw.ne(""), unit_column].replace("", pd.NA).dropna()
+            unit = units.mode().iat[0] if len(units) else None
+        fields.append({
+            "field": column,
+            "unit": unit,
+            "values": int(values.notna().sum()),
+            "blank": int(raw.eq("").sum()),
+            "non_numeric": int((raw.ne("") & values.isna()).sum()),
+            "histogram": _value_histogram(values),
+        })
+    return fields
 
 
 def _taxonomic(occurrence: pd.DataFrame) -> dict:
@@ -354,6 +372,43 @@ def _taxonomic(occurrence: pd.DataFrame) -> dict:
     }
 
 
+def nice_number(raw: float) -> float:
+    """Round up to 1, 2, 2.5 or 5 x 10^n (bin widths, axis tick steps)."""
+    if raw <= 0:
+        return 1.0
+    magnitude = 10 ** math.floor(math.log10(raw))
+    return next(f * magnitude for f in (1, 2, 2.5, 5, 10) if raw <= f * magnitude + 1e-12)
+
+
+def _value_histogram(values: pd.Series, max_distinct: int = 25, bins: int = 20) -> dict:
+    """Distribution of a measurement type's numeric values: counts per distinct
+    value when there are few (coded scales such as Braun-Blanquet midpoints),
+    otherwise equal-width bins."""
+    values = values.dropna()
+    if values.empty:
+        return {"mode": "distinct", "bins": []}
+    counts = values.value_counts().sort_index()
+    if len(counts) <= max_distinct:
+        return {
+            "mode": "distinct",
+            "bins": [{"value": _round(v, 4), "rows": int(n)} for v, n in counts.items()],
+        }
+    # round bin width so edges read cleanly: 0-5, 5-10, ...
+    width = nice_number((values.max() - values.min()) / bins)
+    start = np.floor(values.min() / width) * width
+    edges = start + width * np.arange(int(np.ceil((values.max() - start) / width)) + 1)
+    if len(edges) < 2 or edges[-1] <= values.max():
+        edges = np.append(edges, edges[-1] + width)  # include the maximum in the last bin
+    rows, _ = np.histogram(values, bins=edges)
+    return {
+        "mode": "bins",
+        "bins": [
+            {"from": _round(lo, 4), "to": _round(hi, 4), "rows": int(n)}
+            for lo, hi, n in zip(edges[:-1], edges[1:], rows)
+        ],
+    }
+
+
 def _measurements(emof: pd.DataFrame) -> dict:
     frame = emof.copy()
     frame["_value"] = pd.to_numeric(frame["measurementValue"], errors="coerce")
@@ -377,6 +432,10 @@ def _measurements(emof: pd.DataFrame) -> dict:
             .reset_index()
             .sort_values(["rows", "measurementType"], ascending=[False, True])
         )
+        histograms = {
+            key: _value_histogram(group["_value"])
+            for key, group in frame.groupby(["measurementType", "unit_label"], dropna=False)
+        }
         types = [
             {
                 "measurementType": row.measurementType,
@@ -388,6 +447,7 @@ def _measurements(emof: pd.DataFrame) -> dict:
                 "min": _round(row.min, 4),
                 "max": _round(row.max, 4),
                 "mean": _round(row.mean, 4),
+                "histogram": histograms[(row.measurementType, row.unit_label)],
             }
             for row in grouped.itertuples(index=False)
         ]
@@ -416,73 +476,15 @@ def _relationships(event: pd.DataFrame, occurrence: pd.DataFrame, emof: pd.DataF
     occurrence_ids = set(occurrence["occurrenceID"])
     emof_occurrence_ids = set(emof.loc[emof["occurrenceID"] != "", "occurrenceID"])
 
-    def count_without(parent_ids: set[str], child_ids: set[str]) -> int:
-        return len(parent_ids - child_ids)
-
-    events_without_occurrences = count_without(event_ids, occurrence_event_ids)
-    events_without_measurements = count_without(event_ids, emof_event_ids)
-    occurrences_without_measurements = count_without(occurrence_ids, emof_occurrence_ids)
     return {
         "events_with_occurrences": len(event_ids & occurrence_event_ids),
-        "events_without_occurrences": events_without_occurrences,
+        "events_without_occurrences": len(event_ids - occurrence_event_ids),
         "events_with_measurements": len(event_ids & emof_event_ids),
-        "events_without_measurements": events_without_measurements,
+        "events_without_measurements": len(event_ids - emof_event_ids),
         "occurrences_with_measurements": len(occurrence_ids & emof_occurrence_ids),
-        "occurrences_without_measurements": occurrences_without_measurements,
+        "occurrences_without_measurements": len(occurrence_ids - emof_occurrence_ids),
         "measurements_event_level": int((emof["occurrenceID"] == "").sum()),
         "measurements_occurrence_level": int((emof["occurrenceID"] != "").sum()),
-    }
-
-
-def _fields(frame: pd.DataFrame) -> list[dict]:
-    rows = []
-    for column in frame.columns:
-        populated = int(frame[column].ne("").sum())
-        rows.append({
-            "field": column,
-            "populated": populated,
-            "blank": int(len(frame) - populated),
-            "distinct": (
-                None if column in REMARK_COLUMNS else int(frame[column].nunique())
-            ),
-        })
-    return rows
-
-
-def _top_values(series: pd.Series, limit: int = 10) -> list[dict]:
-    counts = series[series != ""].value_counts().head(limit)
-    return [
-        {"value": _short(value, 300), "rows": int(count)}
-        for value, count in counts.items()
-    ]
-
-
-def _key_values(event: pd.DataFrame, occurrence: pd.DataFrame) -> dict:
-    event_fields = [
-        "samplingProtocol",
-        "sampleSizeUnit",
-        "habitat",
-        "geodeticDatum",
-        "countryCode",
-        "stateProvince",
-    ]
-    occurrence_fields = [
-        "basisOfRecord",
-        "occurrenceStatus",
-        "taxonRank",
-        "kingdom",
-    ]
-    return {
-        "event": [
-            {"field": field, "value": row["value"], "rows": row["rows"]}
-            for field in event_fields
-            for row in _top_values(event[field])
-        ],
-        "occurrence": [
-            {"field": field, "value": row["value"], "rows": row["rows"]}
-            for field in occurrence_fields
-            for row in _top_values(occurrence[field])
-        ],
     }
 
 
@@ -495,21 +497,15 @@ def _samples(frame: pd.DataFrame, columns: list[str]) -> list[dict]:
 
 
 def _archive_files(archive_dir: Path, tables: dict[str, pd.DataFrame]) -> list[dict]:
-    files = []
-    for name, frame in [
-        ("event.txt", tables["event"]),
-        ("occurrence.txt", tables["occurrence"]),
-        ("extendedmeasurementorfact.txt", tables["emof"]),
-        ("meta.xml", None),
-        ("eml.xml", None),
-    ]:
-        path = archive_dir / name
-        files.append({
+    rows = {filename: len(tables[key]) for key, (filename, _) in ARCHIVE_TABLES.items()}
+    return [
+        {
             "name": name,
-            "bytes": path.stat().st_size if path.is_file() else 0,
-            "rows": None if frame is None else int(len(frame)),
-        })
-    return files
+            "bytes": (archive_dir / name).stat().st_size if (archive_dir / name).is_file() else 0,
+            "rows": rows.get(name),
+        }
+        for name in ARCHIVE_FILES
+    ]
 
 
 def build(
@@ -545,7 +541,7 @@ def build(
     relationships = _relationships(event, occurrence, emof)
     files = _archive_files(archive_dir, tables)
 
-    zip_path = archive_dir / f"seacar-{dataset_id}-dwca.zip"
+    zip_path = archive_dir / archive_zip_name(dataset_id)
     zip_entries = []
     if zip_path.is_file():
         try:
@@ -600,14 +596,10 @@ def build(
         "spatial": spatial,
         "temporal": temporal,
         "taxonomic": taxonomic,
+        "event_values": _event_values(event),
         "measurements": measurements,
         "relationships": relationships,
-        "fields": {
-            "event": _fields(event),
-            "occurrence": _fields(occurrence),
-            "emof": _fields(emof),
-        },
-        "key_values": _key_values(event, occurrence),
+        "qc": qc.run(tables, cache_path=repo / "data" / "qc_cache" / "obis_lookups.json"),
         "samples": {
             "event": _samples(
                 event,

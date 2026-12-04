@@ -20,6 +20,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from seacar_seagrass_to_dwc import report_charts, report_qc
 from seacar_seagrass_to_dwc.report_plots import station_map
 
 dataset_id = "__PROGRAM_ID__"  # baked in by generate_reports.py
@@ -34,6 +35,7 @@ taxonomic = details["taxonomic"]
 measurements = details["measurements"]
 relationships = details["relationships"]
 validation = details["validation"]
+qc = details.get("qc")
 
 
 def human_bytes(value: int) -> str:
@@ -43,6 +45,11 @@ def human_bytes(value: int) -> str:
             return f"{size:.1f} {unit}" if unit != "B" else f"{int(size)} B"
         size /= 1024
     return f"{size:.1f} TB"
+
+
+def raw_html(markup: str) -> None:
+    """Print HTML from an ``output: asis`` cell, untouched by markdown."""
+    print(f"\n```{{=html}}\n{markup}\n```\n")
 
 
 def number(value, digits: int = 4) -> str:
@@ -91,6 +98,9 @@ else:
         print(f"\n- ❌ {error}")
 for warning in validation.get("warnings") or []:
     print(f"\n- ⚠️ {warning}")
+if qc:
+    print(f"\n**OBIS quality checks:** {report_qc.counts_line(qc)} "
+          "([details](#obis-quality-checks))")
 ```
 
 ## Spatial extent
@@ -124,6 +134,7 @@ else:
 ```
 
 ```{python}
+#| output: asis
 #| echo: false
 stations = spatial.get("stations") or []
 if stations:
@@ -132,8 +143,7 @@ if stations:
             f"_Showing {len(stations):,} of {spatial['unique_stations']:,} coordinate pairs "
             "on the map; the table data below is not sampled._"
         )
-    station_map(stations, title=f"Archive event stations — dataset {dataset_id}")
-    plt.show()
+    print(station_map({"Event stations": stations}, asset_prefix=".."))
 else:
     print("_(no station coordinates to map)_")
 ```
@@ -236,50 +246,23 @@ else:
 ```
 
 ```{python}
+#| output: asis
 #| echo: false
-taxa = taxonomic.get("taxa_table") or []
-if taxa:
-    shown = taxa[:30]
-    if len(taxa) > len(shown):
-        print(f"_Showing the {len(shown):,} most frequent taxa of {len(taxa):,}._")
-    display(
-        pd.DataFrame(shown)[
-            [
-                "scientificName",
-                "taxonRank",
-                "kingdom",
-                "present",
-                "absent",
-                "events_present",
-                "occurrences",
-                "scientificNameID",
-            ]
-        ].rename(
-            columns={
-                "scientificName": "scientific name",
-                "taxonRank": "rank",
-                "kingdom": "kingdom",
-                "present": "present",
-                "absent": "absent",
-                "events_present": "present events",
-                "occurrences": "occurrences",
-                "scientificNameID": "WoRMS LSID",
-            }
-        )
-    )
-else:
-    print("_(no occurrence rows in the archive)_")
+raw_html(report_charts.ASSETS)
+raw_html(report_charts.taxa_chart(taxonomic.get("taxa_table") or []))
 ```
 
 ```{python}
 #| output: asis
 #| echo: false
-blank = taxonomic.get("classification_blank") or {}
+blank = {field: count for field, count in (taxonomic.get("classification_blank") or {}).items() if count}
 if blank:
     print(
         "**Blank classification fields:** "
         + " · ".join(f"{field}: {count:,}" for field, count in blank.items())
     )
+elif taxonomic["occurrences"]:
+    print("✅ Every occurrence has a full classification and a `scientificNameID`.")
 ```
 
 ## Measurement extent
@@ -296,41 +279,144 @@ print(
 ```
 
 ```{python}
+#| output: asis
 #| echo: false
 types = measurements.get("types") or []
-if types:
-    display(
-        pd.DataFrame(types).rename(
-            columns={
-                "measurementType": "measurement type",
-                "measurementUnit": "unit",
-                "rows": "rows",
-                "occurrence_level": "occurrence-level",
-                "event_level": "event-level",
-                "blank_values": "blank values",
-                "min": "min",
-                "max": "max",
-                "mean": "mean",
-            }
-        )
-    )
-else:
+for row in types:
+    raw_html(report_charts.measurement_type_chart(row))
+if not types:
     print("_(no measurement rows in the archive)_")
 ```
 
 ```{python}
 #| output: asis
 #| echo: false
-methods = measurements.get("methods") or []
-if methods:
-    print("**Measurement methods:**")
-    for row in methods[:10]:
-        print(f"\n- {row['measurementMethod']} — {row['rows']:,} row(s)")
-    if len(methods) > 10:
-        print(f"\n_(Showing {10:,} of {len(methods):,} methods.)_")
+raw_html(report_charts.methods_chart(measurements.get("methods") or []))
 ```
 
-## Data integrity
+## OBIS quality checks
+
+The checks OBIS recommends before publishing
+([OBIS manual: data quality control](https://manual.obis.org/data_qc.html)),
+in the order of the obistools R package, run on the archive tables.
+Shoreline distance and bathymetry come from the OBIS
+[xylookup](https://api.obis.org/) service; taxa from the
+[WoRMS](https://www.marinespecies.org/) API. Both are the sources obistools uses.
+
+```{python}
+#| output: asis
+#| echo: false
+raw_html(report_charts.ASSETS + report_qc.ASSETS)
+if qc:
+    raw_html(report_qc.checklist(qc))
+else:
+    print("_(this bundle predates the OBIS checks; rerun `python -m seacar_seagrass_to_dwc bundle`)_")
+```
+
+### Taxon names match WoRMS {#qc-taxa}
+
+Every `scientificNameID` should be a WoRMS LSID whose name matches
+`scientificName`. OBIS drops records of taxa WoRMS lists as neither marine nor
+brackish. Qualifiers such as `sp.` and `spp.` belong in `identificationQualifier`,
+not in `scientificName`.
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "taxa")
+    raw_html(report_qc.result(c) + report_qc.taxa_table(c))
+```
+
+### Required fields {#qc-required_fields}
+
+OBIS required and recommended terms. The Event core carries the date and
+location for its occurrences and measurements.
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "required_fields")
+    raw_html(report_qc.result(c) + report_qc.fields_table(c))
+```
+
+### Coordinates in the expected area {#qc-coordinates}
+
+OBIS drops records with missing, out-of-range or 0, 0 coordinates. Stations
+outside the expected area, or on land, are shown in orange; hover a station
+for its shore distance and bathymetry.
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "coordinates")
+    raw_html(report_qc.result(c) + report_qc.coordinates_list(c))
+    if qc["stations"]:
+        print(report_qc.station_qc_map(qc, asset_prefix=".."))
+```
+
+### Points not on land {#qc-onland}
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "onland")
+    raw_html(report_qc.result(c) + report_qc.onland_chart(c) + report_qc.onland_table(c))
+```
+
+### Depths and bathymetry {#qc-depth}
+
+`check_depth` flags depths deeper than the OBIS bathymetry at the point plus a
+depth margin, which absorbs the coarse bathymetry grid in shallow water. It also flags negative depths offshore, and points with no bathymetry
+value (for example, latitude or longitude outside the grid).
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "depth")
+    print(f"Depth field: `{c['depth_field']}` · depth margin: **{c['margin_m']} m**\n")
+    raw_html(report_qc.result(c) + report_qc.depth_charts(c))
+```
+
+### Dates follow ISO 8601 {#qc-dates}
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "dates")
+    raw_html(report_qc.result(c) + report_qc.dates_table(c))
+```
+
+### Event identifiers {#qc-identifiers}
+
+Every eventID, occurrenceID and measurementID must be present and unique, and
+every parentEventID must be an eventID.
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "identifiers")
+    raw_html(report_qc.result(c) + report_qc.identifiers_table(c))
+```
+
+### Extension identifiers {#qc-extension_eventids}
+
+Every eventID in the Occurrence and eMoF extensions must exist in the Event
+core, and every eMoF occurrenceID in the Occurrence extension.
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "extension_eventids")
+    raw_html(report_qc.result(c) + report_qc.extension_table(c))
+```
 
 ```{python}
 #| echo: false
@@ -345,50 +431,26 @@ relationship_rows = [
     ("Measurements linked to events only", relationships["measurements_event_level"]),
 ]
 display(
-    pd.DataFrame(relationship_rows, columns=["check", "rows"]).style.format({"rows": "{:,}"})
+    pd.DataFrame(relationship_rows, columns=["link", "rows"]).style.format({"rows": "{:,}"}).hide(axis="index")
 )
 ```
 
-```{python}
-#| echo: false
-for label, title in [("event", "Event"), ("occurrence", "Occurrence"), ("emof", "eMoF")]:
-    missing = [row for row in details["fields"][label] if row["blank"]]
-    print(f"{title} table: ", end="")
-    if missing:
-        print(f"{len(missing)} field(s) have blank values.")
-        display(
-            pd.DataFrame(missing)[["field", "blank", "populated", "distinct"]].rename(
-                columns={
-                    "field": "field",
-                    "blank": "blank rows",
-                    "populated": "populated rows",
-                    "distinct": "distinct values",
-                }
-            )
-        )
-    else:
-        print(f"all {len(details['fields'][label]):,} fields are fully populated.")
-```
+### Describe every column {#qc-describe}
+
+A summary of every column in the style of `Hmisc::describe`: how many values
+are present, missing and distinct; for numeric columns, the quantiles and the
+five lowest and highest values (to spot outliers); otherwise the most frequent
+values. An identifier column should be all unique.
 
 ```{python}
+#| output: asis
 #| echo: false
-key_values = details.get("key_values") or {}
-event_values = key_values.get("event") or []
-occurrence_values = key_values.get("occurrence") or []
-if event_values:
-    print("Event controlled values")
-    display(
-        pd.DataFrame(event_values).rename(
-            columns={"field": "field", "value": "value", "rows": "rows"}
-        )
-    )
-if occurrence_values:
-    print("Occurrence controlled values")
-    display(
-        pd.DataFrame(occurrence_values).rename(
-            columns={"field": "field", "value": "value", "rows": "rows"}
-        )
-    )
+if qc:
+    for key, label in [("event", "Event"), ("occurrence", "Occurrence"), ("emof", "eMoF")]:
+        rows = qc["describe"][key]
+        print(f'\n::: {{.callout-note collapse="true" title="{label} table: {len(rows)} columns"}}\n')
+        raw_html(report_qc.describe_table(rows))
+        print("\n:::\n")
 ```
 
 ## Archive files and EML metadata

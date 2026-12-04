@@ -26,22 +26,6 @@ def _fake_repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_stage_detection(tmp_path: Path):
-    repo = _fake_repo(tmp_path)
-    assert report_bundle._stage("570", repo_root=repo) == "transformed"
-
-    # archive present -> archived
-    (repo / "archives" / "570" / "archive").mkdir(parents=True)
-    (repo / "archives" / "570" / "archive" / "meta.xml").write_text("<archive/>")
-    assert report_bundle._stage("570", repo_root=repo) == "archived"
-
-    # only profile -> fetched
-    import shutil
-    shutil.rmtree(repo / "transformations")
-    shutil.rmtree(repo / "archives")
-    assert report_bundle._stage("570", repo_root=repo) == "fetched"
-
-
 def test_write_bundle_skips_datasets_without_archive(tmp_path: Path, monkeypatch):
     repo = _fake_repo(tmp_path)
     monkeypatch.setattr(report_bundle, "BUNDLES_ROOT", tmp_path / "report" / "bundles")
@@ -58,13 +42,7 @@ def test_write_bundle_from_final_archive(tmp_path: Path, monkeypatch):
     build_archive.build("570", transformation_dir, archive_dir)
 
     monkeypatch.setattr(report_bundle, "BUNDLES_ROOT", tmp_path / "report" / "bundles")
-    out = tmp_path / "report" / "bundles" / "570"
-    out.mkdir(parents=True)
-    # stale workflow-era files must be removed
-    for name in ["aggregates.json", "raw_data_profile.json", "review_state.json"]:
-        (out / name).write_text("{}")
-
-    report_bundle.write_bundle("570", repo_root=tmp_path)
+    out = report_bundle.write_bundle("570", repo_root=tmp_path)
 
     assert {path.name for path in out.iterdir()} == {"archive_details.json"}
     details = json.loads((out / "archive_details.json").read_text())

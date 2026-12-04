@@ -104,33 +104,14 @@ def _models() -> list[str]:
     return list(dict.fromkeys(requested)) or list(FREE_MODELS)
 
 
-def _opencode_args(model: str | None, title: str | None = None, session_id: str | None = None) -> list[str]:
-    args = ["run", "--auto"]
-    if model:
-        args += ["--model", model]
-    if title:
-        args += ["--title", title]
-    if session_id:
-        args += ["--session", session_id]
-    return args
-
-
-def _run_opencode(prompt: str, model: str | None, title: str) -> int:
-    """Run opencode in a fresh subprocess (so it doesn't recurse into this
-    session). Returns the exit code."""
-    bin_ = os.environ.get("OPENCODE_BIN", "opencode")
-    args = [bin_] + _opencode_args(model, title=title) + [prompt]
-    logger.info("opencode: %s", " ".join(args[:6]))
-    return subprocess.run(args, cwd=str(Path.cwd())).returncode
-
-
-def _continue_session(prompt: str, model: str | None, session_id: str | None) -> int:
-    bin_ = os.environ.get("OPENCODE_BIN", "opencode")
-    if session_id:
-        args = [bin_] + _opencode_args(model, session_id=session_id) + [prompt]
-    else:
-        args = [bin_] + _opencode_args(model) + ["--continue", prompt]
-    return subprocess.run(args, cwd=str(Path.cwd())).returncode
+def _opencode(prompt: str, model: str, title: str | None = None) -> int:
+    """Run ``opencode run --auto`` in a fresh subprocess (so it doesn't recurse
+    into this session) and return its exit code. With a title it starts a new
+    titled session; without one it continues the last session."""
+    args = [os.environ.get("OPENCODE_BIN", "opencode"), "run", "--auto", "--model", model]
+    args += ["--title", title] if title else ["--continue"]
+    logger.info("opencode: %s", " ".join(args))
+    return subprocess.run(args + [prompt]).returncode
 
 
 def validate_outputs(dataset_id: str, transformation_dir: Path) -> tuple[list[str], list[str]]:
@@ -174,6 +155,10 @@ def validate_outputs(dataset_id: str, transformation_dir: Path) -> tuple[list[st
     return errors, warnings
 
 
+def _success(attempts: int, model: str | None, warnings: list[str]) -> dict:
+    return {"ok": True, "attempts": attempts, "model_used": model, "errors": [], "warnings": warnings}
+
+
 def run_transform(
     dataset_id: str,
     repo_root: Path,
@@ -194,7 +179,7 @@ def run_transform(
     if not force:
         errors, _ = validate_outputs(dataset_id, transformation_dir)
         if not errors:
-            return {"ok": True, "attempts": 0, "model_used": None, "errors": [], "skipped": True}
+            return {**_success(0, None, []), "skipped": True}
 
     if not (repo_root / "data" / "raw" / dataset_id).is_dir():
         raise AIStageError(
@@ -214,10 +199,10 @@ def run_transform(
                 "dataset %s: opencode transform attempt %d (model %s, round %d/%d)",
                 dataset_id, attempt, model, model_index + 1, len(models),
             )
-            code = _run_opencode(prompt, model, title)
+            code = _opencode(prompt, model, title)
             errors, warnings = validate_outputs(dataset_id, transformation_dir)
             if not errors and code == 0:
-                return {"ok": True, "attempts": attempt, "model_used": model, "errors": [], "warnings": warnings}
+                return _success(attempt, model, warnings)
             if code != 0 and not errors:
                 errors = [f"opencode exited with code {code} and produced no valid outputs"]
 
@@ -229,16 +214,10 @@ def run_transform(
                 + f"\n(This is fix attempt {attempt} of {MAX_ATTEMPTS}.)"
             )
             if attempt < MAX_ATTEMPTS:
-                code = _continue_session(nudge, model, session_id=None)
+                _opencode(nudge, model)
                 errors, warnings = validate_outputs(dataset_id, transformation_dir)
                 if not errors:
-                    return {
-                        "ok": True,
-                        "attempts": attempt,
-                        "model_used": model,
-                        "errors": [],
-                        "warnings": warnings,
-                    }
+                    return _success(attempt, model, warnings)
         logger.warning("dataset %s: model %s exhausted; %s", dataset_id, model,
                        "rotating to next model" if model_index + 1 < len(models) else "no models left")
 

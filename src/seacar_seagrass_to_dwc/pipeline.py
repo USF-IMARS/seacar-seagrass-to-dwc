@@ -74,6 +74,16 @@ def list_datasets() -> list[str]:
 # ---------------------------------------------------------------- catalog
 
 
+def _load_catalog(refresh: bool = False) -> list[dict]:
+    """The SEACAR catalog, or [] if it can't be loaded (it is nice-to-have
+    identity for summary.md; never fail onboarding or fetch over it)."""
+    try:
+        return catalog.load_catalog(REPO_ROOT, refresh=refresh)
+    except Exception as exc:
+        logger.warning("could not load the SEACAR catalog (%s)", exc)
+        return []
+
+
 def _catalog_identity(entry: dict | None) -> dict:
     if not entry:
         return {}
@@ -164,13 +174,7 @@ def run_sheet(limit: int | None = None, sheet_path: Path | None = None, as_json:
 def run_add(dataset_ids: list[str], refresh: bool = False) -> None:
     """Create datasets/<id>/summary.md from the SEACAR catalog identity, so a
     chosen program can be run without hand-writing front matter."""
-    try:
-        entries = catalog.load_catalog(REPO_ROOT, refresh=refresh)
-    except Exception as exc:
-        logger.warning(
-            "could not load the SEACAR catalog (%s); scaffolding bare summary files", exc
-        )
-        entries = []
+    entries = _load_catalog(refresh=refresh)
     for dataset_id in dataset_ids:
         dataset_id = str(dataset_id)
         entry = catalog.find(entries, dataset_id)
@@ -200,7 +204,6 @@ def run_fetch(dataset_id: str) -> Path:
     profile_path = profile_dir / "raw_data_profile.json"
     if profile_path.is_file():
         logger.info("dataset %s: profile exists, skipping fetch stage", dataset_id)
-        report_bundle.write_bundle(dataset_id)
         return profile_path
 
     logger.info("=== dataset %s: discover ===", dataset_id)
@@ -262,13 +265,8 @@ def run_fetch(dataset_id: str) -> Path:
     }
     (profile_dir / "report_meta.json").write_text(json.dumps(report_meta, indent=2, default=str))
 
-    try:
-        entry = catalog.find(catalog.load_catalog(REPO_ROOT), dataset_id)
-    except Exception as exc:  # catalog is nice-to-have; never fail the fetch stage
-        logger.warning("dataset %s: could not read the SEACAR catalog (%s)", dataset_id, exc)
-        entry = None
+    entry = catalog.find(_load_catalog(), dataset_id)
     docs_scaffold.ensure_summary(dataset_id, DATASETS_ROOT, identity=_catalog_identity(entry))
-    report_bundle.write_bundle(dataset_id)
     logger.info("dataset %s: fetch stage complete", dataset_id)
     return profile_path
 
@@ -293,7 +291,6 @@ def run_transform(dataset_id: str, force: bool = False) -> dict:
             "transformations/%s/transformation.md, then flip reviewed: true",
             dataset_id, result.get("model_used"), result["attempts"], dataset_id,
         )
-    report_bundle.write_bundle(dataset_id)
     return result
 
 
@@ -372,9 +369,8 @@ def run_archive(dataset_id: str) -> dict:
         raise RuntimeError(f"dataset {dataset_id}: archive failed validation: {errors}")
 
     logger.info("=== dataset %s: write archive summary ===", dataset_id)
-    archive_root = docs_scaffold.ensure_archive_summary(dataset_id, ARCHIVES_ROOT)
     docs_scaffold.fill_archive_summary(
-        archive_root, dataset_id,
+        ARCHIVES_ROOT / dataset_id, dataset_id,
         datetime.date.today().isoformat(),
         _archive_summary_lines(dataset_id, result, validation),
     )
@@ -414,9 +410,20 @@ def run_batch(dataset_ids: list[str], force: bool = False) -> int:
 # ---------------------------------------------------------------- status
 
 
+def stage(dataset_id: str) -> str | None:
+    """The furthest stage a dataset has reached, from artifacts on disk."""
+    if (ARCHIVES_ROOT / dataset_id / "archive" / "meta.xml").is_file():
+        return "archived"
+    if (TRANSFORMATIONS_ROOT / dataset_id / "output" / "event.csv").is_file():
+        return "transformed"
+    if (DATA_ROOT / "profile" / dataset_id / "raw_data_profile.json").is_file():
+        return "fetched"
+    return None
+
+
 def status_line(dataset_id: str) -> str:
     profile_path = DATA_ROOT / "profile" / dataset_id / "raw_data_profile.json"
-    stage = report_bundle._stage(dataset_id)
+    current = stage(dataset_id)
     transformation_fm, _ = reviewable_docs.read_reviewable_doc(
         TRANSFORMATIONS_ROOT / dataset_id / "transformation.md"
     )
@@ -428,7 +435,7 @@ def status_line(dataset_id: str) -> str:
     reviewed_t = "yes" if transformation_fm.get("reviewed") else "no"
     reviewed_a = "yes" if archive_fm.get("reviewed") else "no"
     return (
-        f"{dataset_id:>8}  stage={stage or '-':<12}  rows={counts if counts is not None else '-':>9}"
+        f"{dataset_id:>8}  stage={current or '-':<12}  rows={counts if counts is not None else '-':>9}"
         f"  transform_reviewed={reviewed_t:<3}  archive_reviewed={reviewed_a}"
     )
 

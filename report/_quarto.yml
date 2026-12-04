@@ -4,6 +4,8 @@ jupyter: python3
 
 project:
   type: website
+  resources:
+  - leaflet                # vendored Leaflet assets for the station maps
   pre-render:
   - generate_reports.py    # emits reports/<dataset_id>.qmd for every completed archive
   render:

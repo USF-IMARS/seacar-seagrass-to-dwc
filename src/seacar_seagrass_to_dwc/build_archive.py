@@ -1,35 +1,23 @@
-#!/usr/bin/env python3
 """Assemble a Darwin Core Archive from a transformation.
 
 Input (written by the transformation stage):
 
-    data/transformations/<dataset_id>/output/
-        event.csv
-        occurrence.csv
-        emof.csv
-        dataset.json
-        profile.json
+    transformations/<dataset_id>/output/
+        event.csv  occurrence.csv  emof.csv  dataset.json
 
 Output:
 
-    data/dwc/<dataset_id>/archive/
-        event.txt
-        occurrence.txt
-        extendedmeasurementorfact.txt
-        meta.xml
-        eml.xml
-        seacar-<dataset_id>-dwca.zip
+    archives/<dataset_id>/archive/
+        event.txt  occurrence.txt  extendedmeasurementorfact.txt
+        meta.xml  eml.xml  seacar-<dataset_id>-dwca.zip
 
-The transformation is responsible for mapping the source data. This script is
+The transformation is responsible for mapping the source data. This module is
 deliberately generic: it enforces the column contract in docs/dwc-target.md,
 converts CSV to the tab-delimited files a DwC-A expects, writes meta.xml/eml.xml,
 zips the result, and checks referential integrity.
 """
 from __future__ import annotations
 
-import argparse
-import json
-import sys
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -37,29 +25,25 @@ from pathlib import Path
 from lxml import etree
 
 from .contract import (
+    ARCHIVE_FILES,
+    ARCHIVE_TABLES,
     DC_NS,
-    EMOF_COLUMNS,
     EMOF_FIELDS,
     EMOF_ROW_TYPE,
     EML_NS,
-    EVENT_COLUMNS,
     EVENT_FIELDS,
     EVENT_ROW_TYPE,
     META_XMLNS,
-    OCCURRENCE_COLUMNS,
     OCCURRENCE_FIELDS,
     OCCURRENCE_ROW_TYPE,
     XSI_NS,
+    archive_zip_name,
     clean_table,
     event_coverage,
     read_dataset_json,
     read_table,
     validate_tables,
 )
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_TRANSFORMATIONS = REPO_ROOT / "transformations"
-DEFAULT_ARCHIVES = REPO_ROOT / "archives"
 
 NSMAP = {"eml": EML_NS, "dc": DC_NS, "xsi": XSI_NS}
 
@@ -93,31 +77,13 @@ def _core_or_extension(
 
 def build_meta_xml() -> bytes:
     root = etree.Element("archive", nsmap={None: META_XMLNS}, metadata="eml.xml")
-    root.append(
-        _core_or_extension(
-            "core", EVENT_ROW_TYPE, "event.txt", EVENT_FIELDS, "id", "eventID"
-        )
-    )
-    root.append(
-        _core_or_extension(
-            "extension",
-            OCCURRENCE_ROW_TYPE,
-            "occurrence.txt",
-            OCCURRENCE_FIELDS,
-            "coreid",
-            "eventID",
-        )
-    )
-    root.append(
-        _core_or_extension(
-            "extension",
-            EMOF_ROW_TYPE,
-            "extendedmeasurementorfact.txt",
-            EMOF_FIELDS,
-            "coreid",
-            "eventID",
-        )
-    )
+    for tag, row_type, table, fields, id_tag in [
+        ("core", EVENT_ROW_TYPE, "event", EVENT_FIELDS, "id"),
+        ("extension", OCCURRENCE_ROW_TYPE, "occurrence", OCCURRENCE_FIELDS, "coreid"),
+        ("extension", EMOF_ROW_TYPE, "emof", EMOF_FIELDS, "coreid"),
+    ]:
+        filename = ARCHIVE_TABLES[table][0]
+        root.append(_core_or_extension(tag, row_type, filename, fields, id_tag, "eventID"))
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", pretty_print=True)
 
 
@@ -260,10 +226,6 @@ def build_eml(
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", pretty_print=True)
 
 
-def write_tsv(df, path: Path) -> None:
-    clean_table(df).to_csv(path, sep="\t", index=False, lineterminator="\n")
-
-
 class ArchiveBuildError(Exception):
     """Contract/referential-integrity failure while building an archive."""
 
@@ -277,29 +239,25 @@ class ArchiveBuildError(Exception):
         )
 
 
-def build(
-    dataset_id: str,
-    transformation_dir: Path,
-    archive_dir: Path,
-    no_validate: bool = False,
-) -> dict:
+def build(dataset_id: str, transformation_dir: Path, archive_dir: Path) -> dict:
     """Assemble + validate a DwC-A from a transformation's output tables.
 
     Returns a result dict (paths, counts, coverage, errors, warnings) for
     callers; the pipeline uses it to write archive_summary.md and the report
-    bundle. Raises ArchiveBuildError when the contract checks fail (unless
-    no_validate is set).
+    bundle. Raises ArchiveBuildError when the contract checks fail.
     """
     dataset_id = str(dataset_id)
     output_dir = transformation_dir / "output"
 
-    event = read_table(output_dir / "event.csv", EVENT_COLUMNS)
-    occurrence = read_table(output_dir / "occurrence.csv", OCCURRENCE_COLUMNS)
-    emof = read_table(output_dir / "emof.csv", EMOF_COLUMNS)
+    tables = {
+        key: read_table(output_dir / f"{key}.csv", columns)
+        for key, (_, columns) in ARCHIVE_TABLES.items()
+    }
+    event, occurrence, emof = tables["event"], tables["occurrence"], tables["emof"]
     dataset = read_dataset_json(output_dir / "dataset.json")
 
     errors, warnings = validate_tables(event, occurrence, emof)
-    if errors and not no_validate:
+    if errors:
         raise ArchiveBuildError(dataset_id, errors, warnings)
 
     bbox, date_range = event_coverage(event)
@@ -315,23 +273,18 @@ def build(
     }
 
     archive_dir.mkdir(parents=True, exist_ok=True)
-    write_tsv(event, archive_dir / "event.txt")
-    write_tsv(occurrence, archive_dir / "occurrence.txt")
-    write_tsv(emof, archive_dir / "extendedmeasurementorfact.txt")
+    for key, (filename, _) in ARCHIVE_TABLES.items():
+        clean_table(tables[key]).to_csv(
+            archive_dir / filename, sep="\t", index=False, lineterminator="\n"
+        )
     (archive_dir / "meta.xml").write_bytes(build_meta_xml())
     (archive_dir / "eml.xml").write_bytes(
         build_eml(dataset_id, dataset, record_counts, bbox, date_range)
     )
 
-    zip_path = archive_dir / f"seacar-{dataset_id}-dwca.zip"
+    zip_path = archive_dir / archive_zip_name(dataset_id)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for name in [
-            "event.txt",
-            "occurrence.txt",
-            "extendedmeasurementorfact.txt",
-            "meta.xml",
-            "eml.xml",
-        ]:
+        for name in ARCHIVE_FILES:
             zf.write(archive_dir / name, arcname=name)
 
     return {
@@ -344,62 +297,3 @@ def build(
         "errors": errors,
         "warnings": warnings,
     }
-
-
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--dataset-id", required=True)
-    ap.add_argument("--transformation-dir", type=Path)
-    ap.add_argument("--archive-dir", type=Path)
-    ap.add_argument(
-        "--no-validate",
-        action="store_true",
-        help="write the archive even if referential-integrity checks fail",
-    )
-    args = ap.parse_args()
-
-    dataset_id = str(args.dataset_id)
-    transformation_dir = (
-        args.transformation_dir
-        if args.transformation_dir
-        else DEFAULT_TRANSFORMATIONS / dataset_id
-    )
-    archive_dir = (
-        args.archive_dir if args.archive_dir else DEFAULT_ARCHIVES / dataset_id / "archive"
-    )
-
-    try:
-        result = build(dataset_id, transformation_dir, archive_dir, no_validate=args.no_validate)
-    except ArchiveBuildError as exc:
-        for warning in exc.warnings:
-            print(f"warning: {warning}")
-        for error in exc.errors:
-            print(f"error: {error}", file=sys.stderr)
-        print("error: refusing to build an archive with invalid tables", file=sys.stderr)
-        return 1
-
-    for warning in result["warnings"]:
-        print(f"warning: {warning}")
-    counts = result["record_counts"]
-    print(f"archive: {result['zip_path']}")
-    print(
-        "records: "
-        f"{counts['events']} events, "
-        f"{counts['occurrences']} occurrences, "
-        f"{counts['measurementOrFacts']} measurements"
-    )
-    if result["bbox"]:
-        b = result["bbox"]
-        print(
-            "bbox: "
-            f"W {b['west']}, E {b['east']}, "
-            f"S {b['south']}, N {b['north']}"
-        )
-    if result["date_range"]:
-        print(f"dates: {result['date_range']['start']} -> {result['date_range']['end']}")
-    print("validation: ok")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

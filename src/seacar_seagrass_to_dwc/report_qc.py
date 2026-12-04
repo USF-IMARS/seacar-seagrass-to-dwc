@@ -1,0 +1,292 @@
+"""HTML for the review site's OBIS data-quality section (see ``qc.py``).
+
+Every check is shown with an icon *and* a word (never color alone), its
+obistools equivalent, a one-line result, and the rows behind it. Charts reuse
+``report_charts`` (its ``ASSETS`` must be on the page first).
+"""
+from __future__ import annotations
+
+from .report_charts import BLUE, ORANGE, _bar_row, _e, _histogram, _n, _table, _tip
+from .report_plots import station_map
+
+STATUS = {
+    "pass": ("✅", "Pass"),
+    "warn": ("⚠️", "Review"),
+    "fail": ("❌", "Fail"),
+    "skip": ("⏭️", "Not run"),
+}
+MANUAL_URL = "https://manual.obis.org/data_qc.html"
+
+ASSETS = """
+<style>
+.qc-badge { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap;
+  font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid #d0d0d0; background: #fafafa; color: #191919; }
+.qc-table { font-size: 13px; }
+.qc-table td, .qc-table th { vertical-align: top; }
+.qc-table code { font-size: 12px; overflow-wrap: anywhere; }
+.qc-result { margin: .25rem 0 .75rem; }
+.qc-matrix td { text-align: left; }
+</style>
+"""
+
+
+def badge(status: str) -> str:
+    icon, label = STATUS.get(status, ("•", status))
+    return f'<span class="qc-badge">{icon} {label}</span>'
+
+
+def _grid(headers: list[str], rows: list[list[str]], cls: str = "") -> str:
+    """Bootstrap table; cells are already-escaped HTML."""
+    head = "".join(f"<th>{_e(h)}</th>" for h in headers)
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
+    return (f'<table class="table table-sm qc-table {cls}"><thead><tr>{head}</tr></thead>'
+            f"<tbody>{body}</tbody></table>")
+
+
+def check(qc: dict, check_id: str) -> dict:
+    return next(c for c in qc["checks"] if c["id"] == check_id)
+
+
+def counts_line(qc: dict) -> str:
+    """'❌ 2 fail · ⚠️ 2 review · ✅ 3 pass' for the page header."""
+    order = ["fail", "warn", "pass", "skip"]
+    statuses = [c["status"] for c in qc["checks"]]
+    return " · ".join(
+        f"{STATUS[s][0]} {statuses.count(s)} {STATUS[s][1].lower()}"
+        for s in order if statuses.count(s)
+    )
+
+
+def checklist(qc: dict, link_prefix: str = "") -> str:
+    rows = [
+        [badge(c["status"]), f'<a href="{link_prefix}#qc-{c["id"]}">{_e(c["title"])}</a>',
+         f"<code>obistools::{_e(c['tool'])}</code>", _e(c["summary"])]
+        for c in qc["checks"]
+    ]
+    return _grid(["result", "check", "obistools", "finding"], rows)
+
+
+def result(c: dict) -> str:
+    return f'<p class="qc-result">{badge(c["status"])} {_e(c["summary"])}</p>'
+
+
+def taxa_table(c: dict) -> str:
+    rows = [r for r in c["rows"] if r["status"] != "pass"]
+    if not rows:
+        return ""
+    return _grid(
+        ["result", "scientificName", "scientificNameID", "occurrences", "issue"],
+        [[badge(r["status"]), f"<em>{_e(r['scientificName'])}</em>",
+          f"<code>{_e(r['scientificNameID'] or '(blank)')}</code>",
+          _n(r["occurrences"]), _e(r["issue"])] for r in rows],
+    )
+
+
+def fields_table(c: dict) -> str:
+    rows = []
+    for r in c["rows"]:
+        if not r["in_archive"]:
+            finding = "not in the archive"
+        else:
+            parts = []
+            if r["blank"]:
+                parts.append(f"{_n(r['blank'])} of {_n(r['rows'])} rows blank")
+            if r["invalid"]:
+                parts.append(f"{_n(r['invalid'])} not in the vocabulary "
+                             f"(e.g. {', '.join(r['invalid_examples'])})")
+            finding = "; ".join(parts) or f"all {_n(r['rows'])} rows populated"
+        rows.append([badge(r["status"]), _e(r["table"]), f"<code>{_e(r['field'])}</code>",
+                     _e(r["level"]), _e(finding)])
+    return _grid(["result", "table", "term", "OBIS", "finding"], rows)
+
+
+def coordinates_list(c: dict) -> str:
+    area = c["expected_area"]
+    items = [
+        f"{_n(c['missing'])} of {_n(c['events'])} events without coordinates "
+        "(OBIS drops these)",
+        f"{_n(c['out_of_range'])} with latitude outside ±90 or longitude outside ±180 (dropped)",
+        f"{_n(c['zero'])} at 0, 0 (dropped)",
+        f"{_n(c['stations_outside'])} of {_n(c['stations'])} stations outside the expected area: "
+        f"{_e(area['name'])}, {area['south']}–{area['north']}°N, "
+        f"{abs(area['east'])}–{abs(area['west'])}°W",
+        f"countryCode: {_e(', '.join(c['country_codes']) or '(blank)')} · "
+        f"stateProvince: {_e(', '.join(c['state_provinces']) or '(blank)')}",
+    ]
+    return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+def station_qc_map(qc: dict, asset_prefix: str = "..") -> str:
+    """Stations colored by whether any coordinate check flags them."""
+    buffer = qc["parameters"]["onland_buffer_m"]
+    passed, flagged = [], []
+    for s in qc["stations"]:
+        reasons = []
+        if s["outside"]:
+            reasons.append("outside the expected area")
+        if s["shoredistance"] is not None and s["shoredistance"] < -buffer:
+            reasons.append("on land")
+        facts = []
+        if s["shoredistance"] is not None:
+            facts.append(f"shore distance {_n(s['shoredistance'])} m")
+        if s["bathymetry"] is not None:
+            facts.append(f"bathymetry {_n(s['bathymetry'])} m")
+        note = "; ".join(([f"flagged: {', '.join(reasons)}"] if reasons else []) + facts)
+        (flagged if reasons else passed).append({**s, "note": note})
+    flagged_label, passed_label = "Flagged", "Passed"
+    return station_map(
+        {flagged_label: flagged, passed_label: passed},
+        asset_prefix=asset_prefix,
+        height=440,
+        colors={flagged_label: ORANGE, passed_label: BLUE},
+    )
+
+
+def _bars(title: str, subtitle: str, rows: list[tuple[str, int]], unit: str,
+          headers: list[str]) -> str:
+    scale = max((n for _, n in rows), default=0) or 1
+    bars = "".join(
+        _bar_row(_e(label), [(n, BLUE)], scale, _n(n), _tip(label, [(_n(n), unit, BLUE)]))
+        for label, n in rows
+    )
+    return (
+        f'<div class="sc-viz"><div class="sc-title">{_e(title)}</div>'
+        f'<div class="sc-sub">{_e(subtitle)}</div>{bars}'
+        + _table(headers, [[label, _n(n)] for label, n in rows]) + "</div>"
+    )
+
+
+def onland_chart(c: dict) -> str:
+    if not c.get("buffers"):
+        return ""
+    return _bars(
+        "Stations flagged on land, by buffer",
+        "check_onland(buffer =): a station is flagged when it lies more than the buffer "
+        "inland of the OBIS shoreline. Coarse shorelines often put nearshore seagrass "
+        "stations just 'inland'.",
+        [(f"{b['buffer_m']} m buffer", b["stations"]) for b in c["buffers"]],
+        "stations flagged", ["buffer", "stations flagged"],
+    )
+
+
+def onland_table(c: dict) -> str:
+    if not c.get("flagged"):
+        return ""
+    return _grid(
+        ["locality", "latitude", "longitude", "shore distance (m)", "bathymetry (m)"],
+        [[_e(s["locality"] or "(blank)"), _n(s["lat"]), _n(s["lon"]),
+          _n(s["shoredistance"]), _n(s["bathymetry"])] for s in c["flagged"]],
+    )
+
+
+def depth_charts(c: dict) -> str:
+    parts = []
+    if c["with_depth"]:
+        parts.append(_bars(
+            "Events whose depth exceeds bathymetry + margin",
+            "check_depth(depthmargin =): a larger margin tolerates the coarse bathymetry grid.",
+            [(f"{m['margin_m']} m margin", m["events_flagged"]) for m in c["margins"]],
+            "events flagged", ["depth margin", "events flagged"],
+        ))
+        parts.append('<div class="sc-viz"><div class="sc-title">Recorded depth (verbatimDepth)</div>'
+                     + _histogram(c["depth_histogram"], "m") + "</div>")
+    if not c.get("lookup_error"):
+        parts.append(_bars(
+            "Stations where any recorded depth would be flagged, by margin",
+            "Stations whose bathymetry + margin is 0 m or less: the grid reports land or "
+            "zero depth there, so any depth greater than 0 m would exceed it.",
+            [(f"{m['margin_m']} m margin", m["stations_bathymetry_shallower"]) for m in c["margins"]],
+            "stations", ["depth margin", "stations"],
+        ))
+        parts.append(
+            '<div class="sc-viz"><div class="sc-title">OBIS bathymetry at each station</div>'
+            '<div class="sc-sub">Metres below sea level; negative values are above sea level '
+            "on the bathymetry grid.</div>"
+            + _histogram(c["bathymetry_histogram"], "m") + "</div>"
+        )
+    return "".join(parts)
+
+
+def dates_table(c: dict) -> str:
+    labels = {
+        "date": "date (YYYY-MM-DD)", "datetime": "date and time", "month": "year-month (YYYY-MM)",
+        "year": "year (YYYY)", "interval": "interval (start/end)",
+        "blank": "blank", "invalid": "not ISO 8601",
+    }
+    rows = [[_e(labels.get(shape, shape)), _n(n)] for shape, n in c["shapes"].items()]
+    table = _grid(["eventDate form", "events"], rows)
+    if c["invalid_examples"]:
+        table += "<p>Examples of invalid values: " + ", ".join(
+            f"<code>{_e(v)}</code>" for v in c["invalid_examples"]) + "</p>"
+    return table
+
+
+def identifiers_table(c: dict) -> str:
+    rows = [
+        [_e(r["table"]), f"<code>{_e(r['field'])}</code>", _n(r["rows"]), _n(r["blank"]),
+         _n(r["distinct"]), _n(r["duplicated"]),
+         ", ".join(f"<code>{_e(v)}</code>" for v in r["examples"])]
+        for r in c["rows"]
+    ]
+    parent = c["parent"]
+    note = (
+        f"<p><code>parentEventID</code>: {_n(parent['with_parent'])} event(s) have a parent; "
+        f"{_n(parent['orphans'])} parent(s) are not an eventID.</p>"
+        if parent["present"] else
+        "<p>No <code>parentEventID</code> column: every event is a top-level sampling event, "
+        "so there is no hierarchy to cross-check.</p>"
+    )
+    return _grid(["table", "identifier", "rows", "blank", "distinct", "duplicated", "examples"],
+                 rows) + note
+
+
+def extension_table(c: dict) -> str:
+    rows = [
+        [f"{_e(link['table'])}.<code>{_e(link['field'])}</code>", _e(link["target"]),
+         _n(link["rows"]), _n(link["orphans"]),
+         ", ".join(f"<code>{_e(v)}</code>" for v in link["examples"])]
+        for link in c["links"]
+    ]
+    return _grid(["extension key", "must match", "rows with a value", "unmatched", "examples"], rows)
+
+
+def describe_table(rows: list[dict]) -> str:
+    out = []
+    for r in rows:
+        if r["type"] == "numeric":
+            q = r["quantiles"]
+            summary = (
+                f"mean {_n(r['mean'])} · min {_n(r['min'])} · p05 {_n(q['p05'])} · "
+                f"p25 {_n(q['p25'])} · median {_n(q['p50'])} · p75 {_n(q['p75'])} · "
+                f"p95 {_n(q['p95'])} · max {_n(r['max'])}<br><small>lowest: "
+                + ", ".join(_n(v) for v in r["lowest"]) + " · highest: "
+                + ", ".join(_n(v) for v in r["highest"]) + "</small>"
+            )
+        elif r.get("top"):
+            summary = " · ".join(
+                f"<code>{_e(t['value'])}</code> ({_n(t['rows'])})" for t in r["top"])
+        else:
+            summary = "<small>free text; values not listed</small>"
+        unique = r["n"] and r["distinct"] == r["n"]
+        out.append([f"<code>{_e(r['field'])}</code>", _n(r["n"]),
+                    ("⚠️ " if r["missing"] and r["n"] else "") + _n(r["missing"]),
+                    _n(r["distinct"]) + (" <small>(all unique)</small>" if unique else ""),
+                    summary])
+    return _grid(["field", "n", "missing", "distinct", "values"], out)
+
+
+def matrix(details: dict[str, dict]) -> str:
+    """Datasets x checks, for the across-archives page."""
+    with_qc = {ds: d["qc"] for ds, d in details.items() if d.get("qc")}
+    if not with_qc:
+        return ""
+    first = next(iter(with_qc.values()))
+    headers = ["dataset"] + [c["title"] for c in first["checks"]]
+    rows = []
+    for ds, qc in with_qc.items():
+        cells = [f'<a href="reports/{_e(ds)}.html#obis-quality-checks">{_e(ds)}</a>']
+        for c in qc["checks"]:
+            cells.append(f'<span title="{_e(c["summary"])}">{badge(c["status"])}</span>')
+        rows.append(cells)
+    return _grid(headers, rows, cls="qc-matrix")

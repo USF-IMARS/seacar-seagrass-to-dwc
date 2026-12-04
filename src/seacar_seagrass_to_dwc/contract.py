@@ -76,17 +76,17 @@ EVENT_COLUMNS = [name for name, _ in EVENT_FIELDS]
 OCCURRENCE_COLUMNS = [name for name, _ in OCCURRENCE_FIELDS]
 EMOF_COLUMNS = [name for name, _ in EMOF_FIELDS]
 
-TABLE_SPECS = {
-    "event.csv": EVENT_COLUMNS,
-    "occurrence.csv": OCCURRENCE_COLUMNS,
-    "emof.csv": EMOF_COLUMNS,
+# Archive table key -> (file inside the DwC-A, contract columns).
+ARCHIVE_TABLES = {
+    "event": ("event.txt", EVENT_COLUMNS),
+    "occurrence": ("occurrence.txt", OCCURRENCE_COLUMNS),
+    "emof": ("extendedmeasurementorfact.txt", EMOF_COLUMNS),
 }
+ARCHIVE_FILES = [filename for filename, _ in ARCHIVE_TABLES.values()] + ["meta.xml", "eml.xml"]
 
-ARCHIVE_TABLE_NAMES = {
-    "event.csv": "event.txt",
-    "occurrence.csv": "occurrence.txt",
-    "emof.csv": "extendedmeasurementorfact.txt",
-}
+
+def archive_zip_name(dataset_id: str) -> str:
+    return f"seacar-{dataset_id}-dwca.zip"
 
 
 def read_table(path: Path, columns: list[str], sep: str = ",") -> pd.DataFrame:
@@ -172,8 +172,6 @@ def validate_tables(
             errors.append(f"{label}: {duplicated} duplicate {key} value(s)")
 
     event_ids = set(event["eventID"])
-    if event["eventID"].eq("").any():
-        errors.append("event: eventID must not be blank")
 
     orphan_occurrences = sorted(set(occurrence["eventID"]) - event_ids)
     if orphan_occurrences:

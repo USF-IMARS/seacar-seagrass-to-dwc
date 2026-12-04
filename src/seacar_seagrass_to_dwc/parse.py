@@ -13,7 +13,7 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-# Columns the rest of the pipeline (keys.py, transform/*) depends on. SEACAR's
+# Columns the fetch stage and the AI-written transforms depend on. SEACAR's
 # SAV habitat export always carries these; other habitats (Coral, Nekton, ...)
 # have a different column set per Ref_Parameters and would need this list
 # adjusted before reusing parse.py for them.

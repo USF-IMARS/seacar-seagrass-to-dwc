@@ -1,7 +1,7 @@
-"""Review front matter parsing and badges (the one 'what does reviewed mean')."""
+"""Review front matter parsing (the one 'what does reviewed mean')."""
 from pathlib import Path
 
-from seacar_seagrass_to_dwc.reviewable_docs import read_reviewable_doc, review_badge
+from seacar_seagrass_to_dwc.reviewable_docs import read_reviewable_doc
 
 DOC = """\
 ---
@@ -29,10 +29,3 @@ def test_read_missing_file(tmp_path: Path):
     fm, body = read_reviewable_doc(tmp_path / "nope.md")
     assert fm == {} and body == ""
 
-
-def test_badge_states():
-    drafted = {"generated_by": "model, 2026-12-01", "reviewed": False}
-    reviewed = {"generated_by": "model", "reviewed": True, "reviewed_by": "j", "reviewed_at": "2026-12-02"}
-    assert "Not yet reviewed" in review_badge(drafted)
-    assert "✅" in review_badge(reviewed)
-    assert "Not yet drafted" in review_badge({})

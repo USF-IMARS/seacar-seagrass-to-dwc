@@ -9,10 +9,10 @@ description: "Totals and cross-archive checks for every completed SEACAR seagras
 import json
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
-from seacar_seagrass_to_dwc.report_plots import station_groups_map
+from seacar_seagrass_to_dwc import report_charts, report_qc
+from seacar_seagrass_to_dwc.report_plots import station_map
 
 BUNDLES = sorted(Path("bundles").iterdir()) if Path("bundles").is_dir() else []
 
@@ -26,6 +26,11 @@ for bundle in BUNDLES:
     archive_dir = Path("..") / str(archive.get("path") or "")
     if (archive_dir / "meta.xml").is_file():
         details[data.get("dataset_id") or bundle.name] = data
+
+
+def raw_html(markup: str) -> None:
+    """Print HTML from an ``output: asis`` cell, untouched by markdown."""
+    print(f"\n```{{=html}}\n{markup}\n```\n")
 
 
 def human_bytes(value: int) -> str:
@@ -97,61 +102,101 @@ else:
     print("_(no completed archives yet -- run `make run` first)_")
 ```
 
-## Archive checks
+## OBIS quality checks
+
+Each archive against the checks OBIS recommends before publishing
+([OBIS manual](https://manual.obis.org/data_qc.html)). Hover a result for its
+finding; the dataset link opens the full check details.
 
 ```{python}
+#| output: asis
 #| echo: false
-rows = []
-for dataset_id, data in sorted(details.items()):
-    spatial = data.get("spatial") or {}
-    temporal = data.get("temporal") or {}
-    taxonomic = data.get("taxonomic") or {}
-    relationships = data.get("relationships") or {}
-    validation = data.get("validation") or {}
-    rows.append({
-        "dataset": f"[{dataset_id}](reports/{dataset_id}.html)",
-        "stations": spatial.get("unique_stations", 0),
-        "missing coordinates": spatial.get("events_without_coordinates", 0),
-        "missing dates": temporal.get("events_without_valid_dates", 0),
-        "unresolved LSIDs": len(taxonomic.get("unresolved_lsid") or []),
-        "occurrences without measurements": relationships.get("occurrences_without_measurements", 0),
-        "warnings": len(validation.get("warnings") or []),
-        "errors": len(validation.get("errors") or []),
-    })
-if rows:
-    frame = pd.DataFrame(rows)
-    display(
-        frame.style.format(
-            {
-                "stations": "{:,}",
-                "missing coordinates": "{:,}",
-                "missing dates": "{:,}",
-                "unresolved LSIDs": "{:,}",
-                "occurrences without measurements": "{:,}",
-                "warnings": "{:,}",
-                "errors": "{:,}",
-            }
-        ).hide(axis="index")
-    )
+markup = report_qc.matrix(details)
+if markup:
+    raw_html(report_qc.ASSETS + markup)
+else:
+    print("_(no OBIS check results yet -- regenerate the bundles)_")
+```
+
+## Temporal extent
+
+When each archive's events were sampled. Hover a cell for its count; each
+chart's table view lists every non-empty cell.
+
+```{python}
+#| output: asis
+#| echo: false
+if details:
+    raw_html(report_charts.ASSETS)
+    raw_html(report_charts.years_heatmap(
+        {ds: d["temporal"].get("events_per_year") or {} for ds, d in sorted(details.items())}
+    ))
+    raw_html(report_charts.months_heatmap(
+        {ds: d["temporal"].get("events_per_month") or {} for ds, d in sorted(details.items())}
+    ))
 else:
     print("_(no completed archives yet)_")
 ```
 
-## Archived station locations
+## Measurement values
 
-Every archived dataset's event coordinates over a bundled Natural Earth
-coastline basemap. Datasets are colored by SEACAR program.
+Distribution of each measurement type's numeric values, one row per archive on
+a shared axis.
 
 ```{python}
+#| output: asis
 #| echo: false
-#| fig-height: 7
+measurement_types = {}
+for ds, d in sorted(details.items()):
+    for row in (d.get("measurements") or {}).get("types") or []:
+        measurement_types.setdefault((row["measurementType"], row["measurementUnit"]), {})[ds] = row
+for (mtype, unit), by_dataset in sorted(measurement_types.items()):
+    unit = None if unit == "(blank)" else unit
+    raw_html(report_charts.distribution_rows(
+        {ds: (by_dataset[ds].get("histogram") or {}) if ds in by_dataset else {} for ds in sorted(details)},
+        f"{mtype}" + (f" ({unit})" if unit else ""),
+        unit=unit,
+        empty_note="not measured",
+    ))
+if not measurement_types:
+    print("_(no measurements in any archive)_")
+```
+
+## Event values
+
+Numeric event fields: water depth (`verbatimDepth`, metres) and the sampled
+area or size (`sampleSizeValue`).
+
+```{python}
+#| output: asis
+#| echo: false
+titles = {"verbatimDepth": "Depth", "sampleSizeValue": "Sample size"}
+for field, title in titles.items():
+    per_dataset, unit = {}, None
+    for ds, d in sorted(details.items()):
+        entry = next((f for f in d.get("event_values") or [] if f["field"] == field), None)
+        per_dataset[ds] = (entry or {}).get("histogram") or {}
+        unit = unit or (entry or {}).get("unit")
+    raw_html(report_charts.distribution_rows(
+        per_dataset, f"{title} ({field})", unit=unit, empty_note=f"no {field} recorded",
+    ))
+```
+
+## Archived station locations
+
+Every archived dataset's event coordinates on a zoomable map, one colored,
+toggleable layer per SEACAR program. Switch basemaps (street map, satellite,
+ocean) from the layer control; click the map to enable scroll-wheel zoom.
+
+```{python}
+#| output: asis
+#| echo: false
 groups = {
     dataset_id: (data.get("spatial") or {}).get("stations") or []
     for dataset_id, data in sorted(details.items())
 }
 if any(groups.values()):
-    station_groups_map(groups, title="Archived event stations by dataset")
-    plt.show()
+    print(station_map(groups, asset_prefix="."))
 else:
     print("_(no archived station coordinates yet)_")
 ```

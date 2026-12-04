@@ -35,8 +35,13 @@ datasets/<id>/summary.md   (the only file you create: program_id front matter)
 The archive QA site (`make preview`, published with `make deploy`) shows one
 page per completed archive, computed from the final archive tables, EML,
 `meta.xml`, and zip package. Pages cover spatial, temporal, taxonomic, and
-measurement extent plus validation, table relationships, blank fields, file
-sizes, metadata, and sample records. Build status and review status are
+measurement extent; the OBIS data-quality checks
+([OBIS manual](https://manual.obis.org/data_qc.html), in obistools order: WoRMS
+taxon match, required fields, expected area, on land, depth vs bathymetry,
+ISO 8601 dates, eventID/parentEventID and extension IDs, and an
+`Hmisc::describe`-style column summary); plus file sizes, metadata, and sample
+records. Shoreline and bathymetry come from the OBIS xylookup API and taxa from
+WoRMS, cached in `data/qc_cache/`; offline, those checks show "Not run". Build status and review status are
 separate: an archive can exist while its write-ups are still unreviewed, and
 review flags are not part of the QA report.
 
@@ -102,7 +107,7 @@ data/                           fetched exports, profiles, WoRMS cache (gitignor
 archives/<id>/                  archive_summary.md (tracked) + archive/ (gitignored)
 src/seacar_seagrass_to_dwc/     the pipeline package
 report/                         quarto archive QA site (rendered locally, deployed as HTML)
-report/data/                    bundled Natural Earth coastline for offline maps
+report/leaflet/                 vendored Leaflet assets for the zoomable station maps
 tests/                          offline pytest suite
 ```
 

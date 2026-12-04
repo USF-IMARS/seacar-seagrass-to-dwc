@@ -18,7 +18,7 @@ def test_ensure_summary_creates_and_never_overwrites(tmp_path: Path):
 
 
 def test_fill_archive_summary_preserves_review_state(tmp_path: Path):
-    archive_root = docs_scaffold.ensure_archive_summary("570", tmp_path / "archives")
+    archive_root = tmp_path / "archives" / "570"
     path = archive_root / "archive_summary.md"
 
     docs_scaffold.fill_archive_summary(archive_root, "570", "2026-12-01", ["# body", "counts"])
@@ -29,11 +29,12 @@ def test_fill_archive_summary_preserves_review_state(tmp_path: Path):
     fm, _ = read_reviewable_doc(path)
     text = path.read_text().replace("reviewed: false", "reviewed: true")
     text = text.replace("reviewed_by: null", 'reviewed_by: "jane"')
-    text = text.replace("reviewed_at: null", 'reviewed_at: "2026-12-02"')
+    text = text.replace("reviewed_at: null", "reviewed_at: 2026-12-02")  # unquoted: a YAML date
     path.write_text(text)
 
     docs_scaffold.fill_archive_summary(archive_root, "570", "2026-12-03", ["# rebuilt"])
     fm, body = read_reviewable_doc(path)
     assert fm["reviewed"] is True
     assert fm["reviewed_by"] == "jane"
+    assert str(fm["reviewed_at"]) == "2026-12-02"
     assert "rebuilt" in body

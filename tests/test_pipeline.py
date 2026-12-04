@@ -55,3 +55,25 @@ def test_archive_builds_without_transformation_review(tmp_path: Path, monkeypatc
     front_matter, body = read_reviewable_doc(summary_path)
     assert front_matter["reviewed"] is False
     assert "Archive summary: dataset 570" in body
+
+
+def test_stage_detection(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(pipeline, "DATA_ROOT", tmp_path / "data")
+    monkeypatch.setattr(pipeline, "TRANSFORMATIONS_ROOT", tmp_path / "transformations")
+    monkeypatch.setattr(pipeline, "ARCHIVES_ROOT", tmp_path / "archives")
+    assert pipeline.stage("570") is None
+
+    profile = tmp_path / "data" / "profile" / "570" / "raw_data_profile.json"
+    profile.parent.mkdir(parents=True)
+    profile.write_text("{}")
+    assert pipeline.stage("570") == "fetched"
+
+    event = tmp_path / "transformations" / "570" / "output" / "event.csv"
+    event.parent.mkdir(parents=True)
+    event.write_text("eventID\n")
+    assert pipeline.stage("570") == "transformed"
+
+    meta = tmp_path / "archives" / "570" / "archive" / "meta.xml"
+    meta.parent.mkdir(parents=True)
+    meta.write_text("<archive/>")
+    assert pipeline.stage("570") == "archived"

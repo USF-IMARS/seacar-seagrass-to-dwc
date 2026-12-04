@@ -67,13 +67,13 @@ seacar-seagrass-to-dwc/
 
 Package modules (mostly ported from the parents):
 
-- `discover.py` `fetch.py` `parse.py` `taxonomy.py` `worms.py` `keys.py`
+- `discover.py` `fetch.py` `parse.py` `taxonomy.py` `worms.py`
   `profile.py` — ported near-verbatim from `seacar-to-dwc`.
 - `contract.py` — from `seacar2dwc`'s `dwc_common.py`: the single source of
   truth for table columns, term URIs, key/integrity checks.
 - `build_archive.py` `validate.py` — from `seacar2dwc`'s scripts, as an
-  importable library + CLI.
-- `reviewable_docs.py` — front matter + `reviewed` badge machinery (one
+  importable library (run via `python -m seacar_seagrass_to_dwc archive <id>`).
+- `reviewable_docs.py` — front matter parsing (one
   implementation of "what does reviewed mean").
 - `docs_scaffold.py` — scaffolds `datasets/<id>/summary.md` (identity +
   AI-drafting instructions) and `archives/<id>/archive_summary.md`.
@@ -140,13 +140,13 @@ regenerated from the final archive by `report_bundle.py` /
   details each page covers.
 - **`listing.qmd`** — grid gallery of completed-archive pages.
 - **`reports/<id>.qmd`** — per-archive data page: archive overview and counts ·
-  spatial extent, station map with coastline basemap, localities · temporal
+  spatial extent, zoomable station map over tile basemaps, localities · temporal
   extent and events per year · taxonomic extent, occurrence status, unresolved
   WoRMS LSIDs, classification completeness · measurement types, units, methods,
   and ranges · validation, table relationships, blank fields, controlled values
   · archive files, EML metadata, and sample records.
 - **`across.qmd`** — cross-archive page: totals, one summary/QA table per
-  archive, and a single map of all archived stations over a coastline basemap.
+  archive, and a single zoomable map of all archived stations, one layer per dataset.
 
 Chart guards: heavy datasets are aggregated before plotting (value-count
 caps, map downsampling) so rendering ~25 pages stays fast.
