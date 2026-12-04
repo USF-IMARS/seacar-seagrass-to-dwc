@@ -168,6 +168,11 @@ only step.
   Darwin Core Archives from tidy data that a person has already mapped to
   Darwin Core; here an AI transform stage writes each dataset's mapping script,
   and a person reviews it.
+- [ChatIPT](https://chatipt.svc.gbif.no/) ([source](https://github.com/gbif-norway/chatipt))
+  (web): a chatbot that cleans uploaded files through conversation, builds a
+  Darwin Core Data Package and derives a Darwin Core Archive for GBIF; it is
+  interactive, one dataset at a time, whereas here AI writes a reviewable
+  transform script per dataset against a fixed contract, run in batch.
 - [corella](https://github.com/AtlasOfLivingAustralia/corella) (R): helper
   functions (`use_*`) for renaming and checking columns as Darwin Core terms;
   our equivalent is one fixed column contract (`contract.py`) that every
