@@ -67,6 +67,8 @@ under "Unresolved items".
   Braun-Blanquet classes to `percentCover` using the midpoint table in
   `docs/dwc-target.md`; keep the raw class as provenance. Presence/Absence is
   never an eMoF row.
+- Include every taxon the program recorded (macroalgae, other SAV, fauna), not
+  only seagrasses.
 - Resolve taxonomy from `Ref_Species` + the LSID cache; report unresolved
   names in `profile.json` (`taxa.unresolved`). Non-taxon placeholder codes
   ("Total seagrass", "No grass in quadrat", "Drift algae") become event-level

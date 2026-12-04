@@ -14,12 +14,16 @@ This merges two parent projects, taking the best of each:
 
 ## Scope
 
-SEACAR programs with **Submerged Aquatic Vegetation** habitat (the ~25 SAV
-programs from `seacar2dwc`'s corpus). Water-column-adjacent SAV programs
-(tagged "SAV Water Column") are included; pure wetland (71), fish/fauna
-(965-fauna), and no-data (911) programs are out. Mapping/acreage programs
-(3014, 3016, 566, 4045) are in with the documented "occurrence table may be
-empty" expectation.
+Every dataset flagged `Y` in the **Seagrass** column of the BEM inventory
+sheet (`FL DEP BEM Inventory & OBIS Ingestion Compilation - Final BEM.csv`)
+whose repository is SEACAR -- 31 programs as of 2026-12-04 (the one non-SEACAR
+row, FWC's SIMM program, is skipped). The sheet is the only selection rule: no
+program is added or excluded by hand.
+
+Within a selected program, **all recorded taxa are included** (macroalgae,
+other SAV, fauna), not only seagrasses. Programs with little or no observation
+data (e.g. mapping/acreage programs, 911) still run; an empty occurrence table
+is an expected outcome that the review site shows, not a reason to skip.
 
 ## Architecture
 

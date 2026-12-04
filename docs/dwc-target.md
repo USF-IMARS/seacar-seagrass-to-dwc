@@ -164,6 +164,9 @@ If a dataset uses a different documented scale, use its own ranges and say so.
 
 ## Taxonomy
 
+- Include **every taxon** the program recorded -- seagrasses, macroalgae, other
+  SAV, and any fauna -- not only seagrasses. Datasets are selected because they
+  are seagrass programs; their taxa are not filtered.
 - Prefer the `Ref_Species` sheet in the export's `SEACAR_Metadata.xlsx` — the
   source's own WoRMS/Florida Plant Atlas reconciliation, offline.
 - `scientificNameID` comes from the pre-resolved cache
