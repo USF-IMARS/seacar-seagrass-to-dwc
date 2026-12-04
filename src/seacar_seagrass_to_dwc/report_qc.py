@@ -61,10 +61,11 @@ def counts_line(qc: dict) -> str:
 def checklist(qc: dict, link_prefix: str = "") -> str:
     rows = [
         [badge(c["status"]), f'<a href="{link_prefix}#qc-{c["id"]}">{_e(c["title"])}</a>',
-         f"<code>obistools::{_e(c['tool'])}</code>", _e(c["summary"])]
+         f"<code>{_e(c.get('tool_source', 'obistools'))}::{_e(c['tool'])}</code>",
+         _e(c["summary"])]
         for c in qc["checks"]
     ]
-    return _grid(["result", "check", "obistools", "finding"], rows)
+    return _grid(["result", "check", "equivalent", "finding"], rows)
 
 
 def result(c: dict) -> str:
@@ -249,6 +250,39 @@ def extension_table(c: dict) -> str:
         for link in c["links"]
     ]
     return _grid(["extension key", "must match", "rows with a value", "unmatched", "examples"], rows)
+
+
+def flatten_table(c: dict) -> str:
+    rows = [
+        [_e(step["step"]), "—" if step["rows"] is None else _n(step["rows"]),
+         _e(step["error"]) or "✅ one-to-many"]
+        for step in c["steps"]
+    ]
+    rows.append(["<b>flattened records</b>", f"<b>{_n(c['flattened_rows'])}</b>",
+                 f"eMoF has {_n(c['emof_rows'])} rows"
+                 + (" ✅" if c["flattened_rows"] == c["emof_rows"] else " ❌")])
+    out = _grid(["join", "rows", "result"], rows)
+    if c["eventid_mismatch"]:
+        out += (f"<p>❌ {_n(c['eventid_mismatch'])} occurrence-level measurement(s) carry a "
+                "different eventID than their occurrence, e.g. "
+                + ", ".join(f"<code>{_e(v)}</code>" for v in c["eventid_mismatch_examples"])
+                + "</p>")
+    return out
+
+
+def terms_table(c: dict) -> str:
+    flagged = [r for r in c["rows"] if r["status"] != "pass"]
+    if not c["rows"]:
+        return ""
+    if not flagged:
+        files = sorted({r["file"] for r in c["rows"]})
+        return (f"<p>All {len(c['rows'])} columns in {', '.join(files)} map to current "
+                "Darwin Core terms.</p>")
+    return _grid(
+        ["result", "file", "term", "issue"],
+        [[badge(r["status"]), _e(r["file"]), f"<code>{_e(r['term'])}</code>", _e(r["issue"])]
+         for r in flagged],
+    )
 
 
 def describe_table(rows: list[dict]) -> str:

@@ -298,7 +298,8 @@ raw_html(report_charts.methods_chart(measurements.get("methods") or []))
 
 The checks OBIS recommends before publishing
 ([OBIS manual: data quality control](https://manual.obis.org/data_qc.html)),
-in the order of the obistools R package, run on the archive tables.
+in the order of the obistools R package, run on the archive tables, plus two
+from [DarwinCore_quickCheck](https://github.com/mathewbiddle/DarwinCore_quickCheck).
 Shoreline distance and bathymetry come from the OBIS
 [xylookup](https://api.obis.org/) service; taxa from the
 [WoRMS](https://www.marinespecies.org/) API. Both are the sources obistools uses.
@@ -418,6 +419,21 @@ if qc:
     raw_html(report_qc.result(c) + report_qc.extension_table(c))
 ```
 
+### Tables flatten into one record per measurement {#qc-flatten}
+
+From [DarwinCore_quickCheck](https://github.com/mathewbiddle/DarwinCore_quickCheck):
+joining Event → Occurrence → eMoF one-to-many should give exactly one row per
+measurement. Occurrence-level measurements join on occurrenceID and must share
+their occurrence's eventID; event-level measurements join on eventID.
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "flatten")
+    raw_html(report_qc.result(c) + report_qc.flatten_table(c))
+```
+
 ```{python}
 #| echo: false
 relationship_rows = [
@@ -433,6 +449,20 @@ relationship_rows = [
 display(
     pd.DataFrame(relationship_rows, columns=["link", "rows"]).style.format({"rows": "{:,}"}).hide(axis="index")
 )
+```
+
+### Columns are Darwin Core terms {#qc-terms}
+
+From DarwinCore_quickCheck's planned column check: every term in `meta.xml`
+should be in the [TDWG Darwin Core term list](https://dwc.tdwg.org/list/) and
+not deprecated.
+
+```{python}
+#| output: asis
+#| echo: false
+if qc:
+    c = report_qc.check(qc, "terms")
+    raw_html(report_qc.result(c) + report_qc.terms_table(c))
 ```
 
 ### Describe every column {#qc-describe}

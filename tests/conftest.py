@@ -1,4 +1,4 @@
-"""Keep the test suite offline: OBIS / WoRMS lookups in qc.py fail fast."""
+"""Keep the test suite offline: OBIS / WoRMS / TDWG lookups in qc.py fail fast."""
 import pytest
 
 from seacar_seagrass_to_dwc import qc
@@ -11,3 +11,4 @@ def _offline_qc(monkeypatch):
 
     monkeypatch.setattr(qc, "_post_json", offline)
     monkeypatch.setattr(qc, "_get_json", offline)
+    monkeypatch.setattr(qc, "_get_text", offline)

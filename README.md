@@ -39,9 +39,12 @@ measurement extent; the OBIS data-quality checks
 ([OBIS manual](https://manual.obis.org/data_qc.html), in obistools order: WoRMS
 taxon match, required fields, expected area, on land, depth vs bathymetry,
 ISO 8601 dates, eventID/parentEventID and extension IDs, and an
-`Hmisc::describe`-style column summary); plus file sizes, metadata, and sample
-records. Shoreline and bathymetry come from the OBIS xylookup API and taxa from
-WoRMS, cached in `data/qc_cache/`; offline, those checks show "Not run". Build status and review status are
+`Hmisc::describe`-style column summary) and two from
+[DarwinCore_quickCheck](https://github.com/mathewbiddle/DarwinCore_quickCheck)
+(the tables flatten into one record per measurement; every column is a current
+Darwin Core term); plus file sizes, metadata, and sample
+records. Shoreline and bathymetry come from the OBIS xylookup API, taxa from
+WoRMS and terms from the TDWG term list, cached in `data/qc_cache/`; offline, those checks show "Not run". Build status and review status are
 separate: an archive can exist while its write-ups are still unreviewed, and
 review flags are not part of the QA report.
 

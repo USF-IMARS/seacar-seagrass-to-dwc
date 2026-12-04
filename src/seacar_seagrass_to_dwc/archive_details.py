@@ -599,7 +599,8 @@ def build(
         "event_values": _event_values(event),
         "measurements": measurements,
         "relationships": relationships,
-        "qc": qc.run(tables, cache_path=repo / "data" / "qc_cache" / "obis_lookups.json"),
+        "qc": qc.run(tables, cache_path=repo / "data" / "qc_cache" / "obis_lookups.json",
+                     meta_path=archive_dir / "meta.xml"),
         "samples": {
             "event": _samples(
                 event,

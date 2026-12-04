@@ -155,3 +155,48 @@ def test_report_renders_every_check(monkeypatch):
     html = report_qc.depth_charts(report_qc.check(result, "depth"))
     assert "Events whose depth exceeds bathymetry" in html
     assert report_qc.matrix({"570": {"qc": result}}).count("qc-badge") == len(result["checks"])
+
+
+def test_flatten_one_row_per_measurement():
+    tables = _tables()
+    check = qc.check_flatten(tables)
+    assert check["status"] == "pass"
+    assert check["flattened_rows"] == check["emof_rows"] == 2
+
+    # an occurrence-level measurement pointing at the other event
+    tables["emof"].loc[0, "eventID"] = tables["event"].loc[1, "eventID"]
+    check = qc.check_flatten(tables)
+    assert check["status"] == "fail"
+    assert check["eventid_mismatch"] == 1
+
+
+def test_flatten_duplicate_occurrence_breaks_one_to_many():
+    tables = _tables()
+    tables["occurrence"] = pd.concat([tables["occurrence"]] * 2, ignore_index=True)
+    check = qc.check_flatten(tables)
+    assert check["status"] == "fail"
+    assert any(step["error"] for step in check["steps"])
+
+
+def test_terms_against_tdwg_list(monkeypatch, tmp_path):
+    meta = tmp_path / "meta.xml"
+    meta.write_text(
+        '<archive xmlns="http://rs.tdwg.org/dwc/text/">'
+        '<core rowType="http://rs.tdwg.org/dwc/terms/Event"><files><location>event.txt</location>'
+        '</files><field index="0" term="http://rs.tdwg.org/dwc/terms/eventID"/>'
+        '<field index="1" term="http://rs.tdwg.org/dwc/terms/depth"/>'
+        '<field index="2" term="http://rs.tdwg.org/dwc/terms/notATerm"/>'
+        '<field index="3" term="http://purl.org/dc/terms/modified"/></core></archive>'
+    )
+    monkeypatch.setattr(qc, "_get_text", lambda url, timeout=30: (
+        "term_localName,term_isDefinedBy,term_deprecated\n"
+        "eventID,http://rs.tdwg.org/dwc/terms/,\n"
+        "depth,http://rs.tdwg.org/dwc/terms/,true\n"
+    ))
+    check = qc.check_terms(meta, {"xy": {}, "aphia": {}, "dwc_terms": {}}, lookups=True)
+    status = {r["name"]: r["status"] for r in check["rows"]}
+    assert status == {"eventID": "pass", "depth": "warn", "notATerm": "fail", "modified": "skip"}
+    assert check["status"] == "fail"
+
+    offline = qc.check_terms(meta, {"xy": {}, "aphia": {}, "dwc_terms": {}}, lookups=False)
+    assert offline["status"] == "skip"

@@ -15,6 +15,14 @@ and the obistools R package, in the order they recommend:
   identifiers         ``check_eventids`` + unique occurrenceID/measurementID
   extension_eventids  ``check_extension_eventids``: extension keys exist in core
 
+and two from DarwinCore_quickCheck (https://github.com/mathewbiddle/DarwinCore_quickCheck):
+
+  flatten             ``check_merge_tables``: event -> occurrence -> eMoF join
+                      one-to-many into exactly one row per measurement, and each
+                      measurement's eventID agrees with its occurrence's
+  terms               every meta.xml column is a current (non-deprecated)
+                      Darwin Core term, per the TDWG term list
+
 plus a ``describe`` summary of every column (the Hmisc ``describe`` the manual
 uses to spot missing values, duplicate IDs and outliers).
 
@@ -33,10 +41,13 @@ from pathlib import Path
 
 import pandas as pd
 import requests
+from lxml import etree
 
 logger = logging.getLogger(__name__)
 
 XYLOOKUP_URL = "https://api.obis.org/xylookup"
+TDWG_TERMS_URL = "https://raw.githubusercontent.com/tdwg/rs.tdwg.org/master/terms/terms.csv"
+DWC_NS = "http://rs.tdwg.org/dwc/terms/"
 APHIA_URL = "https://www.marinespecies.org/rest/AphiaRecordByAphiaID/{}"
 LSID_PATTERN = re.compile(r"^urn:lsid:marinespecies\.org:taxname:(\d+)$")
 
@@ -120,13 +131,19 @@ def _get_json(url: str, timeout: int = 30):
     return response.json()
 
 
+def _get_text(url: str, timeout: int = 30) -> str:
+    response = requests.get(url, timeout=timeout)
+    response.raise_for_status()
+    return response.text
+
+
 def _load_cache(path: Path | None) -> dict:
     if path and path.is_file():
         try:
             return json.loads(path.read_text())
         except json.JSONDecodeError:
             pass
-    return {"xy": {}, "aphia": {}}
+    return {"xy": {}, "aphia": {}, "dwc_terms": {}}
 
 
 def _save_cache(path: Path | None, cache: dict) -> None:
@@ -177,6 +194,25 @@ def lookup_aphia(aphia_ids: list[str], cache: dict) -> str | None:
             for key in ["scientificname", "status", "valid_name", "valid_AphiaID",
                         "rank", "isMarine", "isBrackish"]
         }
+    return None
+
+
+def lookup_dwc_terms(cache: dict) -> str | None:
+    """Fill ``cache['dwc_terms']`` with {localName: deprecated?} for Darwin Core."""
+    if cache.get("dwc_terms"):
+        return None
+    try:
+        import io
+        terms = pd.read_csv(io.StringIO(_get_text(TDWG_TERMS_URL)), dtype=str,
+                            keep_default_na=False)
+    except Exception as exc:
+        logger.warning("TDWG term list unavailable: %s", exc)
+        return f"TDWG term list unavailable ({type(exc).__name__})"
+    terms = terms[terms["term_isDefinedBy"] == DWC_NS]
+    cache["dwc_terms"] = {
+        row.term_localName: row.term_deprecated.lower() == "true"
+        for row in terms.itertuples(index=False)
+    }
     return None
 
 
@@ -543,6 +579,107 @@ def check_extension_eventids(tables: dict[str, pd.DataFrame]) -> dict:
                   "check_extension_eventids", "fail" if bad else "pass", summary, links=links)
 
 
+def check_flatten(tables: dict[str, pd.DataFrame]) -> dict:
+    """quickCheck's check_merge_tables: join event -> occurrence -> eMoF and expect
+    one row per measurement. Event-level measurements (blank occurrenceID) join
+    on eventID; the rest on occurrenceID, whose occurrence must share the eventID."""
+    event, occurrence, emof = tables["event"], tables["occurrence"], tables["emof"]
+    steps, problems = [], 0
+
+    def merge(name, left, right, on, how="one_to_many", **kwargs):
+        nonlocal problems
+        try:
+            joined = left.merge(right, on=on, validate=how, **kwargs)
+        except pd.errors.MergeError as exc:
+            problems += 1
+            steps.append({"step": name, "rows": None, "error": str(exc)})
+            return None
+        steps.append({"step": name, "rows": int(len(joined)), "error": ""})
+        return joined
+
+    merge("event → occurrence on eventID", event[["eventID"]], occurrence[["eventID"]], "eventID")
+    linked = emof[emof["occurrenceID"].ne("")]
+    event_level = emof[emof["occurrenceID"].eq("")]
+    via_occurrence = merge(
+        "occurrence → eMoF on occurrenceID", occurrence[["occurrenceID", "eventID"]],
+        linked[["occurrenceID", "eventID"]], "occurrenceID", suffixes=("_occurrence", ""),
+    )
+    via_event = merge("event → event-level eMoF on eventID", event[["eventID"]],
+                      event_level[["eventID"]], "eventID")
+    mismatched, mismatch_count = [], 0
+    if via_occurrence is not None:
+        bad = via_occurrence[via_occurrence["eventID"] != via_occurrence["eventID_occurrence"]]
+        mismatched, mismatch_count = _examples(bad["occurrenceID"]), int(len(bad))
+        problems += mismatch_count
+    flattened = sum(len(j) for j in (via_occurrence, via_event) if j is not None)
+    lost = int(len(emof)) - flattened
+    problems += abs(lost)
+    summary = (
+        f"{flattened:,} of {len(emof):,} measurement rows flatten into one event + "
+        f"occurrence + measurement record"
+        + (f"; {mismatch_count:,} measurement(s) disagree with their occurrence's eventID"
+           if mismatch_count else "")
+    )
+    return _check(
+        "flatten", "Tables flatten into one record per measurement", "check_merge_tables",
+        "fail" if problems else "pass", summary, steps=steps, emof_rows=int(len(emof)),
+        flattened_rows=flattened, eventid_mismatch=mismatch_count,
+        eventid_mismatch_examples=mismatched,
+        tool_source="DarwinCore_quickCheck",
+    )
+
+
+def _meta_terms(meta_path: Path | None) -> list[dict]:
+    if not meta_path or not meta_path.is_file():
+        return []
+    root = etree.parse(str(meta_path)).getroot()
+    rows = []
+    for section in root:
+        if not isinstance(section.tag, str) or section.get("rowType") is None:
+            continue
+        location = section.findtext("{*}files/{*}location") or ""
+        for field in section.findall("{*}field"):
+            rows.append({"file": location, "term": field.get("term") or ""})
+    return rows
+
+
+def check_terms(meta_path: Path | None, cache: dict, lookups: bool) -> dict:
+    """Every meta.xml column maps to a current Darwin Core term (quickCheck's
+    planned check_all_columns, against the TDWG term list)."""
+    fields = _meta_terms(meta_path)
+    error = lookup_dwc_terms(cache) if lookups else "lookups disabled"
+    known = cache.get("dwc_terms") or {}
+    rows = []
+    for f in fields:
+        term = f["term"]
+        name = term.rsplit("/", 1)[-1]
+        if not term.startswith(DWC_NS):
+            status, issue = "skip", "not a Darwin Core namespace term; not checked"
+        elif not known:
+            status, issue = "skip", "TDWG term list unavailable"
+        elif name not in known:
+            status, issue = "fail", "not a Darwin Core term"
+        elif known[name]:
+            status, issue = "warn", "deprecated Darwin Core term"
+        else:
+            status, issue = "pass", ""
+        rows.append({**f, "name": name, "status": status, "issue": issue})
+    if not fields:
+        return _check("terms", "Columns are Darwin Core terms", "check_all_columns", "skip",
+                      "no meta.xml to check", rows=[], tool_source="DarwinCore_quickCheck")
+    bad = [r for r in rows if r["status"] in ("fail", "warn")]
+    checked = [r for r in rows if r["status"] != "skip"]
+    if not checked:
+        status = "skip"
+        summary = f"not run: {error or 'no Darwin Core terms'}"
+    else:
+        status = _worst(*(r["status"] for r in checked))
+        summary = (f"{len(checked) - len(bad)} of {len(rows)} meta.xml column(s) are current "
+                   f"Darwin Core terms; {len(bad)} unknown or deprecated")
+    return _check("terms", "Columns are Darwin Core terms", "check_all_columns", status,
+                  summary, rows=rows, lookup_error=error, tool_source="DarwinCore_quickCheck")
+
+
 # --------------------------------------------------------------------------- describe
 
 def describe(frame: pd.DataFrame) -> list[dict]:
@@ -579,8 +716,9 @@ def describe(frame: pd.DataFrame) -> list[dict]:
 # --------------------------------------------------------------------------- entry
 
 def run(tables: dict[str, pd.DataFrame], cache_path: Path | None = None,
-        lookups: bool = True) -> dict:
-    """Run every OBIS check on the archive tables (event / occurrence / emof)."""
+        lookups: bool = True, meta_path: Path | None = None) -> dict:
+    """Run every check on the archive tables (event / occurrence / emof) and,
+    when given, the archive's meta.xml."""
     cache = _load_cache(cache_path)
     event = tables["event"]
 
@@ -600,6 +738,8 @@ def run(tables: dict[str, pd.DataFrame], cache_path: Path | None = None,
         check_dates(event),
         check_identifiers(tables),
         check_extension_eventids(tables),
+        check_flatten(tables),
+        check_terms(meta_path, cache, lookups),
     ]
     if lookups:
         _save_cache(cache_path, cache)
