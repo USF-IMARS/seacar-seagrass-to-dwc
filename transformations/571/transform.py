@@ -109,6 +109,8 @@ NON_TAXON_NO_GRASS = "3681"
 NON_TAXON_DRIFT_ALGAE = "15414"
 
 MEASUREMENT_PERCENT_COVER = "percentCover"
+# GOOS seagrass EOV (Duffy et al. 2026): macroalgae cover is macroalgaeCover
+MEASUREMENT_MACROALGAE_COVER = "macroalgaeCover"
 UNIT_PERCENT = "percent"
 BB_METHOD = (
     "Braun-Blanquet cover-abundance scale; midpoint percentCover conversion "
@@ -171,6 +173,13 @@ DATASET_META = {
 # --------------------------------------------------------------------------
 # Small helpers
 # --------------------------------------------------------------------------
+
+def cover_type(row) -> str:
+    """GOOS seagrass EOV measurementType for a cover value: macroalgaeCover for
+    SEACAR SpeciesGroup1 Macroalgae (taxa and drift/aggregate codes), else percentCover."""
+    group = str(row.get("SpeciesGroup1") or "").strip().lower()
+    return MEASUREMENT_MACROALGAE_COVER if group == "macroalgae" else MEASUREMENT_PERCENT_COVER
+
 def _clean(value) -> str:
     if value is None:
         return ""
@@ -485,7 +494,8 @@ def build(df, species_ref, worms):
             _clean(r["_qaqc_desc"]), nontaxon_note, f"source_row_id={_clean(r['RowID'])}",
         ]
         emof_src.append({
-            "eventID": eid, "occurrenceID": occ_id, "measurementType": MEASUREMENT_PERCENT_COVER,
+            "eventID": eid, "occurrenceID": occ_id,
+            "measurementType": cover_type(r),
             "measurementValue": value_str, "measurementUnit": UNIT_PERCENT, "measurementMethod": BB_METHOD,
             "measurementRemarks": "; ".join(x for x in remarks if x),
             "_base": f"{eid}:S{sp}:P{PARAM_BB}",

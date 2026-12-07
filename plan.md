@@ -221,9 +221,15 @@ make deploy                   # render + publish _site to gh-pages
 - Natural readable keys (`urn:seacar:event:570:MP05:2021-03-15:450`,
   occurrence/eMoF nested under their parents); dataset id included so
   archives can't collide.
-- Not every SpeciesID is a taxon: SEACAR placeholder codes ("Total seagrass",
-  "No grass in quadrat", "Drift algae") become event-level facts/remarks,
-  never fabricated Occurrences.
+- Not every SpeciesID is a taxon: SEACAR seagrass/macroalgae aggregates
+  ("Total seagrass", "No grass in quadrat", "Drift algae") become event-level
+  facts/remarks, never fabricated Occurrences. Higher-rank codes with no
+  ScientificName (Porifera, "Unknown barrel sponge") are Occurrences at that
+  rank.
+- measurementType follows the GOOS seagrass EOV dictionary (Duffy et al.
+  2026): `percentCover` (seagrass), `macroalgaeCover`, `shootDensity`,
+  `waterClarity`, ...; the archive build adds NERC `measurementTypeID` /
+  `measurementUnitID`.
 - Presence/Absence is `occurrenceStatus`, never a duplicate eMoF row; absence
   records are kept for real taxa.
 - Braun-Blanquet classes → `percentCover` midpoints (0.1/0.5/2.5/15/38/63/88),

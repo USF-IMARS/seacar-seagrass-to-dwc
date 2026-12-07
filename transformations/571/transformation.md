@@ -218,6 +218,20 @@ Plantae/Chlorophyta/Ulvophyceae/Bryopsidales/Caulerpaceae. `occurrenceRemarks`: 
 `common_identifier`, `species_group1`, `drift_attached`, `taxon_source`,
 genus-rank note, `presence/absence source=ParameterID 69`.
 
+
+### Seagrass EOV alignment (Claude Opus 5.5, 2026-12-07)
+
+Edited by hand against Duffy et al. 2026 and its GOOS seagrass EOV data
+dictionary (`docs/dwc-target.md`):
+
+- Cover of SEACAR `SpeciesGroup1` = Macroalgae (macroalgal taxa and drift
+  algae) is now `measurementType` `macroalgaeCover`; `percentCover` is kept
+  for seagrass, including the event-level "Total seagrass" fact
+  (`cover_type()` in `transform.py`).
+- The archive build (not this script) now adds NERC `measurementTypeID` /
+  `measurementUnitID` and moves a trailing `sp.`/`spp.` from `scientificName`
+  into `identificationQualifier`.
+
 ## 5. Keys (stable, source-derived; `docs/dwc-target.md`)
 
 - `eventID` = `urn:seacar:event:571:<ProgramLocationID>:<YYYY-MM-DD>:<QuadIdentifier>`; unique.

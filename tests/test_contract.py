@@ -107,3 +107,31 @@ def test_event_coverage():
     bbox, date_range = contract.event_coverage(event)
     assert bbox == {"south": 26.4, "north": 26.7, "west": -82.2, "east": -81.8}
     assert date_range == {"start": "2010-02-01", "end": "2025-09-01"}
+
+
+def test_archive_emof_gets_nerc_ids():
+    emof = _emof_frame(["e1"], include_occurrence=False)
+    emof["measurementType"] = "macroalgaeCover"
+    emof["measurementUnit"] = "Percent"
+    out = contract.add_vocabulary_ids(emof)
+    assert list(out.columns) == contract.ARCHIVE_EMOF_COLUMNS
+    assert out["measurementTypeID"].iloc[0].endswith("/P01/current/PCOV7736/")
+    assert out["measurementUnitID"].iloc[0].endswith("/P06/current/UPCT/")
+
+    emof["measurementType"], emof["measurementUnit"] = "dissolvedOxygen", "milligram per litre"
+    out = contract.add_vocabulary_ids(emof)
+    assert out["measurementTypeID"].iloc[0] == out["measurementUnitID"].iloc[0] == ""
+
+
+def test_archive_id_terms_are_obis_terms():
+    terms = dict(contract.ARCHIVE_EMOF_FIELDS)
+    assert terms["measurementTypeID"] == "http://rs.iobis.org/obis/terms/measurementTypeID"
+
+
+def test_archive_occurrence_splits_identification_qualifier():
+    occurrence = _occurrence_frame(["e1", "e2"])
+    occurrence["scientificName"] = ["Caulerpa spp.", "Halodule wrightii"]
+    out = contract.split_qualifiers(occurrence)
+    assert list(out.columns) == contract.ARCHIVE_OCCURRENCE_COLUMNS
+    assert list(out["scientificName"]) == ["Caulerpa", "Halodule wrightii"]
+    assert list(out["identificationQualifier"]) == ["spp.", ""]

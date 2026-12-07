@@ -283,6 +283,28 @@ furcata* 288902; *Porites porites* 207238; *Siderastrea radians* 207517;
 *Siderastrea siderea* 207516; *Oceanapia peltata* 166984; *Hexacorallia*
 1340. (Full list + classification in `profile.json`.)
 
+
+### Seagrass EOV alignment (Claude Opus 5.5, 2026-12-07)
+
+Edited by hand against Duffy et al. 2026 and its GOOS seagrass EOV data
+dictionary (`docs/dwc-target.md`):
+
+- Cover of SEACAR `SpeciesGroup1` = Macroalgae (macroalgal taxa and drift
+  algae) is now `measurementType` `macroalgaeCover`; `percentCover` is kept
+  for seagrass, including the event-level "Total seagrass" fact
+  (`cover_type()` in `transform.py`).
+- The archive build (not this script) now adds NERC `measurementTypeID` /
+  `measurementUnitID` and moves a trailing `sp.`/`spp.` from `scientificName`
+  into `identificationQualifier`.
+- Codes with no `ScientificName` that are higher-rank taxa are now
+  Occurrences at that rank (`higher_rank_taxon()`, same rule as
+  `seacar_seagrass_to_dwc.taxonomy`): Porifera (5437) and the four "Unknown
+  ... sponge" codes become *Porifera*, Octocorallia (5451) becomes *Anthozoa*,
+  Ascidiacea (6033) becomes *Ascidiacea*, and 15052 becomes *Avrainvillea*,
+  each with a WoRMS LSID. Occurrences rose from 1,500 to 1,952; measurement
+  rows are unchanged (8,433). The §4.4 table above predates this change.
+  Only the 7 seagrass/macroalgae aggregates stay event-level.
+
 ## 5. Keys (stable, source-derived; `docs/dwc-target.md`)
 
 - `eventID` = `urn:seacar:event:10007:<ProgramLocationID>:<YYYY-MM-DD>:<SiteIdentifier>`; unique; **no `QuadIdentifier`** (empty); `SiteIdentifier` as `<sample>`. Nothing from row order/timestamps/random.

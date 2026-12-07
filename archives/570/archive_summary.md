@@ -1,6 +1,6 @@
 ---
 dataset_id: "570"
-generated_at: "2026-12-03"
+generated_at: "2026-12-07"
 instructions: |-
   Written deterministically by the archive stage from the build result and
   validation report -- no AI. Check the counts/coverage against what you know
@@ -9,7 +9,7 @@ instructions: |-
 
   (This front-matter instructions field is editable; the body is regenerated on
   every archive rebuild.)
-generated_by: "seacar-seagrass-to-dwc archive stage, 2026-12-03"
+generated_by: "seacar-seagrass-to-dwc archive stage, 2026-12-07"
 reviewed: false
 reviewed_by: null
 reviewed_at: null

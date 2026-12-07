@@ -26,17 +26,20 @@ from lxml import etree
 
 from .contract import (
     ARCHIVE_FILES,
+    ARCHIVE_EMOF_FIELDS,
+    ARCHIVE_OCCURRENCE_FIELDS,
     ARCHIVE_TABLES,
     DC_NS,
-    EMOF_FIELDS,
     EMOF_ROW_TYPE,
     EML_NS,
     EVENT_FIELDS,
     EVENT_ROW_TYPE,
     META_XMLNS,
-    OCCURRENCE_FIELDS,
     OCCURRENCE_ROW_TYPE,
+    TRANSFORM_TABLES,
     XSI_NS,
+    add_vocabulary_ids,
+    split_qualifiers,
     archive_zip_name,
     clean_table,
     event_coverage,
@@ -79,8 +82,8 @@ def build_meta_xml() -> bytes:
     root = etree.Element("archive", nsmap={None: META_XMLNS}, metadata="eml.xml")
     for tag, row_type, table, fields, id_tag in [
         ("core", EVENT_ROW_TYPE, "event", EVENT_FIELDS, "id"),
-        ("extension", OCCURRENCE_ROW_TYPE, "occurrence", OCCURRENCE_FIELDS, "coreid"),
-        ("extension", EMOF_ROW_TYPE, "emof", EMOF_FIELDS, "coreid"),
+        ("extension", OCCURRENCE_ROW_TYPE, "occurrence", ARCHIVE_OCCURRENCE_FIELDS, "coreid"),
+        ("extension", EMOF_ROW_TYPE, "emof", ARCHIVE_EMOF_FIELDS, "coreid"),
     ]:
         filename = ARCHIVE_TABLES[table][0]
         root.append(_core_or_extension(tag, row_type, filename, fields, id_tag, "eventID"))
@@ -251,7 +254,7 @@ def build(dataset_id: str, transformation_dir: Path, archive_dir: Path) -> dict:
 
     tables = {
         key: read_table(output_dir / f"{key}.csv", columns)
-        for key, (_, columns) in ARCHIVE_TABLES.items()
+        for key, columns in TRANSFORM_TABLES.items()
     }
     event, occurrence, emof = tables["event"], tables["occurrence"], tables["emof"]
     dataset = read_dataset_json(output_dir / "dataset.json")
@@ -272,6 +275,8 @@ def build(dataset_id: str, transformation_dir: Path, archive_dir: Path) -> dict:
         "measurementOrFacts": len(emof),
     }
 
+    tables["occurrence"] = split_qualifiers(occurrence)
+    tables["emof"] = add_vocabulary_ids(emof)
     archive_dir.mkdir(parents=True, exist_ok=True)
     for key, (filename, _) in ARCHIVE_TABLES.items():
         clean_table(tables[key]).to_csv(

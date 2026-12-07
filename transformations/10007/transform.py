@@ -192,6 +192,8 @@ PARAM_BB = "21"   # Braun Blanquet Score, units Score
 PARAM_PA = "69"   # Presence/Absence, units Y/N
 
 MEASUREMENT_PERCENT_COVER = "percentCover"
+# GOOS seagrass EOV (Duffy et al. 2026): macroalgae cover is macroalgaeCover
+MEASUREMENT_MACROALGAE_COVER = "macroalgaeCover"
 UNIT_PERCENT = "percent"
 BB_METHOD = (
     "Braun-Blanquet cover-abundance scale; midpoint percentCover conversion "
@@ -269,7 +271,8 @@ REQUIRED_COLUMNS = [
     "SEACAR_QAQCFlagCode", "SEACAR_QAQC_Description",
 ]
 REF_SPECIES_RENAME = {
-    "SpeciesID": "SpeciesID", "ScientificName": "scientificName", "GenusName": "genus",
+    "SpeciesID": "SpeciesID", "CommonIdentifier": "commonIdentifier", "Group1": "group",
+    "ScientificName": "scientificName", "GenusName": "genus",
     "CommonName": "vernacularName", "Family": "family", "Order": "order", "Class": "class_",
     "Phylum": "phylum", "Kingdom": "kingdom", "Source": "taxonSource",
 }
@@ -280,6 +283,13 @@ CHUNK_SIZE = 200_000
 # --------------------------------------------------------------------------
 # Small helpers
 # --------------------------------------------------------------------------
+
+def cover_type(row) -> str:
+    """GOOS seagrass EOV measurementType for a cover value: macroalgaeCover for
+    SEACAR SpeciesGroup1 Macroalgae (taxa and drift/aggregate codes), else percentCover."""
+    group = str(row.get("SpeciesGroup1") or "").strip().lower()
+    return MEASUREMENT_MACROALGAE_COVER if group == "macroalgae" else MEASUREMENT_PERCENT_COVER
+
 def _clean(value) -> str:
     if value is None:
         return ""
@@ -406,7 +416,36 @@ def load_species_reference(metadata_xlsx: Path) -> pd.DataFrame:
     ref.loc[ref["is_taxon"], "taxonRank"] = "species"
     nm = ref["scientificName"].map(_clean)
     ref.loc[ref["is_taxon"] & nm.str.endswith((" sp.", " spp.")), "taxonRank"] = "genus"
+    # Higher-rank taxa with no ScientificName (Porifera, Ascidiacea, Avrainvillea,
+    # "Unknown barrel sponge") are Occurrences at that rank -- see higher_rank_taxon.
+    ref["higherRank"] = False
+    for sid in ref.index[~ref["is_taxon"]]:
+        name, rank = higher_rank_taxon(ref.loc[sid].to_dict())
+        if name:
+            ref.loc[sid, ["scientificName", "taxonRank", "is_taxon", "higherRank"]] = [name, rank, True, True]
+    ref["is_taxon"] = ref["is_taxon"].astype(bool)
     return ref
+
+
+_RANKS = [("genus", "genus"), ("family", "family"), ("order", "order"),
+          ("class_", "class"), ("phylum", "phylum")]
+
+
+def higher_rank_taxon(row: dict):
+    """(scientificName, taxonRank) for a Ref_Species code with no ScientificName
+    that is still a taxon (same rule as seacar_seagrass_to_dwc.taxonomy):
+    the CommonIdentifier is itself a classification value, or a non-seagrass,
+    non-macroalgae code has a classification (lowest filled rank)."""
+    common = _clean(row.get("commonIdentifier"))
+    for column, rank in _RANKS:
+        if common and common == _clean(row.get(column)):
+            return common, rank
+    if _clean(row.get("group")).lower() in {"seagrass", "macroalgae"}:
+        return None, None
+    for column, rank in _RANKS:
+        if _clean(row.get(column)):
+            return _clean(row.get(column)), rank
+    return None, None
 
 
 def find_worms_cache(input_dir: Path, script_dir: Path) -> Path:
@@ -581,6 +620,7 @@ def build(df, species_ref, worms):
             f"drift_attached={drift_attached}" if drift_attached else "",
             f"taxon_source={_g(t, 'taxonSource')}" if _g(t, "taxonSource") else "",
             "taxon_rank=genus (identified to genus only)" if rank == "genus" else "",
+            f"identified to {rank} only; Ref_Species has no ScientificName" if t.get("higherRank") else "",
             "no WoRMS LSID in cache; scientificNameID blank" if not lsid else "",
             "presence/absence source=ParameterID 69",
             f"occurrence_status={occurrence_status}" if occurrence_status else "occurrence_status=unknown (no Presence/Absence row)",
@@ -606,7 +646,7 @@ def build(df, species_ref, worms):
     emof_src = []
 
     def _nontaxon_note(sp, kind):
-        return f"non-taxon placeholder (SpeciesID {sp}, param={kind}); event-level fact, no occurrence; source code retained"
+        return f"non-taxon aggregate (SpeciesID {sp}, param={kind}); event-level fact, no occurrence; source code retained"
 
     # Parameter 21: Braun-Blanquet -> percentCover midpoint
     p21 = work[work["_param"] == PARAM_BB].copy()
@@ -626,7 +666,7 @@ def build(df, species_ref, worms):
             f"source_row_id={_clean(r['RowID'])}",
         ]
         emof_src.append({
-            "eventID": eid, "occurrenceID": occ_id, "measurementType": MEASUREMENT_PERCENT_COVER,
+            "eventID": eid, "occurrenceID": occ_id, "measurementType": cover_type(r),
             "measurementValue": value_str, "measurementUnit": UNIT_PERCENT, "measurementMethod": BB_METHOD,
             "measurementRemarks": "; ".join(x for x in remarks if x),
             "_base": f"{eid}:S{sp}:P{PARAM_BB}", "_kind": PARAM_BB,
@@ -654,7 +694,7 @@ def build(df, species_ref, worms):
             f"source_row_id={_clean(r['RowID'])}",
         ]
         emof_src.append({
-            "eventID": eid, "occurrenceID": occ_id, "measurementType": MEASUREMENT_PERCENT_COVER,
+            "eventID": eid, "occurrenceID": occ_id, "measurementType": cover_type(r),
             "measurementValue": value_str, "measurementUnit": UNIT_PERCENT, "measurementMethod": PC_METHOD,
             "measurementRemarks": "; ".join(x for x in remarks if x),
             "_base": f"{eid}:S{sp}:P{PARAM_PC}", "_kind": PARAM_PC,

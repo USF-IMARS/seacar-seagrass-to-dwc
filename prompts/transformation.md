@@ -63,15 +63,23 @@ under "Unresolved items".
 - Which fields are event-level (constant within the grain), which are
   taxon-level occurrences, and which are measurements?
 - Map every ParameterID (see `parameters` in the profile) to a controlled
-  `measurementType`, `measurementUnit`, and `measurementMethod`. Convert
+  `measurementType`, `measurementUnit`, and `measurementMethod`, using the
+  seagrass EOV vocabulary in `docs/dwc-target.md` (`percentCover` for seagrass,
+  `macroalgaeCover` for SpeciesGroup1 Macroalgae, `waterClarity` for Secchi
+  depth, ...). Do not write `measurementTypeID`/`measurementUnitID`; the
+  archive build adds them. Convert
   Braun-Blanquet classes to `percentCover` using the midpoint table in
   `docs/dwc-target.md`; keep the raw class as provenance. Presence/Absence is
   never an eMoF row.
 - Include every taxon the program recorded (macroalgae, other SAV, fauna), not
   only seagrasses.
 - Resolve taxonomy from `Ref_Species` + the LSID cache; report unresolved
-  names in `profile.json` (`taxa.unresolved`). Non-taxon placeholder codes
-  ("Total seagrass", "No grass in quadrat", "Drift algae") become event-level
+  names in `profile.json` (`taxa.unresolved`). Codes with no ScientificName
+  that are higher-rank taxa (Porifera, Ascidiacea, "Unknown barrel sponge")
+  are Occurrences at that rank: use the same rule as
+  `taxonomy.higher_rank_taxon` (the profile's `non_taxon_species` already
+  excludes them). The remaining seagrass/macroalgae aggregates ("Total
+  seagrass", "No grass in quadrat", "Drift algae") become event-level
   facts/remarks, never fabricated Occurrences.
 - Keep absence records as `occurrenceStatus: absent` for real taxa.
 - Decide explicitly what to exclude (duplicates, `Include` flags, QAQC rows,

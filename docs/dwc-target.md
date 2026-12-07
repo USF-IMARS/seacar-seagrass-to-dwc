@@ -3,7 +3,9 @@
 This repository turns each SEACAR seagrass dataset into its own Darwin Core
 Archive, using the **Event core + Occurrence extension + MeasurementOrFact
 extension** shape and the GOOS Seagrass Essential Ocean Variable data model
-where it applies (Duffy et al. 2026).
+where it applies: Duffy et al. 2026, *BioScience* 76:359,
+<https://doi.org/10.1093/biosci/biaf199>, and its supplement, the GOOS
+seagrass EOV data dictionary.
 
 The AI transform stage and the deterministic archive-building stage meet at
 this file and at `src/seacar_seagrass_to_dwc/contract.py` — the prompts,
@@ -93,7 +95,7 @@ truth). Empty values are empty strings.
 | `geodeticDatum` | `WGS84` when coordinates are present. |
 | `countryCode` / `stateProvince` | `US` / `Florida` (or a more specific source value). |
 | `locality` | The managed area / water body name. Put the station/site/transect name in `eventRemarks`. |
-| `verbatimDepth` | Depth in metres if known; keep the raw unit in remarks. |
+| `verbatimDepth` | Depth in metres if known; keep the raw unit in remarks, and the vertical datum (e.g. MLLW) if the source names one -- the EOV asks for depth relative to chart datum. |
 | `eventRemarks` | Station/site, transect, quadrat, survey notes, date convention, QAQC flags. |
 
 ### `occurrence.csv` (Occurrence extension)
@@ -104,7 +106,7 @@ truth). Empty values are empty strings.
 | `eventID` | Must exist in `event.csv` (extension coreid). |
 | `basisOfRecord` | `HumanObservation` for field seagrass observations. |
 | `occurrenceStatus` | `present` / `absent` when the source records presence/absence; blank if unknown. **Keep absence records** for taxa that were checked for and not found. |
-| `scientificName` | Full scientific name. |
+| `scientificName` | Full scientific name, copied from `Ref_Species`. The archive build moves a trailing `sp.`/`spp.` into `identificationQualifier` (an archive-only column), so `transform.py` need not. |
 | `scientificNameID` | WoRMS LSID where resolvable, e.g. `urn:lsid:marinespecies.org:taxname:208925`. Use the pipeline's pre-resolved cache at `data/profile/<id>/worms_lsids.json`; leave blank when unresolved and report it in `profile.json`. |
 | `taxonRank` | `species`, `genus`, `family`, etc. |
 | `kingdom`, `phylum`, `class`, `order`, `family`, `genus` | Higher classification from `Ref_Species`. |
@@ -119,11 +121,42 @@ truth). Empty values are empty strings.
 | `measurementID` | Globally unique, stable; nests the parameter under its parent: `<eventID>:S<SpeciesID>:P<ParameterID>` (include the SpeciesID even for event-level facts — different non-taxon codes carry different facts). |
 | `eventID` | Must exist in `event.csv` (extension coreid). |
 | `occurrenceID` | Set for a taxon-level fact (must exist in `occurrence.csv`); blank for an event-level fact. |
-| `measurementType` | Controlled term, not a raw column header: `percentCover`, `canopyHeight`, `shootDensity`, `waterTemperature`, `salinity`, `dissolvedOxygen`, `pH`, `depth`, `secchiDepth`, etc. |
+| `measurementType` | Controlled term from the seagrass EOV vocabulary below, not a raw column header. |
 | `measurementValue` | Numeric where possible; text only for a genuinely categorical fact. |
 | `measurementUnit` | Unit for the value (`percent`, `centimetre`, `count per square metre`, `degree Celsius`, `milligram per litre`, `metre`). |
 | `measurementMethod` | Method/provenance, e.g. `Braun-Blanquet cover-abundance scale`. |
 | `measurementRemarks` | Raw class/unit, QAQC description, other provenance. |
+
+The archive build adds `measurementTypeID` (NERC P01) and `measurementUnitID`
+(NERC P06) from `measurementType` / `measurementUnit` using the tables in
+`contract.py`. `transform.py` does not write them.
+
+### Seagrass EOV measurement vocabulary
+
+Use the GOOS seagrass EOV terms (Duffy et al. 2026, supplement tab
+"Extended Measurement-or-Fact") whenever the source measures one of them:
+
+| `measurementType` | What it is | `measurementUnit` |
+|---|---|---|
+| `percentCover` | Seagrass cover. With an `occurrenceID`: cover of that taxon. Event-level: total seagrass cover only. | `percent` |
+| `macroalgaeCover` | Macroalgae cover (SEACAR `SpeciesGroup1` = Macroalgae: macroalgal taxa, drift algae, "Other red algae", ...). | `percent` |
+| `shootDensity` | Seagrass shoots per seabed area | `count per square metre` |
+| `shootLength` | Mean shoot length, seabed to leaf tip | `centimetre` |
+| `canopyHeight` | Median height of the seagrass canopy | `centimetre` |
+| `aboveGroundBiomass` / `belowGroundBiomass` | Dry mass of shoots+leaves / roots+rhizomes | `gram` |
+| `arealExtent` | Area of seagrass within a boundary | `square kilometre` |
+| `depth` | Water depth, relative to chart datum where known | `metre` |
+| `waterClarity` | Secchi depth (or light attenuation; say which in `measurementMethod`) | `metre` |
+| `waterTemperature` | Water temperature | `degree Celsius` |
+| `salinity` | Salinity | `PSU` |
+| `sedimentGrainSize` | Grain size | `phi` |
+| `epifaunaAbundance`, `fishAbundance`, `macroalgaeBiomass`, `epiphyteDryMass` | Other-EOV supporting variables | as the dictionary gives |
+
+A parameter outside this list (e.g. dissolved oxygen, pH) keeps a short
+camelCase name (`dissolvedOxygen`, `pH`). The cover method (Braun-Blanquet,
+point-intercept, photoquadrat) goes in `samplingProtocol` and
+`measurementMethod`, since the EOV treats them as comparable only when the
+method is recorded.
 
 ### Presence/absence
 
@@ -173,9 +206,19 @@ If a dataset uses a different documented scale, use its own ranges and say so.
   `data/profile/<id>/worms_lsids.json` (the fetch stage queried WoRMS once so
   `transform.py` never needs the network). Leave blank when unresolved and
   record it under `profile.json`'s `taxa.unresolved`.
-- Not every source species code is a taxon: aggregate/placeholder codes
-  ("Total seagrass", "No grass in quadrat", "Drift algae") become event-level
-  facts or remarks, never fabricated Occurrences.
+- A code with no `ScientificName` can still be a taxon at a higher rank, and
+  then it is an Occurrence (the EOV reports every observed organism with a
+  WoRMS LSID). `taxonomy.load_species_reference` applies the rule and the
+  profile's `non_taxon_species` already reflects it:
+  - the `CommonIdentifier` is itself a classification value ("Porifera" is
+    the Phylum, "Avrainvillea" the GenusName): the taxon at that rank;
+  - a non-seagrass, non-macroalgae code with a classification ("Unknown
+    barrel sponge", Phylum Porifera): the taxon at its lowest filled rank,
+    with the `CommonIdentifier` kept in `occurrenceRemarks`.
+- What remains are seagrass and macroalgae aggregates ("Total seagrass", "No
+  grass in quadrat", "Drift algae", "Other red algae"). They become
+  event-level facts (`percentCover` for total seagrass, `macroalgaeCover` for
+  macroalgae) or remarks, never fabricated Occurrences.
 
 ## `dataset.json`
 

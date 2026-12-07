@@ -13,6 +13,7 @@ import pandas as pd
 
 DWC = "http://rs.tdwg.org/dwc/terms/"
 GBIF = "http://rs.gbif.org/terms/1.0/"
+OBIS = "http://rs.iobis.org/obis/terms/"  # extended MeasurementOrFact *ID terms
 META_XMLNS = "http://rs.tdwg.org/dwc/text/"
 EML_NS = "eml://ecoinformatics.org/eml-2.1.1"
 DC_NS = "http://purl.org/dc/terms/"
@@ -72,15 +73,99 @@ EMOF_FIELDS = [
     ("measurementRemarks", f"{DWC}measurementRemarks"),
 ]
 
+# Added by the archive build, not written by transform.py: NERC identifiers
+# looked up from measurementType / measurementUnit (see MEASUREMENT_TYPE_IDS).
+ARCHIVE_EMOF_FIELDS = EMOF_FIELDS + [
+    ("measurementTypeID", f"{OBIS}measurementTypeID"),
+    ("measurementUnitID", f"{OBIS}measurementUnitID"),
+]
+
+# Added by the archive build: a trailing "sp."/"spp." moves out of
+# scientificName into identificationQualifier (Duffy et al. 2026 supplement;
+# OBIS manual), so transform.py can copy Ref_Species names as they are.
+ARCHIVE_OCCURRENCE_FIELDS = OCCURRENCE_FIELDS + [
+    ("identificationQualifier", f"{DWC}identificationQualifier"),
+]
+_QUALIFIER = r"^(?P<name>.*\S)\s+(?P<qualifier>spp?\.)$"
+
+
+def split_qualifiers(occurrence: pd.DataFrame) -> pd.DataFrame:
+    """The archive occurrence table: "Caulerpa spp." -> "Caulerpa" + "spp."."""
+    out = occurrence.copy()
+    parts = out["scientificName"].str.extract(_QUALIFIER)
+    has = parts["name"].notna()
+    out["identificationQualifier"] = parts["qualifier"].where(has, "")
+    out.loc[has, "scientificName"] = parts.loc[has, "name"]
+    return out[ARCHIVE_OCCURRENCE_COLUMNS]
+
+
+# GOOS seagrass EOV measurementType vocabulary (Duffy et al. 2026, supplement
+# "Extended Measurement-or-Fact" tab) -> NERC P01 identifier, where one is
+# established. Blank means the term is valid but has no agreed P01 code yet.
+NERC = "https://vocab.nerc.ac.uk/collection/"
+MEASUREMENT_TYPE_IDS = {
+    "percentCover": f"{NERC}P01/current/PCOV7736/",
+    "macroalgaeCover": f"{NERC}P01/current/PCOV7736/",
+    "shootDensity": f"{NERC}P01/current/SDBIOL02/",
+    "waterTemperature": f"{NERC}P01/current/TEMPPR01/",
+    "depth": f"{NERC}P01/current/ADEPZZ01/",
+    "waterClarity": f"{NERC}P01/current/SECCSDNX/",
+    "shootLength": "",
+    "canopyHeight": "",
+    "aboveGroundBiomass": "",
+    "belowGroundBiomass": "",
+    "salinity": "",
+    "arealExtent": "",
+    "sedimentGrainSize": "",
+    "epifaunaAbundance": "",
+    "fishAbundance": "",
+    "macroalgaeBiomass": "",
+    "epiphyteDryMass": "",
+}
+
+# measurementUnit spellings (lower-cased) -> NERC P06 identifier
+MEASUREMENT_UNIT_IDS = {
+    **dict.fromkeys(["percent", "%"], f"{NERC}P06/current/UPCT/"),
+    **dict.fromkeys(["centimetre", "centimeter", "cm"], f"{NERC}P06/current/ULCM/"),
+    **dict.fromkeys(["metre", "meter", "m"], f"{NERC}P06/current/ULAA/"),
+    **dict.fromkeys(["count per square metre", "number per square metre",
+                     "count per square meter", "number per square meter"],
+                    f"{NERC}P06/current/UPMS/"),
+    **dict.fromkeys(["degree celsius", "degrees celsius", "degrees c"],
+                    f"{NERC}P06/current/UPAA/"),
+    **dict.fromkeys(["gram", "grams", "g"], f"{NERC}P06/current/UGRM/"),
+    **dict.fromkeys(["psu", "dimensionless"], f"{NERC}P06/current/UUUU/"),
+}
+
+
+def add_vocabulary_ids(emof: pd.DataFrame) -> pd.DataFrame:
+    """The archive eMoF table: transform columns plus NERC type/unit IDs."""
+    out = emof.copy()
+    out["measurementTypeID"] = out["measurementType"].map(MEASUREMENT_TYPE_IDS).fillna("")
+    out["measurementUnitID"] = (
+        out["measurementUnit"].str.strip().str.lower().map(MEASUREMENT_UNIT_IDS).fillna("")
+    )
+    return out[ARCHIVE_EMOF_COLUMNS]
+
+
 EVENT_COLUMNS = [name for name, _ in EVENT_FIELDS]
 OCCURRENCE_COLUMNS = [name for name, _ in OCCURRENCE_FIELDS]
 EMOF_COLUMNS = [name for name, _ in EMOF_FIELDS]
+ARCHIVE_EMOF_COLUMNS = [name for name, _ in ARCHIVE_EMOF_FIELDS]
+ARCHIVE_OCCURRENCE_COLUMNS = [name for name, _ in ARCHIVE_OCCURRENCE_FIELDS]
 
-# Archive table key -> (file inside the DwC-A, contract columns).
+# transform.py output table key -> contract columns.
+TRANSFORM_TABLES = {
+    "event": EVENT_COLUMNS,
+    "occurrence": OCCURRENCE_COLUMNS,
+    "emof": EMOF_COLUMNS,
+}
+
+# Archive table key -> (file inside the DwC-A, archive columns).
 ARCHIVE_TABLES = {
     "event": ("event.txt", EVENT_COLUMNS),
-    "occurrence": ("occurrence.txt", OCCURRENCE_COLUMNS),
-    "emof": ("extendedmeasurementorfact.txt", EMOF_COLUMNS),
+    "occurrence": ("occurrence.txt", ARCHIVE_OCCURRENCE_COLUMNS),
+    "emof": ("extendedmeasurementorfact.txt", ARCHIVE_EMOF_COLUMNS),
 }
 ARCHIVE_FILES = [filename for filename, _ in ARCHIVE_TABLES.values()] + ["meta.xml", "eml.xml"]
 
