@@ -113,7 +113,8 @@ truth). Empty values are empty strings.
 | `vernacularName` | Common name, if supplied. |
 | `taxonID` | Leave blank — do not invent an internal `urn:...` authority id. |
 | `occurrenceRemarks` | Drift/attached status, QAQC notes, source species code. |
-| `recordedBy` / `identifiedBy` | *Optional.* People or organizations who recorded / identified the occurrence, `\|`-separated. Write them whenever the source names them; if left out or blank, the archive build uses the dataset's `institution`. |
+| `recordedBy` | *Optional.* People or organizations who recorded the occurrence, `\|`-separated. Write them whenever the source names them; if left out or blank, the archive build uses the dataset's `institution`. |
+| `identifiedBy` | *Optional.* Names of the **people** who identified the taxon, `\|`-separated, only when the source names them. Never an organization; the build leaves it blank otherwise. |
 
 ### `emof.csv` (MeasurementOrFact extension)
 

@@ -75,7 +75,7 @@ EMOF_FIELDS = [
 
 # Optional transform columns: write them whenever the source supports a value;
 # a transform may omit them. The archive build fills blanks it can derive
-# (fill_defaults): recordedBy / identifiedBy / measurementDeterminedBy from the
+# (fill_defaults): recordedBy / measurementDeterminedBy from the
 # dataset's institution, measurementDeterminedDate from the event's eventDate.
 OCCURRENCE_OPTIONAL_FIELDS = [
     ("recordedBy", f"{DWC}recordedBy"),
@@ -176,14 +176,15 @@ def add_vocabulary_ids(emof: pd.DataFrame) -> pd.DataFrame:
 def fill_defaults(tables: dict[str, pd.DataFrame], dataset: dict) -> dict[str, pd.DataFrame]:
     """Fill blank optional columns from what the archive already knows.
 
-    Field cover surveys are recorded, identified and measured by the program's
+    Field cover surveys are recorded and measured by the program's
     own staff on the sampling date, so the dataset's institution and the
     event's eventDate are the best available values. A transform that knows
     better (a named observer, a lab analysis date) writes its own value."""
     institution = str(dataset.get("institution") or dataset.get("organization") or "").strip()
     occurrence, emof = tables["occurrence"].copy(), tables["emof"].copy()
-    for frame, column in [(occurrence, "recordedBy"), (occurrence, "identifiedBy"),
-                          (emof, "measurementDeterminedBy")]:
+    # identifiedBy is never defaulted: it names the people who identified the
+    # taxon, so it stays blank unless the source names them.
+    for frame, column in [(occurrence, "recordedBy"), (emof, "measurementDeterminedBy")]:
         frame[column] = frame[column].mask(frame[column].eq(""), institution)
     event_dates = dict(zip(tables["event"]["eventID"], tables["event"]["eventDate"]))
     blank = emof["measurementDeterminedDate"].eq("")

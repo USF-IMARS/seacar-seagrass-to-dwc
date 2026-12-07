@@ -149,6 +149,7 @@ def test_fill_defaults_and_optional_columns(tmp_path):
     tables["emof"] = emof
     out = contract.fill_defaults(tables, {"institution": "FDEP"})
     assert list(out["occurrence"]["recordedBy"]) == ["Jane Doe", "FDEP"]
+    assert out["occurrence"]["identifiedBy"].eq("").all()
     assert out["emof"]["measurementDeterminedBy"].eq("FDEP").all()
     dates = dict(zip(tables["event"]["eventID"], tables["event"]["eventDate"]))
     assert list(out["emof"]["measurementDeterminedDate"]) == list(out["emof"]["eventID"].map(dates))

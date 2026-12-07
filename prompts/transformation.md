@@ -68,16 +68,17 @@ under "Unresolved items".
   `macroalgaeCover` for SpeciesGroup1 Macroalgae, `waterClarity` for Secchi
   depth, ...), with the dictionary's unit spellings (`Percent`, `cm`, `m`).
   Do not write `measurementTypeID`/`measurementUnitID`; the archive build
-  adds them.
+  adds them. Convert Braun-Blanquet classes to `percentCover` using the
+  midpoint table in `docs/dwc-target.md`; keep the raw class as provenance.
+  Presence/Absence is never an eMoF row.
 - Write the optional columns whenever the source supports a value:
   `recordedBy`, `identifiedBy` (occurrence); `measurementAccuracy` (e.g. half
   a Braun-Blanquet class range), `measurementDeterminedBy`,
   `measurementDeterminedDate`, `measurementValueID` (eMoF). Leave them out
-  otherwise; the archive build fills people from `institution` and dates from
-  `eventDate`. Convert
-  Braun-Blanquet classes to `percentCover` using the midpoint table in
-  `docs/dwc-target.md`; keep the raw class as provenance. Presence/Absence is
-  never an eMoF row.
+  otherwise; the archive build fills `recordedBy` and
+  `measurementDeterminedBy` from `institution` and the date from `eventDate`.
+  `identifiedBy` holds people's names only, when the source gives them; it is
+  never filled with an organization.
 - Include every taxon the program recorded (macroalgae, other SAV, fauna), not
   only seagrasses.
 - Resolve taxonomy from `Ref_Species` + the LSID cache; report unresolved
