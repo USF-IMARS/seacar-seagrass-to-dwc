@@ -531,19 +531,16 @@ else:
 
 ## Sample records
 
-::: {.callout-note collapse="true"}
-The first few rows of each archive table, shown as they will be published.
+The first few rows of each archive table, every column, as they will be
+published. Expand a table to see them.
 
 ```{python}
+#| output: asis
 #| echo: false
-for label, key, columns in [
-    ("Event", "event", ["eventID", "eventDate", "decimalLatitude", "decimalLongitude", "locality"]),
-    ("Occurrence", "occurrence", ["occurrenceID", "occurrenceStatus", "scientificName", "scientificNameID"]),
-    ("eMoF", "emof", ["measurementID", "measurementType", "measurementValue", "measurementUnit", "occurrenceID"]),
-]:
-    rows = details.get("samples", {}).get(key) or []
-    if rows:
-        print(f"{label}:")
-        display(pd.DataFrame(rows)[columns])
+_counts = archive.get("record_counts", {})
+_counts = {"event": _counts.get("events"), "occurrence": _counts.get("occurrences"),
+           "emof": _counts.get("measurementOrFacts")}
+for label, key in [("Event", "event"), ("Occurrence", "occurrence"), ("eMoF", "emof")]:
+    raw_html(report_qc.sample_records(label, details.get("samples", {}).get(key) or [],
+                                      _counts[key]))
 ```
-:::

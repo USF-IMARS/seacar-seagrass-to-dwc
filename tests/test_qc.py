@@ -200,3 +200,14 @@ def test_terms_against_tdwg_list(monkeypatch, tmp_path):
 
     offline = qc.check_terms(meta, {"xy": {}, "aphia": {}, "dwc_terms": {}}, lookups=False)
     assert offline["status"] == "skip"
+
+
+def test_sample_records_every_column_expandable():
+    rows = [{"eventID": "e1", "locality": "", "depth": "1"},
+            {"eventID": "e2", "locality": "Bay <A>", "depth": "2"}]
+    html = report_qc.sample_records("Event", rows, 13601)
+    assert html.startswith('<details class="sample-records">')
+    assert "first 2 of 13,601 records, 3 columns" in html
+    assert html.count('<th scope="row">') == 3
+    assert "Bay &lt;A&gt;" in html and 'class="blank"' in html
+    assert report_qc.sample_records("Event", []) == ""

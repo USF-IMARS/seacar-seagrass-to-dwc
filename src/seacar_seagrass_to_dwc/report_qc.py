@@ -27,6 +27,13 @@ ASSETS = """
 .qc-table code { font-size: 12px; overflow-wrap: anywhere; }
 .qc-result { margin: .25rem 0 .75rem; }
 .qc-matrix td { text-align: left; }
+details.sample-records { margin: .5rem 0; border: 1px solid #e0e0e0; border-radius: 6px; }
+details.sample-records > summary { cursor: pointer; padding: .4rem .75rem; font-weight: 600; }
+details.sample-records[open] > summary { border-bottom: 1px solid #e0e0e0; }
+.sample-scroll { overflow-x: auto; padding: 0 .5rem; }
+.sample-table th[scope=row] { font-weight: 500; white-space: nowrap; color: #444; }
+.sample-table td { min-width: 12rem; max-width: 28rem; overflow-wrap: anywhere; }
+.sample-table .blank { color: #999; }
 </style>
 """
 
@@ -324,3 +331,25 @@ def matrix(details: dict[str, dict]) -> str:
             cells.append(f'<span title="{_e(c["summary"])}">{badge(c["status"])}</span>')
         rows.append(cells)
     return _grid(headers, rows, cls="qc-matrix")
+
+
+def sample_records(label: str, rows: list[dict], total: int | None = None) -> str:
+    """Expandable table of sample records: one row per column, one column per record."""
+    if not rows:
+        return ""
+    columns = list(rows[0])
+    head = '<th scope="col">Column</th>' + "".join(
+        f'<th scope="col">Record {i}</th>' for i in range(1, len(rows) + 1))
+    body = ""
+    for column in columns:
+        cells = "".join(
+            f"<td>{_e(row.get(column))}</td>" if str(row.get(column) or "").strip()
+            else '<td class="blank">—</td>'
+            for row in rows)
+        body += f'<tr><th scope="row"><code>{_e(column)}</code></th>{cells}</tr>'
+    of = f" of {total:,}" if total else ""
+    return (f'<details class="sample-records"><summary>{_e(label)}: first {len(rows)}{of} '
+            f"records, {len(columns)} columns</summary>"
+            f'<div class="sample-scroll"><table class="table table-sm qc-table sample-table">'
+            f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div></details>")
+

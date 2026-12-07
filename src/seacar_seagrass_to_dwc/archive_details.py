@@ -488,8 +488,9 @@ def _relationships(event: pd.DataFrame, occurrence: pd.DataFrame, emof: pd.DataF
     }
 
 
-def _samples(frame: pd.DataFrame, columns: list[str]) -> list[dict]:
-    rows = frame.head(SAMPLE_ROWS)[columns].to_dict(orient="records")
+def _samples(frame: pd.DataFrame) -> list[dict]:
+    """The first rows of a table, every column, in archive column order."""
+    rows = frame.head(SAMPLE_ROWS).to_dict(orient="records")
     return [
         {key: _short(value, 300) for key, value in row.items()}
         for row in rows
@@ -602,18 +603,8 @@ def build(
         "qc": qc.run(tables, cache_path=repo / "data" / "qc_cache" / "obis_lookups.json",
                      meta_path=archive_dir / "meta.xml"),
         "samples": {
-            "event": _samples(
-                event,
-                ["eventID", "eventDate", "decimalLatitude", "decimalLongitude", "locality"],
-            ),
-            "occurrence": _samples(
-                occurrence,
-                ["occurrenceID", "occurrenceStatus", "scientificName", "scientificNameID"],
-            ),
-            "emof": _samples(
-                emof,
-                ["measurementID", "measurementType", "measurementValue",
-                 "measurementUnit", "occurrenceID"],
-            ),
+            "event": _samples(event),
+            "occurrence": _samples(occurrence),
+            "emof": _samples(emof),
         },
     }
