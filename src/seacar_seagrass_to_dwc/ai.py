@@ -131,8 +131,10 @@ def validate_outputs(dataset_id: str, transformation_dir: Path) -> tuple[list[st
 
     try:
         event = contract.read_table(transformation_dir / "output" / "event.csv", contract.EVENT_COLUMNS)
-        occurrence = contract.read_table(transformation_dir / "output" / "occurrence.csv", contract.OCCURRENCE_COLUMNS)
-        emof = contract.read_table(transformation_dir / "output" / "emof.csv", contract.EMOF_COLUMNS)
+        occurrence = contract.read_table(transformation_dir / "output" / "occurrence.csv", contract.OCCURRENCE_COLUMNS,
+                                         optional=contract.OCCURRENCE_OPTIONAL_COLUMNS)
+        emof = contract.read_table(transformation_dir / "output" / "emof.csv", contract.EMOF_COLUMNS,
+                                   optional=contract.EMOF_OPTIONAL_COLUMNS)
     except (ValueError, FileNotFoundError) as exc:
         errors.append(str(exc))
         return errors, warnings

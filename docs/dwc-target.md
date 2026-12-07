@@ -113,6 +113,7 @@ truth). Empty values are empty strings.
 | `vernacularName` | Common name, if supplied. |
 | `taxonID` | Leave blank — do not invent an internal `urn:...` authority id. |
 | `occurrenceRemarks` | Drift/attached status, QAQC notes, source species code. |
+| `recordedBy` / `identifiedBy` | *Optional.* People or organizations who recorded / identified the occurrence, `\|`-separated. Write them whenever the source names them; if left out or blank, the archive build uses the dataset's `institution`. |
 
 ### `emof.csv` (MeasurementOrFact extension)
 
@@ -123,13 +124,21 @@ truth). Empty values are empty strings.
 | `occurrenceID` | Set for a taxon-level fact (must exist in `occurrence.csv`); blank for an event-level fact. |
 | `measurementType` | Controlled term from the seagrass EOV vocabulary below, not a raw column header. |
 | `measurementValue` | Numeric where possible; text only for a genuinely categorical fact. |
-| `measurementUnit` | Unit for the value (`percent`, `centimetre`, `count per square metre`, `degree Celsius`, `milligram per litre`, `metre`). |
+| `measurementUnit` | Unit for the value, spelled as in the seagrass EOV dictionary (`Percent`, `cm`, `Number per square metre`, `m`, `degrees C`, `PSU`); outside the dictionary, a plain unit name (`milligram per litre`). |
 | `measurementMethod` | Method/provenance, e.g. `Braun-Blanquet cover-abundance scale`. |
 | `measurementRemarks` | Raw class/unit, QAQC description, other provenance. |
+| `measurementAccuracy` | *Optional.* Uncertainty of the value in its unit, e.g. half the width of a Braun-Blanquet class range. Write it whenever the method states one. |
+| `measurementDeterminedBy` | *Optional.* Who made the measurement; if left out or blank, the archive build uses the dataset's `institution`. |
+| `measurementDeterminedDate` | *Optional.* ISO 8601 date of the measurement; if left out or blank, the archive build uses the event's `eventDate` (right for in-situ field measurements; write the real date for lab analyses). |
+| `measurementValueID` | *Optional.* A vocabulary URI for a categorical value (e.g. a NERC sediment class), blank for numeric values. |
 
 The archive build adds `measurementTypeID` (NERC P01) and `measurementUnitID`
 (NERC P06) from `measurementType` / `measurementUnit` using the tables in
 `contract.py`. `transform.py` does not write them.
+
+The *optional* columns above may be omitted from `transform.py`'s output,
+but write them whenever the source supports a value: the seagrass EOV
+recommends all of them.
 
 ### Seagrass EOV measurement vocabulary
 
@@ -138,19 +147,22 @@ Use the GOOS seagrass EOV terms (Duffy et al. 2026, supplement tab
 
 | `measurementType` | What it is | `measurementUnit` |
 |---|---|---|
-| `percentCover` | Seagrass cover. With an `occurrenceID`: cover of that taxon. Event-level: total seagrass cover only. | `percent` |
-| `macroalgaeCover` | Macroalgae cover (SEACAR `SpeciesGroup1` = Macroalgae: macroalgal taxa, drift algae, "Other red algae", ...). | `percent` |
-| `shootDensity` | Seagrass shoots per seabed area | `count per square metre` |
-| `shootLength` | Mean shoot length, seabed to leaf tip | `centimetre` |
-| `canopyHeight` | Median height of the seagrass canopy | `centimetre` |
-| `aboveGroundBiomass` / `belowGroundBiomass` | Dry mass of shoots+leaves / roots+rhizomes | `gram` |
-| `arealExtent` | Area of seagrass within a boundary | `square kilometre` |
-| `depth` | Water depth, relative to chart datum where known | `metre` |
-| `waterClarity` | Secchi depth (or light attenuation; say which in `measurementMethod`) | `metre` |
-| `waterTemperature` | Water temperature | `degree Celsius` |
+| `percentCover` | Seagrass cover. With an `occurrenceID`: cover of that taxon. Event-level: total seagrass cover only. | `Percent` |
+| `macroalgaeCover` | Macroalgae cover (SEACAR `SpeciesGroup1` = Macroalgae: macroalgal taxa, drift algae, "Other red algae", ...). | `Percent` |
+| `shootDensity` | Seagrass shoots per seabed area | `Number per square metre` |
+| `shootLength` | Mean shoot length, seabed to leaf tip | `cm` |
+| `canopyHeight` | Median height of the seagrass canopy | `cm` |
+| `aboveGroundBiomass` / `belowGroundBiomass` | Dry mass of shoots+leaves / roots+rhizomes in the sample | `g` |
+| `arealExtent` | Area of seagrass within a boundary | `km2` |
+| `depth` | Water depth, relative to chart datum where known | `m` |
+| `waterClarity` | Secchi depth, or a light-attenuation coefficient; say which in `measurementMethod` | `m` (Secchi depth) or `per metre` (attenuation) |
+| `waterTemperature` | Water temperature | `degrees C` |
 | `salinity` | Salinity | `PSU` |
-| `sedimentGrainSize` | Grain size | `phi` |
-| `epifaunaAbundance`, `fishAbundance`, `macroalgaeBiomass`, `epiphyteDryMass` | Other-EOV supporting variables | as the dictionary gives |
+| `sedimentGrainSize` | Grain size | `Wentworth or Krumbein phi` |
+| `epifaunaAbundance` | Mobile epifauna per seabed area, per seagrass mass, or per leaf area | `number m-2`, `number g-1 seagrass` or `number cm-2 leaf` |
+| `fishAbundance` | Fishes per seabed area | `number m-2` |
+| `macroalgaeBiomass` | Macroalgal dry mass per seabed area | `g m-2` |
+| `epiphyteDryMass` | Epiphytic algae dry mass per seagrass mass | `g g-1 macrophyte` |
 
 A parameter outside this list (e.g. dissolved oxygen, pH) keeps a short
 camelCase name (`dissolvedOxygen`, `pH`). The cover method (Braun-Blanquet,
@@ -168,17 +180,18 @@ the choice and do not invent one.
 ### Braun-Blanquet cover
 
 Report `percentCover` as the midpoint of the documented range; keep the raw
-class in `measurementMethod`/`measurementRemarks`:
+class in `measurementMethod`/`measurementRemarks`, and half the class range
+in `measurementAccuracy`:
 
-| Raw class | Reported `percentCover` midpoint |
-|---|---|
-| `0.1` (solitary, negligible) | `0.1` |
-| `0.5` (few, cover small) | `0.5` |
-| `1` (< 5%) | `2.5` |
-| `2` (5–25%) | `15` |
-| `3` (26–50%) | `38` |
-| `4` (51–75%) | `63` |
-| `5` (76–100%) | `88` |
+| Raw class | Reported `percentCover` midpoint | `measurementAccuracy` |
+|---|---|---|
+| `0.1` (solitary, negligible) | `0.1` | blank (no stated range) |
+| `0.5` (few, cover small) | `0.5` | blank (no stated range) |
+| `1` (< 5%) | `2.5` | `2.5` |
+| `2` (5–25%) | `15` | `10` |
+| `3` (26–50%) | `38` | `12.5` |
+| `4` (51–75%) | `63` | `12.5` |
+| `5` (76–100%) | `88` | `12.5` |
 
 If a dataset uses a different documented scale, use its own ranges and say so.
 
@@ -225,6 +238,23 @@ If a dataset uses a different documented scale, use its own ranges and say so.
 `build_archive.py` turns this into `eml.xml`. `title`, `institution`,
 `abstract`, `contacts`, and `methods` matter most; missing optional keys get
 sensible fallbacks, and coverage is computed from `event.csv` when absent.
+
+The seagrass EOV recommends several dataset-level Darwin Core terms on every
+event. They are the same for every row, so they go in the EML once:
+
+| Darwin Core term | `dataset.json` key | EML element |
+|---|---|---|
+| `datasetName` | `title` | `dataset/title` |
+| `datasetID` | `dataset_id` (default `urn:seacar:dataset:<id>`), `doi`, `source_url` | `dataset/alternateIdentifier` |
+| `institutionCode` / `institutionID` | `institution`, `institution_url`, `institution_id` (a ROR id) | `dataset/creator` |
+| `rightsHolder` | `rights_holder` (default `institution`) | `dataset/associatedParty` with role `owner` |
+| `license` | `license`, `license_url`, `license_name` | `dataset/intellectualRights` |
+| `bibliographicCitation` | `citation` | `additionalMetadata/.../gbif/citation` |
+
+Put the data-use licence in `license` / `license_url` when the source states
+one. SEACAR's standard text is a no-warranty disclaimer, not a licence; OBIS
+expects a licence (CC0, CC-BY or CC-BY-NC), so record a missing licence under
+"Unresolved items" rather than choosing one.
 
 ```json
 {

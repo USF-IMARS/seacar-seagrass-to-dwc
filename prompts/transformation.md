@@ -66,8 +66,15 @@ under "Unresolved items".
   `measurementType`, `measurementUnit`, and `measurementMethod`, using the
   seagrass EOV vocabulary in `docs/dwc-target.md` (`percentCover` for seagrass,
   `macroalgaeCover` for SpeciesGroup1 Macroalgae, `waterClarity` for Secchi
-  depth, ...). Do not write `measurementTypeID`/`measurementUnitID`; the
-  archive build adds them. Convert
+  depth, ...), with the dictionary's unit spellings (`Percent`, `cm`, `m`).
+  Do not write `measurementTypeID`/`measurementUnitID`; the archive build
+  adds them.
+- Write the optional columns whenever the source supports a value:
+  `recordedBy`, `identifiedBy` (occurrence); `measurementAccuracy` (e.g. half
+  a Braun-Blanquet class range), `measurementDeterminedBy`,
+  `measurementDeterminedDate`, `measurementValueID` (eMoF). Leave them out
+  otherwise; the archive build fills people from `institution` and dates from
+  `eventDate`. Convert
   Braun-Blanquet classes to `percentCover` using the midpoint table in
   `docs/dwc-target.md`; keep the raw class as provenance. Presence/Absence is
   never an eMoF row.

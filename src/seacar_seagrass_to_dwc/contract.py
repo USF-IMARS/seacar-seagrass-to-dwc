@@ -73,9 +73,26 @@ EMOF_FIELDS = [
     ("measurementRemarks", f"{DWC}measurementRemarks"),
 ]
 
+# Optional transform columns: write them whenever the source supports a value;
+# a transform may omit them. The archive build fills blanks it can derive
+# (fill_defaults): recordedBy / identifiedBy / measurementDeterminedBy from the
+# dataset's institution, measurementDeterminedDate from the event's eventDate.
+OCCURRENCE_OPTIONAL_FIELDS = [
+    ("recordedBy", f"{DWC}recordedBy"),
+    ("identifiedBy", f"{DWC}identifiedBy"),
+]
+EMOF_OPTIONAL_FIELDS = [
+    ("measurementAccuracy", f"{DWC}measurementAccuracy"),
+    ("measurementDeterminedBy", f"{DWC}measurementDeterminedBy"),
+    ("measurementDeterminedDate", f"{DWC}measurementDeterminedDate"),
+    ("measurementValueID", f"{OBIS}measurementValueID"),
+]
+OCCURRENCE_OPTIONAL_COLUMNS = [name for name, _ in OCCURRENCE_OPTIONAL_FIELDS]
+EMOF_OPTIONAL_COLUMNS = [name for name, _ in EMOF_OPTIONAL_FIELDS]
+
 # Added by the archive build, not written by transform.py: NERC identifiers
 # looked up from measurementType / measurementUnit (see MEASUREMENT_TYPE_IDS).
-ARCHIVE_EMOF_FIELDS = EMOF_FIELDS + [
+ARCHIVE_EMOF_FIELDS = EMOF_FIELDS + EMOF_OPTIONAL_FIELDS + [
     ("measurementTypeID", f"{OBIS}measurementTypeID"),
     ("measurementUnitID", f"{OBIS}measurementUnitID"),
 ]
@@ -83,7 +100,7 @@ ARCHIVE_EMOF_FIELDS = EMOF_FIELDS + [
 # Added by the archive build: a trailing "sp."/"spp." moves out of
 # scientificName into identificationQualifier (Duffy et al. 2026 supplement;
 # OBIS manual), so transform.py can copy Ref_Species names as they are.
-ARCHIVE_OCCURRENCE_FIELDS = OCCURRENCE_FIELDS + [
+ARCHIVE_OCCURRENCE_FIELDS = OCCURRENCE_FIELDS + OCCURRENCE_OPTIONAL_FIELDS + [
     ("identificationQualifier", f"{DWC}identificationQualifier"),
 ]
 _QUALIFIER = r"^(?P<name>.*\S)\s+(?P<qualifier>spp?\.)$"
@@ -96,7 +113,7 @@ def split_qualifiers(occurrence: pd.DataFrame) -> pd.DataFrame:
     has = parts["name"].notna()
     out["identificationQualifier"] = parts["qualifier"].where(has, "")
     out.loc[has, "scientificName"] = parts.loc[has, "name"]
-    return out[ARCHIVE_OCCURRENCE_COLUMNS]
+    return out.reindex(columns=ARCHIVE_OCCURRENCE_COLUMNS, fill_value="")
 
 
 # GOOS seagrass EOV measurementType vocabulary (Duffy et al. 2026, supplement
@@ -135,7 +152,12 @@ MEASUREMENT_UNIT_IDS = {
                     f"{NERC}P06/current/UPAA/"),
     **dict.fromkeys(["gram", "grams", "g"], f"{NERC}P06/current/UGRM/"),
     **dict.fromkeys(["psu", "dimensionless"], f"{NERC}P06/current/UUUU/"),
+    **dict.fromkeys(["per metre", "per meter", "m-1", "1/m"], f"{NERC}P06/current/UPRM/"),
 }
+
+# A measurementTypeID that only holds for one unit: waterClarity's SECCSDNX is
+# Secchi depth (metres), not a light-attenuation coefficient (per metre).
+MEASUREMENT_TYPE_UNIT = {"waterClarity": f"{NERC}P06/current/ULAA/"}
 
 
 def add_vocabulary_ids(emof: pd.DataFrame) -> pd.DataFrame:
@@ -145,7 +167,28 @@ def add_vocabulary_ids(emof: pd.DataFrame) -> pd.DataFrame:
     out["measurementUnitID"] = (
         out["measurementUnit"].str.strip().str.lower().map(MEASUREMENT_UNIT_IDS).fillna("")
     )
-    return out[ARCHIVE_EMOF_COLUMNS]
+    required_unit = out["measurementType"].map(MEASUREMENT_TYPE_UNIT)
+    wrong_unit = required_unit.notna() & required_unit.ne(out["measurementUnitID"])
+    out.loc[wrong_unit, "measurementTypeID"] = ""
+    return out.reindex(columns=ARCHIVE_EMOF_COLUMNS, fill_value="")
+
+
+def fill_defaults(tables: dict[str, pd.DataFrame], dataset: dict) -> dict[str, pd.DataFrame]:
+    """Fill blank optional columns from what the archive already knows.
+
+    Field cover surveys are recorded, identified and measured by the program's
+    own staff on the sampling date, so the dataset's institution and the
+    event's eventDate are the best available values. A transform that knows
+    better (a named observer, a lab analysis date) writes its own value."""
+    institution = str(dataset.get("institution") or dataset.get("organization") or "").strip()
+    occurrence, emof = tables["occurrence"].copy(), tables["emof"].copy()
+    for frame, column in [(occurrence, "recordedBy"), (occurrence, "identifiedBy"),
+                          (emof, "measurementDeterminedBy")]:
+        frame[column] = frame[column].mask(frame[column].eq(""), institution)
+    event_dates = dict(zip(tables["event"]["eventID"], tables["event"]["eventDate"]))
+    blank = emof["measurementDeterminedDate"].eq("")
+    emof.loc[blank, "measurementDeterminedDate"] = emof.loc[blank, "eventID"].map(event_dates).fillna("")
+    return {**tables, "occurrence": occurrence, "emof": emof}
 
 
 EVENT_COLUMNS = [name for name, _ in EVENT_FIELDS]
@@ -159,6 +202,11 @@ TRANSFORM_TABLES = {
     "event": EVENT_COLUMNS,
     "occurrence": OCCURRENCE_COLUMNS,
     "emof": EMOF_COLUMNS,
+}
+TRANSFORM_OPTIONAL = {
+    "event": [],
+    "occurrence": OCCURRENCE_OPTIONAL_COLUMNS,
+    "emof": EMOF_OPTIONAL_COLUMNS,
 }
 
 # Archive table key -> (file inside the DwC-A, archive columns).
@@ -174,14 +222,20 @@ def archive_zip_name(dataset_id: str) -> str:
     return f"seacar-{dataset_id}-dwca.zip"
 
 
-def read_table(path: Path, columns: list[str], sep: str = ",") -> pd.DataFrame:
-    """Read a transformation table, require the contract columns, and drop extras."""
+def read_table(path: Path, columns: list[str], sep: str = ",",
+               optional: list[str] = ()) -> pd.DataFrame:
+    """Read a transformation table, require the contract columns, add missing
+    optional columns as blanks, and drop extras."""
     if not path.is_file():
         raise FileNotFoundError(f"missing table: {path}")
     df = pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False)
     missing = [c for c in columns if c not in df.columns]
     if missing:
         raise ValueError(f"{path}: missing required columns: {', '.join(missing)}")
+    for column in optional:
+        if column not in df.columns:
+            df[column] = ""
+    columns = list(columns) + [c for c in optional if c not in columns]
     extra = [c for c in df.columns if c not in columns]
     if extra:
         print(f"warning: {path}: ignoring extra columns: {', '.join(extra)}")

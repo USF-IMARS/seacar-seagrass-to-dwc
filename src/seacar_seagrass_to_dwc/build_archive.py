@@ -36,12 +36,14 @@ from .contract import (
     EVENT_ROW_TYPE,
     META_XMLNS,
     OCCURRENCE_ROW_TYPE,
+    TRANSFORM_OPTIONAL,
     TRANSFORM_TABLES,
     XSI_NS,
     add_vocabulary_ids,
     split_qualifiers,
     archive_zip_name,
     clean_table,
+    fill_defaults,
     event_coverage,
     read_dataset_json,
     read_table,
@@ -136,12 +138,27 @@ def build_eml(
     )
     dataset_el = etree.SubElement(root, "dataset")
 
+    # Dataset-level Darwin Core terms the seagrass EOV recommends on every
+    # event (datasetID, datasetName, institutionCode/ID, rightsHolder, license,
+    # bibliographicCitation) live here once instead of on every row.
+    # datasetID -> alternateIdentifier
+    stable_id = dataset.get("dataset_id") or f"urn:seacar:dataset:{dataset_id}"
+    for identifier in [stable_id, dataset.get("doi"), dataset.get("source_url")]:
+        _add_text(dataset_el, "alternateIdentifier", identifier)
+
+    # datasetName -> title
     title = dataset.get("title") or f"SEACAR dataset {dataset_id}"
     _add_text(dataset_el, "title", title)
 
+    # institutionCode / institutionID -> creator organization (+ ROR or other id)
     organization = dataset.get("institution") or dataset.get("organization") or title
     creator = etree.SubElement(dataset_el, "creator")
     _add_text(creator, "organizationName", organization)
+    _add_text(creator, "onlineUrl", dataset.get("institution_url"))
+    if dataset.get("institution_id"):
+        etree.SubElement(creator, "userId", directory="https://ror.org/").text = str(
+            dataset["institution_id"]
+        )
 
     metadata_provider = etree.SubElement(dataset_el, "metadataProvider")
     _add_text(metadata_provider, "organizationName", "Florida SEACAR Data Discovery Interface")
@@ -156,6 +173,11 @@ def build_eml(
         party = etree.SubElement(dataset_el, "associatedParty")
         _add_person(party, contact)
         etree.SubElement(party, "role").text = "pointOfContact"
+
+    # rightsHolder -> associatedParty with role owner (GBIF agent role OWNER)
+    owner = etree.SubElement(dataset_el, "associatedParty")
+    _add_text(owner, "organizationName", dataset.get("rights_holder") or organization)
+    etree.SubElement(owner, "role").text = "owner"
 
     etree.SubElement(dataset_el, "pubDate").text = date.today().isoformat()
     etree.SubElement(dataset_el, "language").text = "en"
@@ -180,14 +202,21 @@ def build_eml(
             continue
         seen.add(keyword.lower())
         etree.SubElement(keyword_set, "keyword").text = keyword
+    # required by the GBIF EML profile; "N/A" is what the IPT writes for free keywords
+    etree.SubElement(keyword_set, "keywordThesaurus").text = "N/A"
 
     rights = dataset.get("license") or dataset.get("intellectual_rights") or (
         "Neither the State of Florida nor the Florida Department of Environmental "
         "Protection makes any warranty, expressed or implied, and assumes no legal "
         "liability for the accuracy, completeness, or usefulness of this data."
     )
+    # license -> intellectualRights, with the licence URL when one is known
     rights_el = etree.SubElement(dataset_el, "intellectualRights")
-    _add_text(rights_el, "para", rights)
+    para = etree.SubElement(rights_el, "para")
+    para.text = str(rights).strip()
+    if dataset.get("license_url"):
+        link = etree.SubElement(para, "ulink", url=str(dataset["license_url"]))
+        _add_text(link, "citetitle", dataset.get("license_name") or dataset["license_url"])
 
     coverage = etree.SubElement(dataset_el, "coverage")
     if bbox:
@@ -221,8 +250,10 @@ def build_eml(
     additional = etree.SubElement(root, "additionalMetadata")
     metadata = etree.SubElement(additional, "metadata")
     gbif = etree.SubElement(metadata, "gbif")
+    # the GBIF profile requires dateStamp first; datasetID is alternateIdentifier above
+    _add_text(gbif, "dateStamp", f"{date.today().isoformat()}T00:00:00")
+    # bibliographicCitation -> gbif citation
     _add_text(gbif, "citation", dataset.get("citation"))
-    _add_text(gbif, "datasetID", dataset_id)
     for label, value in record_counts.items():
         additional.append(etree.Comment(f" {label}: {value} "))
 
@@ -253,7 +284,7 @@ def build(dataset_id: str, transformation_dir: Path, archive_dir: Path) -> dict:
     output_dir = transformation_dir / "output"
 
     tables = {
-        key: read_table(output_dir / f"{key}.csv", columns)
+        key: read_table(output_dir / f"{key}.csv", columns, optional=TRANSFORM_OPTIONAL[key])
         for key, columns in TRANSFORM_TABLES.items()
     }
     event, occurrence, emof = tables["event"], tables["occurrence"], tables["emof"]
@@ -275,8 +306,9 @@ def build(dataset_id: str, transformation_dir: Path, archive_dir: Path) -> dict:
         "measurementOrFacts": len(emof),
     }
 
-    tables["occurrence"] = split_qualifiers(occurrence)
-    tables["emof"] = add_vocabulary_ids(emof)
+    tables = fill_defaults(tables, dataset)
+    tables["occurrence"] = split_qualifiers(tables["occurrence"])
+    tables["emof"] = add_vocabulary_ids(tables["emof"])
     archive_dir.mkdir(parents=True, exist_ok=True)
     for key, (filename, _) in ARCHIVE_TABLES.items():
         clean_table(tables[key]).to_csv(

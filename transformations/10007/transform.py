@@ -167,6 +167,7 @@ OCCURRENCE_COLUMNS = [
 EMOF_COLUMNS = [
     "measurementID", "eventID", "occurrenceID", "measurementType",
     "measurementValue", "measurementUnit", "measurementMethod", "measurementRemarks",
+    "measurementAccuracy",
 ]
 
 # --------------------------------------------------------------------------
@@ -194,7 +195,7 @@ PARAM_PA = "69"   # Presence/Absence, units Y/N
 MEASUREMENT_PERCENT_COVER = "percentCover"
 # GOOS seagrass EOV (Duffy et al. 2026): macroalgae cover is macroalgaeCover
 MEASUREMENT_MACROALGAE_COVER = "macroalgaeCover"
-UNIT_PERCENT = "percent"
+UNIT_PERCENT = "Percent"  # GOOS seagrass EOV dictionary spelling
 BB_METHOD = (
     "Braun-Blanquet cover-abundance scale; midpoint percentCover conversion "
     "(raw class kept in measurementRemarks)"
@@ -255,6 +256,9 @@ GEOGRAPHIC_DESCRIPTION = (
 
 # documented Braun-Blanquet midpoint conversion (docs/dwc-target.md)
 BB_MIDPOINT = {0.1: 0.1, 0.5: 0.5, 1.0: 2.5, 2.0: 15.0, 3.0: 38.0, 4.0: 63.0, 5.0: 88.0}
+# measurementAccuracy: half the width of the class range, in percent. Classes
+# 0.1 / 0.5 ("solitary" / "few", small cover) have no stated range.
+BB_ACCURACY = {1.0: 2.5, 2.0: 10.0, 3.0: 12.5, 4.0: 12.5, 5.0: 12.5}
 BB_DOCUMENTED_CLASSES = sorted(BB_MIDPOINT.keys()) + [0.0]
 
 # SEACAR export hygiene
@@ -494,6 +498,14 @@ def worms_query_name(taxon: dict):
 # --------------------------------------------------------------------------
 # Braun-Blanquet
 # --------------------------------------------------------------------------
+
+def bb_accuracy(raw) -> str:
+    """measurementAccuracy for a Braun-Blanquet midpoint (see BB_ACCURACY)."""
+    try:
+        return _num(BB_ACCURACY[float(raw)])
+    except (KeyError, TypeError, ValueError):
+        return ""
+
 def bb_midpoint(raw):
     """-> (value_str, raw_class_str, mapped_bool). Class 0 -> '0'; out-of-scale -> '' + not mapped."""
     raw_str = _num(raw)
@@ -668,6 +680,7 @@ def build(df, species_ref, worms):
         emof_src.append({
             "eventID": eid, "occurrenceID": occ_id, "measurementType": cover_type(r),
             "measurementValue": value_str, "measurementUnit": UNIT_PERCENT, "measurementMethod": BB_METHOD,
+            "measurementAccuracy": bb_accuracy(r["ResultValue"]),
             "measurementRemarks": "; ".join(x for x in remarks if x),
             "_base": f"{eid}:S{sp}:P{PARAM_BB}", "_kind": PARAM_BB,
             "_order": (eid, int(sp) if sp.isdigit() else 0, int(PARAM_BB),
@@ -739,7 +752,8 @@ def _finalize_emof(rows) -> pd.DataFrame:
             out.append({"measurementID": mid, "eventID": r["eventID"], "occurrenceID": r["occurrenceID"],
                         "measurementType": r["measurementType"], "measurementValue": r["measurementValue"],
                         "measurementUnit": r["measurementUnit"], "measurementMethod": r["measurementMethod"],
-                        "measurementRemarks": remarks})
+                        "measurementRemarks": remarks,
+                        "measurementAccuracy": r.get("measurementAccuracy", "")})
     df = pd.DataFrame(out, columns=EMOF_COLUMNS)
     if len(df):
         sp = df["measurementID"].str.extract(r":S(\d+):P", expand=False).fillna("0").astype(int)

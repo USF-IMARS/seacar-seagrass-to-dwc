@@ -135,3 +135,30 @@ def test_archive_occurrence_splits_identification_qualifier():
     assert list(out.columns) == contract.ARCHIVE_OCCURRENCE_COLUMNS
     assert list(out["scientificName"]) == ["Caulerpa", "Halodule wrightii"]
     assert list(out["identificationQualifier"]) == ["spp.", ""]
+
+
+def test_fill_defaults_and_optional_columns(tmp_path):
+    tables = {"event": _event_frame(n=2)}
+    tables["occurrence"] = _occurrence_frame(list(tables["event"]["eventID"]))
+    emof = _emof_frame(list(tables["event"]["eventID"]), include_occurrence=True)
+    path = tmp_path / "emof.csv"
+    emof.to_csv(path, index=False)
+    emof = contract.read_table(path, contract.EMOF_COLUMNS, optional=contract.EMOF_OPTIONAL_COLUMNS)
+    assert emof["measurementAccuracy"].eq("").all()
+    tables["occurrence"] = tables["occurrence"].assign(recordedBy=["Jane Doe", ""], identifiedBy="")
+    tables["emof"] = emof
+    out = contract.fill_defaults(tables, {"institution": "FDEP"})
+    assert list(out["occurrence"]["recordedBy"]) == ["Jane Doe", "FDEP"]
+    assert out["emof"]["measurementDeterminedBy"].eq("FDEP").all()
+    dates = dict(zip(tables["event"]["eventID"], tables["event"]["eventDate"]))
+    assert list(out["emof"]["measurementDeterminedDate"]) == list(out["emof"]["eventID"].map(dates))
+
+
+def test_water_clarity_type_id_only_for_secchi_metres():
+    frame = pd.DataFrame({c: ["", ""] for c in contract.EMOF_COLUMNS})
+    frame["measurementType"] = "waterClarity"
+    frame["measurementUnit"] = ["m", "per metre"]
+    out = contract.add_vocabulary_ids(frame)
+    assert out["measurementTypeID"].iloc[0].endswith("/SECCSDNX/")
+    assert out["measurementTypeID"].iloc[1] == ""
+    assert out["measurementUnitID"].iloc[1].endswith("/UPRM/")

@@ -66,3 +66,27 @@ def test_eml_has_title_and_counts(tmp_path: Path):
         c.text for c in eml.iter(etree.Comment)
     )
     assert "events: 2" in comments
+
+
+def test_eml_carries_dataset_level_terms(tmp_path: Path):
+    transformation_dir = _write_transformation(tmp_path)
+    path = transformation_dir / "output" / "dataset.json"
+    path.write_text(path.read_text()[:-1] + ', "citation": "Test Org (2025).",'
+                    ' "source_url": "https://example.org/570",'
+                    ' "license": "CC-BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/"}')
+    archive_dir = tmp_path / "archives" / "570" / "archive"
+    build_archive.build("570", transformation_dir, archive_dir)
+
+    from lxml import etree
+    dataset = etree.parse(str(archive_dir / "eml.xml")).getroot().find("dataset")
+    ids = [e.text for e in dataset.findall("alternateIdentifier")]
+    assert ids == ["urn:seacar:dataset:570", "https://example.org/570"]
+    assert dataset.find("creator/organizationName").text == "Test Org"
+    owners = [p for p in dataset.findall("associatedParty") if p.findtext("role") == "owner"]
+    assert owners and owners[0].findtext("organizationName") == "Test Org"
+    assert dataset.find("intellectualRights/para/ulink").get("url").startswith("https://creativecommons")
+    assert dataset.getparent().findtext(".//gbif/citation") == "Test Org (2025)."
+
+    occurrence = (archive_dir / "occurrence.txt").read_text().splitlines()
+    header = occurrence[0].split("\t")
+    assert occurrence[1].split("\t")[header.index("recordedBy")] == "Test Org"
