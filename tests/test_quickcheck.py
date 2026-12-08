@@ -21,6 +21,11 @@ def test_clean_archive_matches_web_messages():
     frames = {f["name"]: f for f in result["dataframes"]}
     assert set(frames) == {"Event", "Occurrence", "EMOF"}
     assert frames["Event"]["rows"] == 2
+    columns = {r["column"]: r for r in frames["Event"]["describe"]}
+    assert columns["eventID"]["numeric"] is None
+    lat = columns["decimalLatitude"]["numeric"]
+    assert set(lat) == {"min", "5%", "25%", "50%", "75%", "95%", "max"}
+    assert lat["min"] <= lat["50%"] <= lat["max"]
 
 
 def test_failures_and_blank_cells():
@@ -70,5 +75,6 @@ def test_report_renders_like_web():
     assert "<th>Result</th>" in html and "Duplicate eventIDs" in html
     summary = report_qc.dataframes_summary(result)
     assert "Summary of Loaded DataFrames" in summary and "Rows: 2 | Columns:" in summary
+    assert "<th>95%</th>" in summary and "<th>max</th>" in summary
     assert report_qc.quickcheck_matrix({"570": {"quickcheck": result}}).count("qc-badge") == len(
         result["results"])

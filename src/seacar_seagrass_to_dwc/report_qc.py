@@ -344,21 +344,30 @@ def quickcheck_results(qcq: dict) -> str:
             f"<tbody>{body}</tbody></table>")
 
 
+def _plain(value: float) -> str:
+    """A statistic without thousands separators (years stay 2024, not 2,024)."""
+    return str(int(value)) if float(value).is_integer() else f"{value:.4f}".rstrip("0").rstrip(".")
+
+
 def dataframes_summary(qcq: dict) -> str:
     """The web checker's 'Summary of Loaded DataFrames': shape and describe(include='all').T."""
+    stats = ["min", "5%", "25%", "50%", "75%", "95%", "max"]
     parts = []
     for frame in qcq["dataframes"]:
-        rows = [
-            [f"<code>{_e(r['column'])}</code>", _n(r["count"]),
-             "" if r["unique"] is None else _n(r["unique"]),
-             "" if r["top"] is None else _e(r["top"]),
-             "" if r["freq"] is None else _n(r["freq"])]
-            for r in frame["describe"]
-        ]
+        rows = []
+        for r in frame["describe"]:
+            numeric = r.get("numeric") or {}
+            rows.append(
+                [f"<code>{_e(r['column'])}</code>", _n(r["count"]),
+                 "" if r["unique"] is None else _n(r["unique"]),
+                 "" if r["top"] is None else _e(r["top"]),
+                 "" if r["freq"] is None else _n(r["freq"])]
+                + [_plain(numeric[k]) if k in numeric else "" for k in stats]
+            )
         parts.append(
             f"<h4>{_e(frame['name'])}</h4><p>Rows: {_n(frame['rows'])} | "
             f"Columns: {_n(frame['columns'])}</p>"
-            + _grid(["", "count", "unique", "top", "freq"], rows)
+            + _grid(["", "count", "unique", "top", "freq"] + stats, rows)
         )
     return ('<details class="sample-records quickcheck-frames"><summary>Summary of Loaded '
             f'DataFrames</summary><div class="sample-scroll">{"".join(parts)}</div></details>')

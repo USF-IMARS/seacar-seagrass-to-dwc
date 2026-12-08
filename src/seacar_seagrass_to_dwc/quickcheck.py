@@ -34,6 +34,8 @@ REQUIRED = {
 }
 TABLE_LABELS = {"event": "Event", "occurrence": "Occurrence", "emof": "EMOF"}
 SUMMARY_TOP_CHARS = 120
+# Added to the web checker's describe() table for all-numeric columns, to spot outliers.
+SUMMARY_QUANTILES = [0.05, 0.25, 0.5, 0.75, 0.95]
 
 
 def _as_uploaded(frame: pd.DataFrame) -> pd.DataFrame:
@@ -158,8 +160,22 @@ def scientific_names(df: pd.DataFrame, cache: dict, lookups: bool) -> list[str]:
 
 # --------------------------------------------------------------------------- summary
 
+def _numeric_stats(values: pd.Series) -> dict | None:
+    """min, 5/25/50/75/95 % quantiles and max when every present value is a number."""
+    present = values.dropna()
+    numbers = pd.to_numeric(present, errors="coerce")
+    if present.empty or numbers.isna().any():
+        return None
+    q = numbers.quantile(SUMMARY_QUANTILES)
+    return {"min": float(numbers.min()),
+            **{f"{int(k * 100)}%": round(float(v), 6) for k, v in q.items()},
+            "max": float(numbers.max())}
+
+
 def dataframe_summary(df: pd.DataFrame, label: str) -> dict:
-    """'Summary of Loaded DataFrames': shape plus describe(include='all').T."""
+    """'Summary of Loaded DataFrames': shape plus describe(include='all').T, and
+    min / quantiles / max for numeric columns (the web table has no numeric stats
+    because it reads every value as text)."""
     described = df.describe(include="all").T if len(df.columns) else pd.DataFrame()
     rows = []
     for column, stats in described.iterrows():
@@ -170,6 +186,7 @@ def dataframe_summary(df: pd.DataFrame, label: str) -> dict:
             "unique": int(stats["unique"]) if pd.notna(stats.get("unique")) else None,
             "top": None if pd.isna(top) else str(top)[:SUMMARY_TOP_CHARS],
             "freq": int(stats["freq"]) if pd.notna(stats.get("freq")) else None,
+            "numeric": _numeric_stats(df[column]),
         })
     return {"name": label, "rows": int(df.shape[0]), "columns": int(df.shape[1]), "describe": rows}
 
