@@ -18,7 +18,7 @@ datasets/<id>/summary.md   (the only file you create: program_id front matter)
    fetch  ──── deterministic: discover page, download export, parse, profile,
                 pre-resolve WoRMS LSIDs (offline cache for the AI)
         │
-        ▼  AI (opencode)
+        ▼  AI (opencode, or Claude Code)
    transform ─ writes transformations/<id>/{transformation.md, transform.py,
                 output/*.csv}, validated against the column contract before
                 the stage counts as done
@@ -51,7 +51,7 @@ review flags are not part of the QA report.
 ## Quick start
 
 ```bash
-pip install -e ".[dev,report]"      # + the opencode CLI on PATH
+pip install -e ".[dev,report]"      # + the opencode (or claude) CLI on PATH
 
 make help                     # list every target with a short description
 make status                   # what's done / reviewed so far
@@ -78,7 +78,12 @@ Batch runs are **resumable**: completed stages are skipped via sentinels, one
 dataset's failure doesn't block the rest, and the AI stage rotates through
 opencode's free models (`opencode/*-free`) when quota runs out. It rejects
 paid model ids; use `OPENCODE_MODEL` / `OPENCODE_FALLBACK_MODELS` only to
-reorder or narrow the free-model rotation. Archives are built without waiting
+reorder or narrow the free-model rotation.
+
+The AI backend is a one-variable switch: `AI_BACKEND=claude make run ...`
+runs headless Claude Code (`claude -p`) instead of opencode, with the CLI's
+default model unless `CLAUDE_MODEL` / `CLAUDE_FALLBACK_MODELS` name others.
+Leave it unset (or `AI_BACKEND=opencode`) for opencode, the default. Archives are built without waiting
 for review; review flags only change the status shown on the site.
 
 The Python CLI remains available for finer control, e.g.

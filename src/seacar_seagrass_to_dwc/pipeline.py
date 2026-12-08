@@ -275,7 +275,7 @@ def run_fetch(dataset_id: str) -> Path:
 
 
 def run_transform(dataset_id: str, force: bool = False) -> dict:
-    """AI transform stage: opencode writes transformation.md + transform.py +
+    """AI transform stage: the AI backend (ai.py) writes transformation.md + transform.py +
     contract-valid output tables. Sentinel: valid outputs (unless force)."""
     dataset_id = str(dataset_id)
     logger.info("=== dataset %s: AI transform ===", dataset_id)

@@ -1,16 +1,24 @@
-"""Run the transformation prompt through the opencode CLI and enforce the
-output contract.
+"""Run the transformation prompt through an agent CLI and enforce the output
+contract.
 
-Flow per dataset (one titled opencode session, so the model keeps its context):
+Two backends, picked with AI_BACKEND (default ``opencode``):
+
+- ``opencode``: `opencode run --auto --model M --title <title> "<prompt>"`,
+  rotating through opencode's free models (OPENCODE_MODEL /
+  OPENCODE_FALLBACK_MODELS may reorder or narrow them; paid ids are rejected).
+- ``claude``: `claude -p --dangerously-skip-permissions [--model M]
+  --session-id <uuid> "<prompt>"`, using the CLI's default model unless
+  CLAUDE_MODEL / CLAUDE_FALLBACK_MODELS name others.
+
+Flow per dataset (one agent session per model, so it keeps its context):
 
 1. render prompts/transformation.md's placeholders for this dataset
-2. `opencode run --auto [--model M] --title <title> "<prompt>"`
+2. start a session with the prompt
 3. check the output contract: every expected file exists, the three tables
    parse with exactly the contract columns, keys are unique, joins are valid,
    and profile.json carries its required keys
 4. on missing outputs or contract failures, continue the same session with the
-   failure text as a nudge, up to MAX_ATTEMPTS, rotating through opencode's
-   free models when a run fails outright
+   failure text as a nudge, up to MAX_ATTEMPTS, then rotate to the next model
 
 Everything here is the automation wrapper -- the judgment lives in the prompt
 (prompts/transformation.md) and the contract (contract.py / docs/dwc-target.md).
@@ -22,7 +30,10 @@ import json
 import logging
 import os
 import subprocess
+import uuid
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 from . import contract
 
@@ -76,42 +87,78 @@ def render_prompt(dataset_id: str, repo_root: Path) -> str:
     )
 
 
+def _requested(model_var: str, fallback_var: str) -> list[str]:
+    """Model ids from <X>_MODEL then <X>_FALLBACK_MODELS, in order, deduplicated."""
+    requested = [os.environ[model_var]] if os.environ.get(model_var) else []
+    requested += os.environ.get(fallback_var, "").replace(",", " ").split()
+    return list(dict.fromkeys(requested))
+
+
 def _is_free_model(model: str) -> bool:
     return model.startswith("opencode/") and model.endswith("-free")
 
 
-def _models() -> list[str]:
-    """Return only opencode free models.
-
-    OPENCODE_MODEL / OPENCODE_FALLBACK_MODELS may reorder or narrow the
-    rotation, but every requested id must be an ``opencode/*-free`` model.
-    With no override the full FREE_MODELS rotation is used.
-    """
-    requested: list[str] = []
-    if os.environ.get("OPENCODE_MODEL"):
-        requested.append(os.environ["OPENCODE_MODEL"])
-    fallbacks = os.environ.get("OPENCODE_FALLBACK_MODELS", "")
-    requested += [m for m in fallbacks.replace(",", " ").split() if m]
-
+def _opencode_models() -> list[str]:
+    """Only opencode free models. OPENCODE_MODEL / OPENCODE_FALLBACK_MODELS may
+    reorder or narrow the rotation; with no override all FREE_MODELS are used."""
+    requested = _requested("OPENCODE_MODEL", "OPENCODE_FALLBACK_MODELS")
     invalid = sorted({m for m in requested if not _is_free_model(m)})
     if invalid:
         raise AIStageError(
             "the AI stage only uses opencode free models (opencode/*-free); "
             f"rejected: {', '.join(invalid)}"
         )
-
-    # Preserve caller order while removing duplicates.
-    return list(dict.fromkeys(requested)) or list(FREE_MODELS)
+    return requested or list(FREE_MODELS)
 
 
-def _opencode(prompt: str, model: str, title: str | None = None) -> int:
-    """Run ``opencode run --auto`` in a fresh subprocess (so it doesn't recurse
-    into this session) and return its exit code. With a title it starts a new
-    titled session; without one it continues the last session."""
+def _opencode_run(prompt: str, model: str | None, session: str, new: bool) -> int:
+    """`opencode run --auto`: a new session titled `session`, or continue the last one."""
     args = [os.environ.get("OPENCODE_BIN", "opencode"), "run", "--auto", "--model", model]
-    args += ["--title", title] if title else ["--continue"]
+    args += ["--title", session] if new else ["--continue"]
     logger.info("opencode: %s", " ".join(args))
     return subprocess.run(args + [prompt]).returncode
+
+
+def _claude_models() -> list[str | None]:
+    """CLAUDE_MODEL / CLAUDE_FALLBACK_MODELS in order; None = the CLI's default model."""
+    return _requested("CLAUDE_MODEL", "CLAUDE_FALLBACK_MODELS") or [None]
+
+
+def _claude_run(prompt: str, model: str | None, session: str, new: bool) -> int:
+    """`claude -p` (headless Claude Code), starting or resuming session id `session`."""
+    args = [os.environ.get("CLAUDE_BIN", "claude"), "-p", "--dangerously-skip-permissions"]
+    args += ["--model", model] if model else []
+    args += ["--session-id", session] if new else ["--resume", session]
+    logger.info("claude: %s", " ".join(args))
+    return subprocess.run(args + [prompt]).returncode
+
+
+@dataclass(frozen=True)
+class Backend:
+    name: str
+    models: Callable[[], list]                  # rotation order
+    run: Callable[[str, str | None, str, bool], int]  # (prompt, model, session, new) -> exit code
+    session: Callable[[str], str]               # dataset id -> new session name/id
+
+
+BACKENDS = {
+    "opencode": Backend("opencode", _opencode_models, _opencode_run,
+                        lambda dataset_id: f"seacar-seagrass transform {dataset_id}"),
+    "claude": Backend("claude", _claude_models, _claude_run, lambda dataset_id: str(uuid.uuid4())),
+}
+DEFAULT_BACKEND = "opencode"
+
+
+def backend() -> Backend:
+    """The backend AI_BACKEND names (default opencode)."""
+    name = os.environ.get("AI_BACKEND", DEFAULT_BACKEND).strip().lower()
+    if name not in BACKENDS:
+        raise AIStageError(f"unknown AI_BACKEND {name!r}; choose one of {', '.join(BACKENDS)}")
+    return BACKENDS[name]
+
+
+def _models() -> list:
+    return backend().models()
 
 
 def validate_outputs(dataset_id: str, transformation_dir: Path) -> tuple[list[str], list[str]]:
@@ -167,7 +214,7 @@ def run_transform(
     transformation_dir: Path | None = None,
     force: bool = False,
 ) -> dict:
-    """Generate (or regenerate) a dataset's transformation via opencode.
+    """Generate (or regenerate) a dataset's transformation via the AI backend.
 
     Returns a result dict {ok, attempts, model_used, errors, warnings}.
     Raises AIStageError after all attempts fail, after recording error.log.
@@ -190,23 +237,24 @@ def run_transform(
         )
 
     prompt = render_prompt(dataset_id, repo_root)
-    title = f"seacar-seagrass transform {dataset_id}"
-    models = _models()
+    agent = backend()
+    models = agent.models()
 
     errors: list[str] = []
     warnings: list[str] = []
     for model_index, model in enumerate(models):
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            session = agent.session(dataset_id)  # each attempt starts fresh; its nudge resumes it
             logger.info(
-                "dataset %s: opencode transform attempt %d (model %s, round %d/%d)",
-                dataset_id, attempt, model, model_index + 1, len(models),
+                "dataset %s: %s transform attempt %d (model %s, round %d/%d)",
+                dataset_id, agent.name, attempt, model or "default", model_index + 1, len(models),
             )
-            code = _opencode(prompt, model, title)
+            code = agent.run(prompt, model, session, True)
             errors, warnings = validate_outputs(dataset_id, transformation_dir)
             if not errors and code == 0:
                 return _success(attempt, model, warnings)
             if code != 0 and not errors:
-                errors = [f"opencode exited with code {code} and produced no valid outputs"]
+                errors = [f"{agent.name} exited with code {code} and produced no valid outputs"]
 
             nudge = (
                 "Your previous run did not satisfy the output contract. Fix and complete it now, "
@@ -216,11 +264,11 @@ def run_transform(
                 + f"\n(This is fix attempt {attempt} of {MAX_ATTEMPTS}.)"
             )
             if attempt < MAX_ATTEMPTS:
-                _opencode(nudge, model)
+                agent.run(nudge, model, session, False)
                 errors, warnings = validate_outputs(dataset_id, transformation_dir)
                 if not errors:
                     return _success(attempt, model, warnings)
-        logger.warning("dataset %s: model %s exhausted; %s", dataset_id, model,
+        logger.warning("dataset %s: model %s exhausted; %s", dataset_id, model or "default",
                        "rotating to next model" if model_index + 1 < len(models) else "no models left")
 
     error_log = transformation_dir / "error.log"

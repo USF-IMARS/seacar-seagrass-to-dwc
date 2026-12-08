@@ -32,7 +32,9 @@ help: targets ## Show target list plus variable hints
 	@echo "  ID=\"<id> ...\"     run specific dataset id(s) instead of the sheet selection"
 	@echo "  SHEET=<path>      inventory CSV (default: the BEM sheet in the repo root)"
 	@echo "  FORCE=1           redo the AI transform (archives always rebuild)"
+	@echo "  AI_BACKEND=claude    use Claude Code for the AI stage (default: opencode)"
 	@echo "  OPENCODE_MODEL=<id>  prefer an opencode/*-free model (paid ids rejected)"
+	@echo "  CLAUDE_MODEL=<id>    Claude Code model (default: the CLI's default)"
 	@echo "  PORT=<port>       preview port (default 4321)"
 
 run: ## Run the pipeline for N datasets, ID=..., or every dataset in the sheet

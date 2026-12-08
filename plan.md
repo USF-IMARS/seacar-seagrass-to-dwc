@@ -28,7 +28,7 @@ is an expected outcome that the review site shows, not a reason to skip.
 ## Architecture
 
 ```
-                     ┌─ deterministic ────────┐   ┌──── AI (opencode) ────┐   ┌── deterministic ───────┐
+                     ┌─ deterministic ────────┐   ┌──── AI (agent CLI) ───┐   ┌── deterministic ───────┐
   SEACAR program id ▶│ discover → fetch →     │──▶│ generate transform.py │──▶│ build + validate DwC-A │──▶ reports
    (datasets/<id>/   │ parse → profile →      │   │ + transformation.md   │   │ + EML + archive_       │    (quarto site,
     summary.md)      │ WoRMS pre-resolve      │   │ run + validate loop   │   │   summary.md           │    local render)
@@ -85,10 +85,12 @@ Package modules (mostly ported from the parents):
   implementation of "what does reviewed mean").
 - `docs_scaffold.py` — scaffolds `datasets/<id>/summary.md` (identity +
   AI-drafting instructions) and `archives/<id>/archive_summary.md`.
-- `ai.py` — opencode runner: renders the prompt, runs `opencode run --auto`
-  with a titled session, nudges on missing outputs, **validates the output
+- `ai.py` — agent runner: renders the prompt, runs the backend `AI_BACKEND`
+  names (`opencode run --auto` by default, or headless Claude Code
+  `claude -p` with `AI_BACKEND=claude`) in a fresh session, nudges on missing outputs, **validates the output
   contract and feeds failures back to the same session** (bounded retries,
-  rotation across opencode free models for quota exhaustion).
+  rotation across the backend's models: opencode free models, or
+  `CLAUDE_MODEL` / `CLAUDE_FALLBACK_MODELS`).
 - `report_bundle.py` — once an archive exists, writes the small per-dataset
   `report/bundles/<id>/archive_details.json` the site renders from (gitignored;
   see below); `archive_details.py` computes it from the final DwC-A tables,
@@ -110,7 +112,8 @@ if missing → write the report bundle skeleton. Sentinel: profile JSON exists.
 ### 2. `transform` (AI)
 `ai.py` renders `prompts/transformation.md` for the dataset (pointing at the
 fetched files, the profile JSON, the WoRMS cache, and `docs/dwc-target.md`)
-and runs opencode. The prompt requires:
+and runs the AI backend (opencode by default; `AI_BACKEND=claude` for Claude
+Code). The prompt requires:
 - `transform.py` — deterministic, offline, CLI: `--input-dir/--output-dir`
 - `transformation.md` — human review doc with `reviewed: false` front matter
 - `output/{event,occurrence,emof}.csv` with the exact contract columns,
@@ -120,7 +123,7 @@ and runs opencode. The prompt requires:
 After the model finishes, the runner validates outputs against
 `contract.py` (column order, key uniqueness, referential integrity, required
 `profile.json` keys) and feeds any failure back into the same session for a
-bounded number of retries, rotating through opencode free models if one is
+bounded number of retries, rotating through the backend's models if one is
 exhausted/failing.
 Sentinel: `output/event.csv` exists *and* validation passed. Failure after
 retries is recorded in `transformations/<id>/error.log` and does not abort a
