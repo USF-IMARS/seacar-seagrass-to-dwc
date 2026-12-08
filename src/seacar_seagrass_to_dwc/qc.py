@@ -6,25 +6,25 @@ and the obistools R package, in the order they recommend:
   taxa                ``match_taxa``: every scientificNameID resolves in WoRMS,
                       names match, taxa are marine (OBIS drops non-marine taxa)
   required_fields     ``check_fields``: OBIS required / recommended terms
-  coordinates         ``plot_map``: coordinates present, in range, non-zero and
-                      inside the expected area (Florida)
+  coordinates         ``plot_map``: coordinates non-zero and inside the
+                      expected area (Florida)
   onland              ``check_onland``: points on land per the OBIS shoreline
   depth               ``check_depth``: depth vs OBIS bathymetry with a margin;
                       points with no bathymetry
   dates               ``check_eventdate``: eventDate is valid ISO 8601
-  identifiers         ``check_eventids`` + unique occurrenceID/measurementID
+  identifiers         ``check_eventids`` (parentEventID) + unique measurementID
   extension_eventids  ``check_extension_eventids``: extension keys exist in core
 
-and two from DarwinCore_quickCheck (https://github.com/mathewbiddle/DarwinCore_quickCheck):
+Required columns, duplicate eventIDs/occurrenceIDs, missing and out-of-range
+coordinates and the per-column summary are DarwinCore_quickCheck's (see
+quickcheck.py) and are not repeated here. Two of that project's checks are
+implemented in this module and run from quickcheck.run:
 
   flatten             ``check_merge_tables``: event -> occurrence -> eMoF join
                       one-to-many into exactly one row per measurement, and each
                       measurement's eventID agrees with its occurrence's
   terms               every meta.xml column is a current (non-deprecated)
                       Darwin Core term, per the TDWG term list
-
-plus a ``describe`` summary of every column (the Hmisc ``describe`` the manual
-uses to spot missing values, duplicate IDs and outliers).
 
 Shoreline distance and bathymetry come from the OBIS xylookup service
 (https://api.obis.org/xylookup) and taxa from the WoRMS REST API -- the same
@@ -112,7 +112,6 @@ _ISO_DATE = (
     r"\d{4}(?:-\d{2}(?:-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)?)?)?)?"
 )
 _ISO_PATTERN = re.compile(rf"^{_ISO_DATE}(?:/{_ISO_DATE})?$")
-DESCRIBE_SKIP_STATS = {"eventRemarks", "occurrenceRemarks", "measurementRemarks", "samplingProtocol"}
 
 
 # --------------------------------------------------------------------------- lookups
@@ -356,18 +355,18 @@ def check_coordinates(event: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
     )
     country = sorted(set(event["countryCode"]) - {""}) if "countryCode" in event else []
     state = sorted(set(event["stateProvince"]) - {""}) if "stateProvince" in event else []
+    # missing and out-of-range coordinates are quickCheck's latitude/longitude checks
     status = _worst(
-        "fail" if (missing | out_of_range | zero).any() else "pass",
+        "fail" if zero.any() else "pass",
         "warn" if outside.any() or country not in ([], ["US"]) else "pass",
     )
     summary = (
-        f"{int(missing.sum())} event(s) without coordinates, {int(out_of_range.sum())} out of range, "
-        f"{int(zero.sum())} at 0,0; {int(stations['outside'].sum())} of {len(stations)} station(s) "
-        f"outside the expected area ({area['name']})"
+        f"{int(zero.sum())} event(s) at 0,0; {int(stations['outside'].sum())} of "
+        f"{len(stations)} station(s) outside the expected area ({area['name']})"
     )
     return _check(
         "coordinates", "Coordinates in the expected area", "plot_map", status, summary,
-        events=int(len(event)), missing=int(missing.sum()), out_of_range=int(out_of_range.sum()),
+        events=int(len(event)),
         zero=int(zero.sum()), events_outside=int(outside.sum()),
         stations=int(len(stations)), stations_outside=int(stations["outside"].sum()),
         country_codes=country, state_provinces=state, expected_area=area,
@@ -527,8 +526,8 @@ def check_dates(event: pd.DataFrame, today: date | None = None) -> dict:
 
 def check_identifiers(tables: dict[str, pd.DataFrame]) -> dict:
     rows = []
-    for table, key in [("event", "eventID"), ("occurrence", "occurrenceID"),
-                       ("emof", "measurementID")]:
+    # eventID / occurrenceID duplicates are in the DarwinCore_quickCheck section
+    for table, key in [("emof", "measurementID")]:
         values = tables[table][key]
         duplicated = values[values.ne("") & values.duplicated(keep=False)]
         rows.append({
@@ -547,10 +546,10 @@ def check_identifiers(tables: dict[str, pd.DataFrame]) -> dict:
         parent = {"present": False, "with_parent": 0, "orphans": 0, "examples": []}
     bad = sum(r["blank"] + r["duplicated"] for r in rows) + parent["orphans"]
     summary = (
-        "eventID, occurrenceID and measurementID are all present and unique"
+        "measurementID present and unique"
         if not bad else f"{bad} blank, duplicate or unmatched identifier(s)"
     ) + ("" if parent["present"] else "; no parentEventID (flat event hierarchy)")
-    return _check("identifiers", "IDs unique; parentEventIDs match", "check_eventids",
+    return _check("identifiers", "measurementIDs unique; parentEventIDs match", "check_eventids",
                   "fail" if bad else "pass", summary, rows=rows, parent=parent)
 
 
@@ -680,45 +679,13 @@ def check_terms(meta_path: Path | None, cache: dict, lookups: bool) -> dict:
                   summary, rows=rows, lookup_error=error, tool_source="DarwinCore_quickCheck")
 
 
-# --------------------------------------------------------------------------- describe
-
-def describe(frame: pd.DataFrame) -> list[dict]:
-    """Hmisc::describe-style summary: n, missing, distinct and, for numeric
-    columns, quantiles and extremes; otherwise the most frequent values."""
-    rows = []
-    for column in frame.columns:
-        values = frame[column][frame[column].ne("")]
-        numbers = pd.to_numeric(values, errors="coerce")
-        row = {
-            "field": column, "n": int(len(values)), "missing": int(len(frame) - len(values)),
-            "distinct": int(values.nunique()), "type": "text",
-        }
-        if len(values) and numbers.notna().all():
-            q = numbers.quantile([0.05, 0.25, 0.5, 0.75, 0.95])
-            ordered = sorted(numbers.unique())
-            row.update({
-                "type": "numeric",
-                "mean": round(float(numbers.mean()), 4),
-                "min": float(numbers.min()), "max": float(numbers.max()),
-                "quantiles": {f"p{int(k * 100):02d}": round(float(v), 4) for k, v in q.items()},
-                "lowest": [float(v) for v in ordered[:5]],
-                "highest": [float(v) for v in ordered[-5:]],
-            })
-        elif column not in DESCRIBE_SKIP_STATS:
-            row["top"] = [
-                {"value": str(v)[:120], "rows": int(n)}
-                for v, n in values.value_counts().head(5).items()
-            ]
-        rows.append(row)
-    return rows
-
-
 # --------------------------------------------------------------------------- entry
 
 def run(tables: dict[str, pd.DataFrame], cache_path: Path | None = None,
-        lookups: bool = True, meta_path: Path | None = None) -> dict:
-    """Run every check on the archive tables (event / occurrence / emof) and,
-    when given, the archive's meta.xml."""
+        lookups: bool = True) -> dict:
+    """Run the OBIS checks on the archive tables (event / occurrence / emof).
+    The flatten and term checks run in quickcheck.run with the rest of
+    DarwinCore_quickCheck."""
     cache = _load_cache(cache_path)
     event = tables["event"]
 
@@ -738,8 +705,6 @@ def run(tables: dict[str, pd.DataFrame], cache_path: Path | None = None,
         check_dates(event),
         check_identifiers(tables),
         check_extension_eventids(tables),
-        check_flatten(tables),
-        check_terms(meta_path, cache, lookups),
     ]
     if lookups:
         _save_cache(cache_path, cache)
@@ -753,5 +718,4 @@ def run(tables: dict[str, pd.DataFrame], cache_path: Path | None = None,
             "onland_buffer_m": ONLAND_BUFFER_M,
             "depth_margin_m": DEPTH_MARGIN_M,
         },
-        "describe": {name: describe(frame) for name, frame in tables.items()},
     }

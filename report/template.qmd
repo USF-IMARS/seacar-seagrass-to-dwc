@@ -36,6 +36,7 @@ measurements = details["measurements"]
 relationships = details["relationships"]
 validation = details["validation"]
 qc = details.get("qc")
+qcq = details.get("quickcheck")
 
 
 def human_bytes(value: int) -> str:
@@ -101,6 +102,9 @@ for warning in validation.get("warnings") or []:
 if qc:
     print(f"\n**OBIS quality checks:** {report_qc.counts_line(qc)} "
           "([details](#obis-quality-checks))")
+if qcq:
+    print(f"\n**DarwinCore_quickCheck:** {report_qc.counts_line(qcq)} "
+          "([details](#darwincore_quickcheck))")
 ```
 
 ## Spatial extent
@@ -298,8 +302,10 @@ raw_html(report_charts.methods_chart(measurements.get("methods") or []))
 
 The checks OBIS recommends before publishing
 ([OBIS manual: data quality control](https://manual.obis.org/data_qc.html)),
-in the order of the obistools R package, run on the archive tables, plus two
-from [DarwinCore_quickCheck](https://github.com/mathewbiddle/DarwinCore_quickCheck).
+in the order of the obistools R package, run on the archive tables. Checks
+that [DarwinCore_quickCheck](#darwincore_quickcheck) already runs (required
+columns, duplicate eventIDs and occurrenceIDs, coordinate bounds, column
+summaries) are reported there, not repeated here.
 Shoreline distance and bathymetry come from the OBIS
 [xylookup](https://api.obis.org/) service; taxa from the
 [WoRMS](https://www.marinespecies.org/) API. Both are the sources obistools uses.
@@ -344,7 +350,8 @@ if qc:
 
 ### Coordinates in the expected area {#qc-coordinates}
 
-OBIS drops records with missing, out-of-range or 0, 0 coordinates. Stations
+OBIS drops records at 0, 0 (missing and out-of-range coordinates are
+DarwinCore_quickCheck's latitude and longitude checks). Stations
 outside the expected area, or on land, are shown in orange; hover a station
 for its shore distance and bathymetry.
 
@@ -393,10 +400,11 @@ if qc:
     raw_html(report_qc.result(c) + report_qc.dates_table(c))
 ```
 
-### Event identifiers {#qc-identifiers}
+### Measurement and parent identifiers {#qc-identifiers}
 
-Every eventID, occurrenceID and measurementID must be present and unique, and
-every parentEventID must be an eventID.
+Every measurementID must be present and unique, and every parentEventID must
+be an eventID. Duplicate eventIDs and occurrenceIDs are checked in
+DarwinCore_quickCheck.
 
 ```{python}
 #| output: asis
@@ -419,18 +427,38 @@ if qc:
     raw_html(report_qc.result(c) + report_qc.extension_table(c))
 ```
 
-### Tables flatten into one record per measurement {#qc-flatten}
+## DarwinCore_quickCheck {#darwincore_quickcheck}
 
-From [DarwinCore_quickCheck](https://github.com/mathewbiddle/DarwinCore_quickCheck):
-joining Event → Occurrence → eMoF one-to-many should give exactly one row per
+The checks of the [Darwin Core Checker](https://mathewbiddle.github.io/DarwinCore_quickCheck/)
+([DarwinCore_quickCheck](https://github.com/mathewbiddle/DarwinCore_quickCheck)),
+run on the archive tables and laid out like its output: a results table, then a
+summary of each loaded table. The last two rows, merge tables and Darwin Core
+terms, come from the project's notebook rather than its web page. Scientific
+names are looked up in WoRMS by name, as the web checker does; the
+[taxon check](#qc-taxa) above uses each record's LSID instead.
+
+### Results:
+
+```{python}
+#| output: asis
+#| echo: false
+if qcq:
+    raw_html(report_qc.quickcheck_results(qcq) + report_qc.dataframes_summary(qcq))
+else:
+    print("_(this bundle predates the quickCheck section; rerun `python -m seacar_seagrass_to_dwc bundle`)_")
+```
+
+### Merge tables {#qc-flatten}
+
+Joining Event → Occurrence → eMoF one-to-many should give exactly one row per
 measurement. Occurrence-level measurements join on occurrenceID and must share
 their occurrence's eventID; event-level measurements join on eventID.
 
 ```{python}
 #| output: asis
 #| echo: false
-if qc:
-    c = report_qc.check(qc, "flatten")
+if qcq:
+    c = qcq["merge"]
     raw_html(report_qc.result(c) + report_qc.flatten_table(c))
 ```
 
@@ -451,36 +479,17 @@ display(
 )
 ```
 
-### Columns are Darwin Core terms {#qc-terms}
+### Check Darwin Core terms {#qc-terms}
 
-From DarwinCore_quickCheck's planned column check: every term in `meta.xml`
-should be in the [TDWG Darwin Core term list](https://dwc.tdwg.org/list/) and
-not deprecated.
+Every term in `meta.xml` should be in the
+[TDWG Darwin Core term list](https://dwc.tdwg.org/list/) and not deprecated.
 
 ```{python}
 #| output: asis
 #| echo: false
-if qc:
-    c = report_qc.check(qc, "terms")
+if qcq:
+    c = qcq["terms"]
     raw_html(report_qc.result(c) + report_qc.terms_table(c))
-```
-
-### Describe every column {#qc-describe}
-
-A summary of every column in the style of `Hmisc::describe`: how many values
-are present, missing and distinct; for numeric columns, the quantiles and the
-five lowest and highest values (to spot outliers); otherwise the most frequent
-values. An identifier column should be all unique.
-
-```{python}
-#| output: asis
-#| echo: false
-if qc:
-    for key, label in [("event", "Event"), ("occurrence", "Occurrence"), ("emof", "eMoF")]:
-        rows = qc["describe"][key]
-        print(f'\n::: {{.callout-note collapse="true" title="{label} table: {len(rows)} columns"}}\n')
-        raw_html(report_qc.describe_table(rows))
-        print("\n:::\n")
 ```
 
 ## Archive files and EML metadata

@@ -27,6 +27,10 @@ ASSETS = """
 .qc-table code { font-size: 12px; overflow-wrap: anywhere; }
 .qc-result { margin: .25rem 0 .75rem; }
 .qc-matrix td { text-align: left; }
+.quickcheck-results th[scope=row] { font-weight: 600; white-space: nowrap; }
+.quickcheck-results td { white-space: pre-wrap; overflow-wrap: anywhere; }
+.quickcheck-frames h4 { font-size: 1rem; margin: 1rem 0 .25rem; }
+.quickcheck-frames td:first-child code { white-space: nowrap; overflow-wrap: normal; }
 details.sample-records { margin: .5rem 0; border: 1px solid #e0e0e0; border-radius: 6px; }
 details.sample-records > summary { cursor: pointer; padding: .4rem .75rem; font-weight: 600; }
 details.sample-records[open] > summary { border-bottom: 1px solid #e0e0e0; }
@@ -58,7 +62,7 @@ def check(qc: dict, check_id: str) -> dict:
 def counts_line(qc: dict) -> str:
     """'❌ 2 fail · ⚠️ 2 review · ✅ 3 pass' for the page header."""
     order = ["fail", "warn", "pass", "skip"]
-    statuses = [c["status"] for c in qc["checks"]]
+    statuses = [c["status"] for c in qc.get("checks", qc.get("results", []))]
     return " · ".join(
         f"{STATUS[s][0]} {statuses.count(s)} {STATUS[s][1].lower()}"
         for s in order if statuses.count(s)
@@ -112,10 +116,7 @@ def fields_table(c: dict) -> str:
 def coordinates_list(c: dict) -> str:
     area = c["expected_area"]
     items = [
-        f"{_n(c['missing'])} of {_n(c['events'])} events without coordinates "
-        "(OBIS drops these)",
-        f"{_n(c['out_of_range'])} with latitude outside ±90 or longitude outside ±180 (dropped)",
-        f"{_n(c['zero'])} at 0, 0 (dropped)",
+        f"{_n(c['zero'])} of {_n(c['events'])} events at 0, 0 (dropped by OBIS)",
         f"{_n(c['stations_outside'])} of {_n(c['stations'])} stations outside the expected area: "
         f"{_e(area['name'])}, {area['south']}–{area['north']}°N, "
         f"{abs(area['east'])}–{abs(area['west'])}°W",
@@ -292,31 +293,6 @@ def terms_table(c: dict) -> str:
     )
 
 
-def describe_table(rows: list[dict]) -> str:
-    out = []
-    for r in rows:
-        if r["type"] == "numeric":
-            q = r["quantiles"]
-            summary = (
-                f"mean {_n(r['mean'])} · min {_n(r['min'])} · p05 {_n(q['p05'])} · "
-                f"p25 {_n(q['p25'])} · median {_n(q['p50'])} · p75 {_n(q['p75'])} · "
-                f"p95 {_n(q['p95'])} · max {_n(r['max'])}<br><small>lowest: "
-                + ", ".join(_n(v) for v in r["lowest"]) + " · highest: "
-                + ", ".join(_n(v) for v in r["highest"]) + "</small>"
-            )
-        elif r.get("top"):
-            summary = " · ".join(
-                f"<code>{_e(t['value'])}</code> ({_n(t['rows'])})" for t in r["top"])
-        else:
-            summary = "<small>free text; values not listed</small>"
-        unique = r["n"] and r["distinct"] == r["n"]
-        out.append([f"<code>{_e(r['field'])}</code>", _n(r["n"]),
-                    ("⚠️ " if r["missing"] and r["n"] else "") + _n(r["missing"]),
-                    _n(r["distinct"]) + (" <small>(all unique)</small>" if unique else ""),
-                    summary])
-    return _grid(["field", "n", "missing", "distinct", "values"], out)
-
-
 def matrix(details: dict[str, dict]) -> str:
     """Datasets x checks, for the across-archives page."""
     with_qc = {ds: d["qc"] for ds, d in details.items() if d.get("qc")}
@@ -352,4 +328,55 @@ def sample_records(label: str, rows: list[dict], total: int | None = None) -> st
             f"records, {len(columns)} columns</summary>"
             f'<div class="sample-scroll"><table class="table table-sm qc-table sample-table">'
             f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div></details>")
+
+
+# --------------------------------------------------------------------------- DarwinCore_quickCheck
+
+def quickcheck_results(qcq: dict) -> str:
+    """The web checker's Results table: check name, then its ✅ / ⚠️ / ❌ message(s)."""
+    body = "".join(
+        f'<tr id="qc-quick-{_e(r["id"])}"><th scope="row">{_e(r["check"])}</th>'
+        f"<td>{'<br>'.join(_e(m) for m in r['messages'])}</td></tr>"
+        for r in qcq["results"]
+    )
+    return ('<table class="table table-sm qc-table quickcheck-results">'
+            "<thead><tr><th></th><th>Result</th></tr></thead>"
+            f"<tbody>{body}</tbody></table>")
+
+
+def dataframes_summary(qcq: dict) -> str:
+    """The web checker's 'Summary of Loaded DataFrames': shape and describe(include='all').T."""
+    parts = []
+    for frame in qcq["dataframes"]:
+        rows = [
+            [f"<code>{_e(r['column'])}</code>", _n(r["count"]),
+             "" if r["unique"] is None else _n(r["unique"]),
+             "" if r["top"] is None else _e(r["top"]),
+             "" if r["freq"] is None else _n(r["freq"])]
+            for r in frame["describe"]
+        ]
+        parts.append(
+            f"<h4>{_e(frame['name'])}</h4><p>Rows: {_n(frame['rows'])} | "
+            f"Columns: {_n(frame['columns'])}</p>"
+            + _grid(["", "count", "unique", "top", "freq"], rows)
+        )
+    return ('<details class="sample-records quickcheck-frames"><summary>Summary of Loaded '
+            f'DataFrames</summary><div class="sample-scroll">{"".join(parts)}</div></details>')
+
+
+def quickcheck_matrix(details: dict[str, dict]) -> str:
+    """Datasets x quickCheck checks, for the across-archives page."""
+    with_qc = {ds: d["quickcheck"] for ds, d in details.items() if d.get("quickcheck")}
+    if not with_qc:
+        return ""
+    first = next(iter(with_qc.values()))
+    headers = ["dataset"] + [r["check"] for r in first["results"]]
+    rows = []
+    for ds, qcq in with_qc.items():
+        cells = [f'<a href="reports/{_e(ds)}.html#darwincore_quickcheck">{_e(ds)}</a>']
+        for r in qcq["results"]:
+            tip = " ".join(r["messages"])[:300]
+            cells.append(f'<span title="{_e(tip)}">{badge(r["status"])}</span>')
+        rows.append(cells)
+    return f'<div class="sample-scroll">{_grid(headers, rows, cls="qc-matrix")}</div>'
 

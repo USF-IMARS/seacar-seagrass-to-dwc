@@ -87,8 +87,12 @@ def test_build_from_final_archive(tmp_path: Path):
     assert checks["identifiers"]["status"] == "pass"
     assert checks["extension_eventids"]["status"] == "pass"
     assert checks["onland"]["status"] == "skip"  # tests run offline
-    describe = {row["field"]: row for row in details["qc"]["describe"]["event"]}
-    assert describe["eventID"]["distinct"] == describe["eventID"]["n"] == 2
+    quick = {r["id"]: r for r in details["quickcheck"]["results"]}
+    assert quick["event_dupes"]["messages"] == ["✅ No duplicate eventIDs!"]
+    assert quick["merge"]["status"] == "pass"
+    frames = {f["name"]: f for f in details["quickcheck"]["dataframes"]}
+    event_id = next(r for r in frames["Event"]["describe"] if r["column"] == "eventID")
+    assert event_id["count"] == event_id["unique"] == 2
     assert details["samples"]["event"][0]["eventDate"] == "2021-03-15"
 
     assert (archive_dir / "event.txt").is_file()

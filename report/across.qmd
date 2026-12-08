@@ -118,6 +118,21 @@ else:
     print("_(no OBIS check results yet -- regenerate the bundles)_")
 ```
 
+## DarwinCore_quickCheck
+
+Each archive against the [Darwin Core Checker](https://mathewbiddle.github.io/DarwinCore_quickCheck/).
+Hover a result for its message.
+
+```{python}
+#| output: asis
+#| echo: false
+markup = report_qc.quickcheck_matrix(details)
+if markup:
+    raw_html(markup)
+else:
+    print("_(no quickCheck results yet -- regenerate the bundles)_")
+```
+
 ## Temporal extent
 
 When each archive's events were sampled. Hover a cell for its count; each

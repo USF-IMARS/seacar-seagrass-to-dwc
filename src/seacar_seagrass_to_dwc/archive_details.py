@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from lxml import etree
 
-from . import qc
+from . import qc, quickcheck
 from .contract import ARCHIVE_FILES, ARCHIVE_TABLES, archive_zip_name, read_table
 from .validate import validate_archive
 
@@ -600,8 +600,11 @@ def build(
         "event_values": _event_values(event),
         "measurements": measurements,
         "relationships": relationships,
-        "qc": qc.run(tables, cache_path=repo / "data" / "qc_cache" / "obis_lookups.json",
-                     meta_path=archive_dir / "meta.xml"),
+        "qc": qc.run(tables, cache_path=repo / "data" / "qc_cache" / "obis_lookups.json"),
+        "quickcheck": quickcheck.run(
+            tables, cache_path=repo / "data" / "qc_cache" / "obis_lookups.json",
+            meta_path=archive_dir / "meta.xml",
+        ),
         "samples": {
             "event": _samples(event),
             "occurrence": _samples(occurrence),

@@ -38,12 +38,12 @@ page per completed archive, computed from the final archive tables, EML,
 measurement extent; the OBIS data-quality checks
 ([OBIS manual](https://manual.obis.org/data_qc.html), in obistools order: WoRMS
 taxon match, required fields, expected area, on land, depth vs bathymetry,
-ISO 8601 dates, eventID/parentEventID and extension IDs, and an
-`Hmisc::describe`-style column summary) and two from
-[DarwinCore_quickCheck](https://github.com/mathewbiddle/DarwinCore_quickCheck)
-(the tables flatten into one record per measurement; every column is a current
-Darwin Core term); plus file sizes, metadata, and sample
-records. Shoreline and bathymetry come from the OBIS xylookup API, taxa from
+ISO 8601 dates, measurementID/parentEventID and extension IDs); a
+[DarwinCore_quickCheck](https://mathewbiddle.github.io/DarwinCore_quickCheck/)
+section laid out like that checker's output (required columns, duplicate IDs,
+blank values, coordinate bounds, depth consistency, WoRMS names, table merge,
+Darwin Core terms, and a summary of each table); plus file sizes, metadata,
+and sample records. Shoreline and bathymetry come from the OBIS xylookup API, taxa from
 WoRMS and terms from the TDWG term list, cached in `data/qc_cache/`; offline, those checks show "Not run". Build status and review status are
 separate: an archive can exist while its write-ups are still unreviewed, and
 review flags are not part of the QA report.
@@ -144,8 +144,8 @@ only step.
   displays.
 - [DarwinCore_quickCheck](https://github.com/mathewbiddle/DarwinCore_quickCheck)
   (Python): a quick pass/fail check of uploaded Event, Occurrence and eMoF CSVs;
-  we added its table-flattening and Darwin Core term checks, adjusted for
-  event-level measurements.
+  the report reproduces its checks and output layout in its own section, with
+  the table merge adjusted for event-level measurements.
 - [EMODnetBiocheck](https://github.com/EMODnet/EMODnetBiocheck) (R): checks IPT
   resources or archives against the OBIS guidelines; it covers similar ground
   but runs after publishing to an IPT, while we check before upload.

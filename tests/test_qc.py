@@ -60,6 +60,7 @@ def test_coordinates_out_of_area_and_zero():
     check, stations = qc.check_coordinates(tables["event"])
     assert check["status"] == "fail"
     assert check["zero"] == 1
+    assert "out_of_range" not in check  # quickCheck's latitude/longitude checks
     assert check["stations_outside"] == 2  # 0,0 and New York are both outside Florida
     assert len(stations) == 2
 
@@ -133,14 +134,6 @@ def test_taxa_qualifier_and_non_marine(monkeypatch):
                               "isMarine": 0, "isBrackish": 0})
     check = qc.check_taxa(occurrence.iloc[[1]], {"xy": {}, "aphia": {}}, lookups=True)
     assert check["status"] == "fail"
-
-
-def test_describe_numeric_and_text():
-    frame = pd.DataFrame({"n": ["1", "2", "3", ""], "t": ["a", "a", "b", "c"]})
-    rows = {r["field"]: r for r in qc.describe(frame)}
-    assert rows["n"]["type"] == "numeric" and rows["n"]["missing"] == 1
-    assert rows["n"]["lowest"] == [1.0, 2.0, 3.0]
-    assert rows["t"]["top"][0] == {"value": "a", "rows": 2}
 
 
 def test_report_renders_every_check(monkeypatch):
