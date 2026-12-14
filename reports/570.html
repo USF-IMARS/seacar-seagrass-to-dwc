@@ -1,0 +1,3688 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-11">
+<meta name="description" content="Charlotte Harbor Aquatic Preserves, southwest Florida, USA (Cape Haze, Gasparilla Sound-Charlotte Harbor, Lemon Bay, Matlacha Pass, Pine Island Sound)">
+
+<title>Charlotte Harbor Seagrass Monitoring – SEACAR Seagrass to Darwin Core</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-fed2927b5d71da76dad1d9df0395c5a2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">SEACAR Seagrass to Darwin Core</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../listing.html"> 
+<span class="menu-text">Datasets</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../across.html"> 
+<span class="menu-text">Across archives</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/7yl4r/seacar-seagrass-to-dwc"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#raw-dataset" id="toc-raw-dataset" class="nav-link active" data-scroll-target="#raw-dataset">Raw dataset</a>
+  <ul class="collapse">
+  <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
+  <li><a href="#columns" id="toc-columns" class="nav-link" data-scroll-target="#columns">Columns</a></li>
+  </ul></li>
+  <li><a href="#archive-at-a-glance" id="toc-archive-at-a-glance" class="nav-link" data-scroll-target="#archive-at-a-glance">Archive at a glance</a></li>
+  <li><a href="#spatial-extent" id="toc-spatial-extent" class="nav-link" data-scroll-target="#spatial-extent">Spatial extent</a></li>
+  <li><a href="#temporal-extent" id="toc-temporal-extent" class="nav-link" data-scroll-target="#temporal-extent">Temporal extent</a></li>
+  <li><a href="#taxonomic-extent" id="toc-taxonomic-extent" class="nav-link" data-scroll-target="#taxonomic-extent">Taxonomic extent</a></li>
+  <li><a href="#measurement-extent" id="toc-measurement-extent" class="nav-link" data-scroll-target="#measurement-extent">Measurement extent</a></li>
+  <li><a href="#obis-quality-checks" id="toc-obis-quality-checks" class="nav-link" data-scroll-target="#obis-quality-checks">OBIS quality checks</a>
+  <ul class="collapse">
+  <li><a href="#qc-taxa" id="toc-qc-taxa" class="nav-link" data-scroll-target="#qc-taxa">Taxon names match WoRMS</a></li>
+  <li><a href="#qc-required_fields" id="toc-qc-required_fields" class="nav-link" data-scroll-target="#qc-required_fields">Required fields</a></li>
+  <li><a href="#qc-coordinates" id="toc-qc-coordinates" class="nav-link" data-scroll-target="#qc-coordinates">Coordinates in the expected area</a></li>
+  <li><a href="#qc-onland" id="toc-qc-onland" class="nav-link" data-scroll-target="#qc-onland">Points not on land</a></li>
+  <li><a href="#qc-depth" id="toc-qc-depth" class="nav-link" data-scroll-target="#qc-depth">Depths and bathymetry</a></li>
+  <li><a href="#qc-dates" id="toc-qc-dates" class="nav-link" data-scroll-target="#qc-dates">Dates follow ISO 8601</a></li>
+  <li><a href="#qc-identifiers" id="toc-qc-identifiers" class="nav-link" data-scroll-target="#qc-identifiers">Measurement and parent identifiers</a></li>
+  <li><a href="#qc-extension_eventids" id="toc-qc-extension_eventids" class="nav-link" data-scroll-target="#qc-extension_eventids">Extension identifiers</a></li>
+  </ul></li>
+  <li><a href="#darwincore_quickcheck" id="toc-darwincore_quickcheck" class="nav-link" data-scroll-target="#darwincore_quickcheck">DarwinCore_quickCheck</a>
+  <ul class="collapse">
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results:</a></li>
+  <li><a href="#qc-flatten" id="toc-qc-flatten" class="nav-link" data-scroll-target="#qc-flatten">Merge tables</a></li>
+  <li><a href="#qc-terms" id="toc-qc-terms" class="nav-link" data-scroll-target="#qc-terms">Check Darwin Core terms</a></li>
+  </ul></li>
+  <li><a href="#archive-files-and-eml-metadata" id="toc-archive-files-and-eml-metadata" class="nav-link" data-scroll-target="#archive-files-and-eml-metadata">Archive files and EML metadata</a></li>
+  <li><a href="#sample-records" id="toc-sample-records" class="nav-link" data-scroll-target="#sample-records">Sample records</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Charlotte Harbor Seagrass Monitoring</h1>
+</div>
+
+<div>
+  <div class="description">
+    Charlotte Harbor Aquatic Preserves, southwest Florida, USA (Cape Haze, Gasparilla Sound-Charlotte Harbor, Lemon Bay, Matlacha Pass, Pine Island Sound)
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 11, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!--
+Filled in per-dataset by generate_reports.py. Everything below is read from
+report/bundles/<id>/archive_details.json. The "Raw dataset" section describes the
+raw SEACAR export (raw_columns.py) so each archive value can be traced to its
+source column; everything after it comes from the completed Darwin Core Archive
+on disk: this page is a check on what will actually be published.
+-->
+<section id="raw-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="raw-dataset">Raw dataset</h2>
+<p>The SEACAR export <code>SAV - 570.txt</code> has <strong>61,987</strong> rows in long format: each row is one value. <code>ResultValue</code> holds the value, <code>ParameterID</code> says what it measures, <code>SpeciesID</code> says which taxon (or non-taxon code) it belongs to, and <code>SampleDate</code>, <code>ProgramLocationID</code> and <code>QuadIdentifier</code> / <code>SiteIdentifier</code> say when and where it was sampled. Definitions are SEACAR’s own (the <code>Col_SAV</code> sheet of <code>SEACAR_Metadata.xlsx</code>); the use column is the pipeline’s usual mapping, and dataset-specific choices are in the transformation write-up.</p>
+<section id="parameters" class="level3">
+<h3 class="anchored" data-anchor-id="parameters">Parameters</h3>
+<p>What <code>ResultValue</code> means on each row, and the measurement it became in the archive.</p>
+<table class="table table-sm qc-table raw-parameters caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">ParameterID</th>
+<th data-quarto-table-cell-role="th">ParameterName</th>
+<th data-quarto-table-cell-role="th">Units</th>
+<th data-quarto-table-cell-role="th">Rows</th>
+<th data-quarto-table-cell-role="th">measurementType (unit)</th>
+<th data-quarto-table-cell-role="th">How it is mapped</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>21</code></td>
+<td>Braun Blanquet Score</td>
+<td>Score</td>
+<td>30,988</td>
+<td><code>percentCover</code> (Percent)</td>
+<td>Braun-Blanquet class -&gt; midpoint percent cover; class in measurementRemarks; macroalgaeCover for macroalgae</td>
+</tr>
+<tr class="even">
+<td><code>69</code></td>
+<td>Presence/Absence</td>
+<td>Y/N</td>
+<td>30,981</td>
+<td><em>no measurement row</em></td>
+<td>never a measurement; sets occurrenceStatus (1 present, 0 absent)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="columns" class="level3">
+<h3 class="anchored" data-anchor-id="columns">Columns</h3>
+<div class="sample-scroll">
+<table class="table table-sm qc-table raw-columns caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Column</th>
+<th data-quarto-table-cell-role="th">In this export</th>
+<th data-quarto-table-cell-role="th">Use in the archive</th>
+<th data-quarto-table-cell-role="th">SEACAR definition (Col_SAV)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ProgramID</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>570</code></span></td>
+<td>Dataset id; first part of eventID</td>
+<td>Unique ID assigned to each program, (also the number at the end of each DDI program page URL, e.g., https://data.florida-seacar.org/programs/details/468)</td>
+</tr>
+<tr class="even">
+<td><code>ProgramName</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>Charlotte Harbor Seagrass Monitoring</code></span></td>
+<td>Dataset title (EML); not a per-record term</td>
+<td>Name of the program</td>
+</tr>
+<tr class="odd">
+<td><code>Habitat</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>Submerged Aquatic Vegetation</code></span></td>
+<td>habitat</td>
+<td>The SEACAR habitat category associated with each data record</td>
+</tr>
+<tr class="even">
+<td><code>ParameterID</code></td>
+<td>every row; 2 distinct<br>
+<span class="examples">e.g. <code>21</code>, <code>69</code></span></td>
+<td>Says what ResultValue measures; chooses measurementType; part of measurementID (P&lt;id&gt;)</td>
+<td>Unique ID corresponding with each Habitat x IndicatorID x ParameterName combination</td>
+</tr>
+<tr class="odd">
+<td><code>ParameterName</code></td>
+<td>every row; 2 distinct<br>
+<span class="examples">e.g. <code>Braun Blanquet Score</code>, <code>Presence/Absence</code></span></td>
+<td>Label of the parameter (with ParameterID, chooses measurementType)</td>
+<td>The SEACAR parameter category associated with each data record, see "Ref_Parameters" worksheet</td>
+</tr>
+<tr class="even">
+<td><code>ParameterUnits</code></td>
+<td>every row; 2 distinct<br>
+<span class="examples">e.g. <code>Score</code>, <code>Y/N</code></span></td>
+<td>Unit of ResultValue; sets measurementUnit</td>
+<td>Standardized units for each ParameterName, see "Ref_Parameters" worksheet</td>
+</tr>
+<tr class="odd">
+<td><code>ResultValue</code></td>
+<td>every row; 9 distinct<br>
+<span class="examples">e.g. <code>1.00000000</code>, <code>.00000000</code>, <code>.50000000</code></span></td>
+<td>The value: measurementValue (converted where the method says, e.g. Braun-Blanquet midpoints); a Presence/Absence value becomes occurrenceStatus</td>
+<td>Program-reported result value converted to the corresponding ParameterUnits</td>
+</tr>
+<tr class="even">
+<td><code>SampleDate</code></td>
+<td>every row; 877 distinct<br>
+<span class="examples">e.g. <code>1998-07-24 00:00:00.000</code>, <code>2012-08-08 00:00:00.000</code>, <code>2014-08-12 00:00:00.000</code></span></td>
+<td>eventDate, year, month; part of eventID</td>
+<td>Date of sampling event (standardized to EST ~ UTC-5)</td>
+</tr>
+<tr class="odd">
+<td><code>SEACAR_QAQCFlagCode</code></td>
+<td>every row; 3 distinct<br>
+<span class="examples">e.g. <code>7Q</code>, <code>1Q/7Q</code>, <code>7Q/15Q</code></span></td>
+<td>Quality flag; in measurementRemarks and eventRemarks</td>
+<td>SEACAR specific qualifer flag code(s) to indicate important information about the record, e.g., whether the result was outside of parameter thresholds, had a program-assigned flag that qualified it for exclusion from SEACAR analyses, was a Secchi on bottom value without a corresponding TotalDepth_m value, etc.; see "Ref_QAQCFlag" worksheet</td>
+</tr>
+<tr class="even">
+<td><code>SEACAR_QAQC_Description</code></td>
+<td>every row; 3 distinct<br>
+<span class="examples">e.g. <code>7Q - No defined thresholds for this parameter</code>, <code>1Q - Calculated by SEACAR/7Q - No defined thresholds for th…</code>, <code>7Q - No defined thresholds for this parameter/15Q - Unexpec…</code></span></td>
+<td>Quality flag text; copied into measurementRemarks</td>
+<td>Brief descriptor of the meaning of the SEACAR_QAQCFlagCode</td>
+</tr>
+<tr class="odd">
+<td><code>Include</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>1</code></span></td>
+<td>Rows with Include ≠ 1 (excluded by SEACAR QA) are dropped</td>
+<td>SEACAR-specific Y/N variable indicating whether the ResultValue should be excluded from SEACAR analyses based on the SEACAR_QAQCFlagCode value(s), see "Ref_WQ_Include" worksheet</td>
+</tr>
+<tr class="even">
+<td><code>LocationID</code></td>
+<td>every row; 63 distinct<br>
+<span class="examples">e.g. <code>1005623</code>, <code>1045099</code>, <code>1005651</code></span></td>
+<td>Used to find duplicate rows only</td>
+<td>Unique ID for each sample location, based on coordinates (OriginalLatitude/OriginalLongitude)</td>
+</tr>
+<tr class="odd">
+<td><code>ProgramLocationID</code></td>
+<td>every row; 63 distinct<br>
+<span class="examples">e.g. <code>MP05</code>, <code>CR04a</code>, <code>SC03</code></span></td>
+<td>Station; part of eventID and named in eventRemarks</td>
+<td>Sample location/station name assigned by the Program</td>
+</tr>
+<tr class="even">
+<td><code>OriginalLatitude</code></td>
+<td>every row; 62 distinct<br>
+<span class="examples">e.g. <code>26.51696000</code>, <code>26.52975000</code>, <code>26.47767000</code></span></td>
+<td>decimalLatitude (WGS84)</td>
+<td>Latitude of the sampling location in decimal degrees (WGS84)</td>
+</tr>
+<tr class="odd">
+<td><code>OriginalLongitude</code></td>
+<td>every row; 62 distinct<br>
+<span class="examples">e.g. <code>-82.05627000</code>, <code>-82.02261110</code>, <code>-82.02605000</code></span></td>
+<td>decimalLongitude (WGS84)</td>
+<td>Longitude of the sampling location in decimal degrees (WGS84)</td>
+</tr>
+<tr class="even">
+<td><code>ManagedAreaName</code></td>
+<td>44,079 of 61,987 rows; 5 distinct<br>
+<span class="examples">e.g. <code>18 - Gasparilla Sound-Charlotte Harbor Aquatic Preserve</code>, <code>34 - Pine Island Sound Aquatic Preserve</code>, <code>25 - Lemon Bay Aquatic Preserve</code></span></td>
+<td>locality</td>
+<td>Name(s) of Office of Resilience and Coastal Protection managed area(s) containing the sample location</td>
+</tr>
+<tr class="odd">
+<td><code>SpeciesID</code></td>
+<td>every row; 18 distinct<br>
+<span class="examples">e.g. <code>15472</code>, <code>2795</code>, <code>4963</code></span></td>
+<td>Taxon key into Ref_Species: scientificName, classification, WoRMS LSID; part of occurrenceID. Non-taxon codes (e.g. Total seagrass) become event-level facts</td>
+<td>Unique ID assigned by SEACAR for each CommonIdentifier, see "Ref_Species" worksheet</td>
+</tr>
+<tr class="even">
+<td><code>CommonIdentifier</code></td>
+<td>every row; 18 distinct<br>
+<span class="examples">e.g. <code>Total seagrass</code>, <code>Halodule wrightii</code>, <code>Thalassia testudinum</code></span></td>
+<td>vernacularName; names the non-taxon codes</td>
+<td>Standardized taxon name assigned to the Program-supplied taxon name/code, see "Mthd_SpeciesCrosswalk" worksheet</td>
+</tr>
+<tr class="odd">
+<td><code>GenusName</code></td>
+<td>27,474 of 61,987 rows; 10 distinct<br>
+<span class="examples">e.g. <code>Halodule</code>, <code>Thalassia</code>, <code>Syringodium</code></span></td>
+<td>genus</td>
+<td>Genus name corresponding with the CommonIdentifier</td>
+</tr>
+<tr class="even">
+<td><code>SpeciesGroup1</code></td>
+<td>61,683 of 61,987 rows; 2 distinct<br>
+<span class="examples">e.g. <code>Seagrass</code>, <code>Macroalgae</code></span></td>
+<td>Seagrass or Macroalgae: chooses percentCover or macroalgaeCover</td>
+<td>Habitat-related taxon groupings used for the SEACAR analyses, see "Ref_SpeciesGroups" worksheet</td>
+</tr>
+<tr class="odd">
+<td><code>Drift_Attached</code></td>
+<td>5,444 of 61,987 rows; 2 distinct<br>
+<span class="examples">e.g. <code>Drift</code>, <code>Attached</code></span></td>
+<td>occurrenceRemarks</td>
+<td>Denotes if the ResultValue represents drift or attached algae</td>
+</tr>
+<tr class="even">
+<td><code>SurveyMethod</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>Fixed</code></span></td>
+<td>samplingProtocol</td>
+<td>Denotes the site-level sampling strategy (Fixed/Random)</td>
+</tr>
+<tr class="odd">
+<td><code>ReportingLevel</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>Quadrat</code></span></td>
+<td>Checks the event grain (e.g. Quadrat)</td>
+<td>Denotes if the ResultValue represents an individual sample (Quadrat) or is an aggregation of multiple sample values (Site)</td>
+</tr>
+<tr class="even">
+<td><code>QuadSize_m2</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>1.0000</code></span></td>
+<td>sampleSizeValue (square metre)</td>
+<td>Denotes the surface area, in square meters, of the quadrat used</td>
+</tr>
+<tr class="odd">
+<td><code>Grid_n</code></td>
+<td><em>empty in this export</em></td>
+<td>⚠️ Method detail (grid points per quadrat); samplingProtocol when present</td>
+<td>For quadrats subdivided into grids, denotes the total number of grid-squares per quadrat</td>
+</tr>
+<tr class="even">
+<td><code>PlotSize_m2</code></td>
+<td><em>empty in this export</em></td>
+<td>⚠️ sampleSizeValue when there is no quadrat size</td>
+<td>Denotes the surface area, in square meters, of the plot used for sampling</td>
+</tr>
+<tr class="odd">
+<td><code>Depth_M</code></td>
+<td><em>empty in this export</em></td>
+<td>⚠️ verbatimDepth (m)</td>
+<td>Water depth, in meters, at the sample location</td>
+</tr>
+<tr class="even">
+<td><code>QuadIdentifier</code></td>
+<td>every row; 1,482 distinct<br>
+<span class="examples">e.g. <code>0</code>, <code>50</code>, <code>100</code></span></td>
+<td>Quadrat; last part of eventID (one event per quadrat) when filled</td>
+<td>Unique ID corresponding with the quadrat sample</td>
+</tr>
+<tr class="odd">
+<td><code>SiteIdentifier</code></td>
+<td>every row; 63 distinct<br>
+<span class="examples">e.g. <code>MP05</code>, <code>CR04a</code>, <code>SC03</code></span></td>
+<td>Site; part of eventID when there is no quadrat key; eventRemarks</td>
+<td>Unique ID corresponding with the sampling area (i.e., transect-level) location</td>
+</tr>
+</tbody>
+</table>
+</div><details class="sample-records"><summary>Columns not used in the archive (21)</summary><div class="sample-scroll">
+<table class="table table-sm qc-table raw-columns caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Column</th>
+<th data-quarto-table-cell-role="th">In this export</th>
+<th data-quarto-table-cell-role="th">Use in the archive</th>
+<th data-quarto-table-cell-role="th">SEACAR definition (Col_SAV)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>RowID</code></td>
+<td>every row; 61,987 distinct<br>
+<span class="examples">e.g. <code>53</code>, <code>54</code>, <code>58</code></span></td>
+<td>Not used</td>
+<td>Unique ID assigned to each row within table</td>
+</tr>
+<tr class="even">
+<td><code>IndicatorID</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>1</code></span></td>
+<td>Not used (SEACAR indicator key)</td>
+<td>Unique ID corresponding with each Habitat x IndicatorName combination</td>
+</tr>
+<tr class="odd">
+<td><code>IndicatorName</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>Percent Cover</code></span></td>
+<td>Not used (SEACAR indicator label)</td>
+<td>The SEACAR indicator category associated with each data record</td>
+</tr>
+<tr class="even">
+<td><code>Year</code></td>
+<td>every row; 28 distinct<br>
+<span class="examples">e.g. <code>2004</code>, <code>2003</code>, <code>2022</code></span></td>
+<td>Not used (repeats SampleDate)</td>
+<td>Year of sampling event</td>
+</tr>
+<tr class="odd">
+<td><code>Month</code></td>
+<td>every row; 12 distinct<br>
+<span class="examples">e.g. <code>8</code>, <code>9</code>, <code>10</code></span></td>
+<td>Not used (repeats SampleDate)</td>
+<td>Month of sampling event</td>
+</tr>
+<tr class="even">
+<td><code>AreaID</code></td>
+<td>44,079 of 61,987 rows; 5 distinct<br>
+<span class="examples">e.g. <code>18</code>, <code>34</code>, <code>25</code></span></td>
+<td>Not used (managed area key)</td>
+<td>Unique ID(s) corresponding with the ManagedAreaName value(s)</td>
+</tr>
+<tr class="odd">
+<td><code>AreaID_Buff</code></td>
+<td>47,253 of 61,987 rows; 9 distinct<br>
+<span class="examples">e.g. <code>18</code>, <code>34</code>, <code>28</code></span></td>
+<td>Not used</td>
+<td>Unique ID(s) corresponding with the ManagedAreaName_Buff value(s)</td>
+</tr>
+<tr class="even">
+<td><code>ManagedAreaName_Buff</code></td>
+<td>47,253 of 61,987 rows; 9 distinct<br>
+<span class="examples">e.g. <code>18 - Gasparilla Sound-Charlotte Harbor Aquatic Preserve</code>, <code>34 - Pine Island Sound Aquatic Preserve</code>, <code>28 - Matlacha Pass Aquatic Preserve</code></span></td>
+<td>Not used</td>
+<td>Name(s) of Office of Resilience and Coastal Protection managed area(s) containing the sample location, but buffered by 1 mile for use with SEACAR coastal wetland analyses</td>
+</tr>
+<tr class="odd">
+<td><code>EstuarineMarine</code></td>
+<td>every row; 2 distinct<br>
+<span class="examples">e.g. <code>1</code>, <code>0</code></span></td>
+<td>Not used</td>
+<td>Denotes whether sample location is within estuarine, marine, or fresh waters (1 = Estuarine/Marine waters, 0 = Inland/Freshwater, NULL = Undefined)</td>
+</tr>
+<tr class="even">
+<td><code>OIMMP</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>Southwest Florida</code></span></td>
+<td>Not used</td>
+<td>Name of the Florida Fish and Wildlife Conservation Commission Oyster Integrated Mapping and Monitoring Program (OIMMP) region that contains the sample location</td>
+</tr>
+<tr class="odd">
+<td><code>CHIMMP</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>Charlotte Harbor and Estero Bay</code></span></td>
+<td>Not used</td>
+<td>Name of the Florida Fish and Wildlife Conservation Commission Coastal Habitat Integrated Mapping and Monitoring Program (CHIMMP) region that contains the sample location</td>
+</tr>
+<tr class="even">
+<td><code>CoralRegion</code></td>
+<td><em>empty in this export</em></td>
+<td>Not used</td>
+<td>Name of the region defined by the SEACAR Coral Subject Matter Expert Team that contains the sample location</td>
+</tr>
+<tr class="odd">
+<td><code>SpeciesName</code></td>
+<td>27,302 of 61,987 rows; 13 distinct<br>
+<span class="examples">e.g. <code>wrightii</code>, <code>testudinum</code>, <code>filiforme</code></span></td>
+<td>Not used (scientificName comes from Ref_Species)</td>
+<td>Species epithet corresponding with the CommonIdentifier</td>
+</tr>
+<tr class="even">
+<td><code>Group1ID</code></td>
+<td>61,683 of 61,987 rows; 2 distinct<br>
+<span class="examples">e.g. <code>15</code>, <code>5</code></span></td>
+<td>Not used</td>
+<td>Unique ID corresponding with the SpeciesGroup1 value, see "Ref_SpeciesGroups" worksheet</td>
+</tr>
+<tr class="odd">
+<td><code>Group2ID</code></td>
+<td><em>empty in this export</em></td>
+<td>Not used</td>
+<td>Unique ID corresponding with the SpeciesGroup2 value, see "Ref_SpeciesGroups" worksheet</td>
+</tr>
+<tr class="even">
+<td><code>SpeciesGroup2</code></td>
+<td><em>empty in this export</em></td>
+<td>Not used</td>
+<td>Nekton-related taxon groupings used for the SEACAR analyses, see "Ref_SpeciesGroups" worksheet</td>
+</tr>
+<tr class="odd">
+<td><code>HabitatClassification</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>Natural</code></span></td>
+<td>Not used</td>
+<td>Denotes if the ResultValue is from a natural or restored location (Natural/Restored)</td>
+</tr>
+<tr class="even">
+<td><code>AA_Reported</code></td>
+<td>30,997 of 61,987 rows; 1 distinct<br>
+<span class="examples">e.g. <code>1</code></span></td>
+<td>Not used</td>
+<td>Indicates whether values for attached algae are reported by the program (1 = TRUE/0 = FALSE)</td>
+</tr>
+<tr class="odd">
+<td><code>DA_Reported</code></td>
+<td>30,997 of 61,987 rows; 1 distinct<br>
+<span class="examples">e.g. <code>1</code></span></td>
+<td>Not used</td>
+<td>Indicates whether values for drift algae are reported by the program (1 = TRUE/0 = FALSE)</td>
+</tr>
+<tr class="even">
+<td><code>ZeroCoverReported</code></td>
+<td>30,997 of 61,987 rows; 1 distinct<br>
+<span class="examples">e.g. <code>1</code></span></td>
+<td>Not used</td>
+<td>Indicates whether observations with no cover are reported as zero (0) values (1 = TRUE/0 = FALSE)</td>
+</tr>
+<tr class="odd">
+<td><code>ExportVersion</code></td>
+<td>every row; 1 distinct<br>
+<span class="examples">e.g. <code>2026-09-03 13:15:33.273</code></span></td>
+<td>Not used</td>
+<td>The SEACAR database version date used to create the export file</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+</section>
+</section>
+<section id="archive-at-a-glance" class="level2">
+<h2 class="anchored" data-anchor-id="archive-at-a-glance">Archive at a glance</h2>
+<p><strong>Archive:</strong> <code>seacar-570-dwca.zip</code> (540.3 KB) · built <strong>2026-12-11</strong></p>
+<p><strong>Records:</strong> <strong>13,601</strong> events · <strong>13,725</strong> occurrences · <strong>28,269</strong> measurements</p>
+<p><strong>Publisher / creator:</strong> Florida Department of Environmental Protection (DEP), Office of Resilience and Coastal Protection (RCP), Charlotte Harbor Aquatic Preserves</p>
+<p><strong>Source:</strong> <a href="https://data.florida-seacar.org/programs/details/570">https://data.florida-seacar.org/programs/details/570</a></p>
+<blockquote class="blockquote">
+<p>Florida Department of Environmental Protection (DEP), Office of Resilience and Coastal Protection (RCP), Charlotte Harbor Aquatic Preserves. (2025). Charlotte Harbor Seagrass Monitoring. Updated 03/23/2026. Distributed by: SEACAR Data Discovery Interface, Office of Resilience and Coastal Protection, Florida Department of Environmental Protection. https://data.florida-seacar.org/programs/details/570</p>
+</blockquote>
+<p><strong>Validation:</strong> ✅ passed</p>
+<p><strong>OBIS quality checks:</strong> ❌ 2 fail · ⚠️ 1 review · ✅ 4 pass · ⏭️ 1 not run (<a href="#obis-quality-checks">details</a>)</p>
+<p><strong>DarwinCore_quickCheck:</strong> ⚠️ 5 review · ✅ 9 pass (<a href="#darwincore_quickcheck">details</a>)</p>
+</section>
+<section id="spatial-extent" class="level2">
+<h2 class="anchored" data-anchor-id="spatial-extent">Spatial extent</h2>
+<p><strong>Bounding box:</strong> west <strong>-82.400010</strong> · east <strong>-81.829722</strong> · south <strong>26.458070</strong> · north <strong>27.005270</strong></p>
+<p><strong>Centroid:</strong> 26.715776, -82.119987 · <strong>62</strong> unique coordinate pair(s) · <strong>6</strong> locality value(s)</p>
+<p><strong>Coordinate coverage:</strong> <strong>13,601</strong> of <strong>13,601</strong> events (100.0%)</p>
+<p>✅ The EML bounding box matches the archive event coordinates.</p>
+<link rel="stylesheet" href="../leaflet/leaflet.css">
+<div id="station-map-b625230805b2" style="height: 560px; width: 100%;">
+
+</div>
+<script>window.__seacarDefine = window.define; window.define = undefined;</script>
+<script src="../leaflet/leaflet.js"></script>
+<script>window.define = window.__seacarDefine; delete window.__seacarDefine;</script>
+<script>
+(function () {
+  var spec = {"groups":[{"label":"Event stations (62)","color":"#d62728","points":[[26.45807,-82.08589,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.45807, -82.08589"],[26.46846,-82.05805,"<b>(no locality)<\/b><br>26.46846, -82.05805"],[26.47767,-82.02605,"<b>(no locality)<\/b><br>26.47767, -82.02605"],[26.48421,-82.00986,"<b>(no locality)<\/b><br>26.48421, -82.00986"],[26.48635,-82.14862,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.48635, -82.14862"],[26.4866,-82.09004,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.48660, -82.09004"],[26.49355,-82.170823,"<b>(no locality)<\/b><br>26.49355, -82.17082"],[26.50404,-82.13016,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.50404, -82.13016"],[26.51689,-82.18182,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.51689, -82.18182"],[26.51696,-82.05627,"<b>(no locality)<\/b><br>26.51696, -82.05627"],[26.52599,-81.95608,"<b>(no locality)<\/b><br>26.52599, -81.95608"],[26.529139,-82.022417,"<b>(no locality)<\/b><br>26.52914, -82.02242"],[26.52975,-82.022611,"<b>(no locality)<\/b><br>26.52975, -82.02261"],[26.535305,-81.939,"<b>(no locality)<\/b><br>26.53531, -81.93900"],[26.54638,-82.19305,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.54638, -82.19305"],[26.55894,-82.07053,"<b>Matlacha Pass Aquatic Preserve<\/b><br>26.55894, -82.07053"],[26.56688,-82.11992,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.56688, -82.11992"],[26.59754,-82.0578,"<b>Matlacha Pass Aquatic Preserve<\/b><br>26.59754, -82.05780"],[26.59966,-82.15293,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.59966, -82.15293"],[26.60329,-82.2159,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.60329, -82.21590"],[26.630778,-81.884694,"<b>(no locality)<\/b><br>26.63078, -81.88469"],[26.631055,-81.885167,"<b>(no locality)<\/b><br>26.63105, -81.88517"],[26.63204,-82.17657,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.63204, -82.17657"],[26.6392,-82.08044,"<b>Matlacha Pass Aquatic Preserve<\/b><br>26.63920, -82.08044"],[26.67266,-81.86553,"<b>(no locality)<\/b><br>26.67266, -81.86553"],[26.67694,-82.22517,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.67694, -82.22517"],[26.689583,-81.829722,"<b>(no locality)<\/b><br>26.68958, -81.82972"],[26.69915,-82.18065,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.69915, -82.18065"],[26.70005,-82.08405,"<b>Matlacha Pass Aquatic Preserve<\/b><br>26.70005, -82.08405"],[26.70118,-82.12165,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.70118, -82.12165"],[26.73912,-82.25524,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.73912, -82.25524"],[26.74843,-82.06801,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.74843, -82.06801"],[26.76001,-82.0646,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.76001, -82.06460"],[26.76698,-82.24732,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.76698, -82.24732"],[26.77149,-82.24035,"<b>Cape Haze Aquatic Preserve<\/b><br>26.77149, -82.24035"],[26.77211,-82.20769,"<b>Cape Haze Aquatic Preserve<\/b><br>26.77211, -82.20769"],[26.78728,-82.14806,"<b>Cape Haze Aquatic Preserve<\/b><br>26.78728, -82.14806"],[26.79614,-82.26671,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.79614, -82.26671"],[26.81481,-82.26983,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.81481, -82.26983"],[26.83069,-82.26138,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.83069, -82.26138"],[26.83121,-82.15071,"<b>Cape Haze Aquatic Preserve<\/b><br>26.83121, -82.15071"],[26.83225,-82.27144,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.83225, -82.27144"],[26.83585,-82.06573,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.83585, -82.06573"],[26.86997,-82.15962,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.86997, -82.15962"],[26.873,-82.06141,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.87300, -82.06141"],[26.88516,-82.32329,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.88516, -82.32329"],[26.90757,-82.34927,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.90757, -82.34927"],[26.90886,-82.09597,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.90886, -82.09597"],[26.91387,-82.17718,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.91387, -82.17718"],[26.92119,-82.09382,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.92119, -82.09382"],[26.92796,-82.135,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.92796, -82.13500"],[26.9399,-82.36581,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.93990, -82.36581"],[26.94048,-82.17177,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.94048, -82.17177"],[26.94486,-82.35401,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.94486, -82.35401"],[26.94633,-82.03752,"<b>(no locality)<\/b><br>26.94633, -82.03752"],[26.94671,-82.20085,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.94671, -82.20085"],[26.95281,-82.11451,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.95281, -82.11451"],[26.96082,-82.18362,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.96082, -82.18362"],[26.96207,-82.2081,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.96207, -82.20810"],[26.9628,-81.9997,"<b>(no locality)<\/b><br>26.96280, -81.99970"],[26.99771,-82.40001,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.99771, -82.40001"],[27.00527,-82.25212,"<b>(no locality)<\/b><br>27.00527, -82.25212"]]}],"basemaps":[{"name":"OpenStreetMap","url":"https://tile.openstreetmap.org/{z}/{x}/{y}.png","options":{"maxZoom":19,"attribution":"&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap<\/a> contributors"}},{"name":"Satellite (Esri)","url":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}","options":{"maxZoom":19,"attribution":"Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"}},{"name":"Ocean (Esri)","url":"https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}","options":{"maxZoom":19,"maxNativeZoom":13,"attribution":"Tiles &copy; Esri &mdash; Sources: GEBCO, NOAA, CHS, OSU, UNH, CSUMB, National Geographic, DeLorme, NAVTEQ, and Esri"}}],"collapsed":true,"id":"station-map-b625230805b2"};
+  var map = L.map(spec.id, {preferCanvas: true, scrollWheelZoom: false});
+  // Wheel zoom only after the map is clicked, so page scrolling isn't hijacked.
+  map.on('click', function () { map.scrollWheelZoom.enable(); });
+  map.on('mouseout', function () { map.scrollWheelZoom.disable(); });
+
+  var basemaps = {};
+  spec.basemaps.forEach(function (b, i) {
+    basemaps[b.name] = L.tileLayer(b.url, b.options);
+    if (i === 0) { basemaps[b.name].addTo(map); }
+  });
+
+  var overlays = {}, bounds = [];
+  spec.groups.forEach(function (g) {
+    var layer = L.layerGroup();
+    g.points.forEach(function (p) {
+      L.circleMarker([p[0], p[1]], {
+        radius: 5, weight: 1, color: '#ffffff',
+        fillColor: g.color, fillOpacity: 0.9
+      }).bindTooltip(p[2]).addTo(layer);
+      bounds.push([p[0], p[1]]);
+    });
+    layer.addTo(map);
+    var swatch = '<span style="display:inline-block;width:10px;height:10px;' +
+      'border-radius:50%;margin-right:4px;background:' + g.color + '"></span>';
+    overlays[swatch + g.label] = layer;
+  });
+
+  if (bounds.length) {
+    map.fitBounds(bounds, {padding: [24, 24], maxZoom: 12});
+  } else {
+    map.setView([27.8, -83.5], 6);  // Florida
+  }
+  L.control.layers(basemaps, overlays, {collapsed: spec.collapsed}).addTo(map);
+  L.control.scale({imperial: false}).addTo(map);
+})();
+</script>
+<div id="f75804dc" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">locality (blank values are reported as-is)</th>
+<th data-quarto-table-cell-role="th">events</th>
+<th data-quarto-table-cell-role="th">coordinate pairs</th>
+<th data-quarto-table-cell-role="th">west</th>
+<th data-quarto-table-cell-role="th">east</th>
+<th data-quarto-table-cell-role="th">south</th>
+<th data-quarto-table-cell-role="th">north</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Gasparilla Sound-Charlotte Harbor Aquatic Pres...</td>
+<td>4601</td>
+<td>20</td>
+<td>-82.26983</td>
+<td>-82.061410</td>
+<td>26.70118</td>
+<td>26.96207</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>(blank)</td>
+<td>3945</td>
+<td>16</td>
+<td>-82.25212</td>
+<td>-81.829722</td>
+<td>26.46846</td>
+<td>27.00527</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Pine Island Sound Aquatic Preserve</td>
+<td>1958</td>
+<td>12</td>
+<td>-82.22517</td>
+<td>-82.085890</td>
+<td>26.45807</td>
+<td>26.69915</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Matlacha Pass Aquatic Preserve</td>
+<td>1090</td>
+<td>4</td>
+<td>-82.08405</td>
+<td>-82.057800</td>
+<td>26.55894</td>
+<td>26.70005</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Lemon Bay Aquatic Preserve</td>
+<td>1083</td>
+<td>6</td>
+<td>-82.40001</td>
+<td>-82.271440</td>
+<td>26.83225</td>
+<td>26.99771</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>Cape Haze Aquatic Preserve</td>
+<td>924</td>
+<td>4</td>
+<td>-82.24035</td>
+<td>-82.148060</td>
+<td>26.77149</td>
+<td>26.83121</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="temporal-extent" class="level2">
+<h2 class="anchored" data-anchor-id="temporal-extent">Temporal extent</h2>
+<p><strong>Date range:</strong> <strong>1998-06-15</strong> → <strong>2025-11-25</strong> · <strong>28</strong> year(s) · <strong>877</strong> unique date(s)</p>
+<p><strong>Date coverage:</strong> <strong>13,601</strong> of <strong>13,601</strong> events with a valid date</p>
+<p>✅ The EML temporal coverage matches the archive event dates.</p>
+<div id="a441f7d5" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="570_files/figure-html/cell-10-output-1.png" width="760" height="261" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="taxonomic-extent" class="level2">
+<h2 class="anchored" data-anchor-id="taxonomic-extent">Taxonomic extent</h2>
+<p><strong>Taxa:</strong> <strong>15</strong> · <strong>Occurrences:</strong> <strong>13,725</strong> (<strong>13,725</strong> present, <strong>0</strong> absent)</p>
+<p><strong>Ranks:</strong> species: 13,639 · genus: 86</p>
+<p><strong>Kingdoms:</strong> Plantae: 13,722 · Chromista: 3</p>
+<p>⚠️ <strong>1</strong> taxon/taxa without a <code>scientificNameID</code> (WoRMS LSID):</p>
+<ul>
+<li><em>Vallisneria americana</em> — 152 occurrence(s)</li>
+</ul>
+<style>
+.sc-viz { --ink:#191919; --ink-2:#666666; --grid:#e7e7e7; --base:#c2c2c2;
+  font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+  margin: .75rem 0 1.25rem; }
+.sc-title { font-weight: 600; margin-bottom: .15rem; }
+.sc-sub { color: var(--ink-2); font-size: 12px; margin-bottom: .5rem; }
+.sc-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2);
+  font-size: 12px; margin-bottom: .5rem; }
+.sc-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  margin-right: 6px; vertical-align: -1px; }
+.sc-row { display: grid; grid-template-columns: 13rem 1fr; column-gap: 12px;
+  align-items: center; padding: 3px 0; border-radius: 4px; cursor: default; }
+.sc-row.sc-above { grid-template-columns: 1fr; row-gap: 3px; padding: 5px 0; }
+.sc-row:hover, .sc-row:focus-visible { background: #f4f6f9; outline: none; }
+.sc-name { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.sc-name em { font-style: italic; }
+.sc-flag { color: #b54708; font-size: 11px; margin-left: 4px; white-space: nowrap; }
+.sc-track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sc-bar { display: flex; gap: 2px; height: 16px; flex: 0 0 auto;
+  width: calc((100% - 4.5rem) * var(--f)); min-width: 2px; }
+.sc-seg { height: 100%; }
+.sc-bar .sc-seg:last-child { border-radius: 0 4px 4px 0; }
+.sc-val { font-size: 12px; color: var(--ink-2); white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.sc-split { display: flex; gap: 2px; height: 8px; margin: .25rem 0 .35rem; }
+.sc-split .sc-seg:first-child { border-radius: 4px 0 0 4px; }
+.sc-split .sc-seg:last-child { border-radius: 0 4px 4px 0; }
+.sc-split .sc-seg:only-child { border-radius: 4px; }
+.sc-hist { display: grid; grid-template-columns: 3rem 1fr; column-gap: 6px; margin-top: .5rem; }
+.sc-yaxis { position: relative; height: 170px; }
+.sc-yaxis span { position: absolute; right: 0; transform: translateY(50%); font-size: 11px;
+  color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sc-plot { position: relative; height: 170px; border-bottom: 1px solid var(--base); }
+.sc-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); }
+.sc-cols, .sc-xlabels { display: flex; gap: 2px; height: 100%; position: relative; }
+.sc-colwrap { flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center;
+  height: 100%; min-width: 0; }
+.sc-colwrap:hover .sc-col, .sc-colwrap:focus-visible .sc-col { filter: brightness(1.15); }
+.sc-colwrap:focus-visible { outline: none; background: #f4f6f9; }
+.sc-col { width: min(24px, 100%); border-radius: 4px 4px 0 0; background: var(--c); }
+.sc-xlabels { height: auto; grid-column: 2; }
+.sc-xlabels span { flex: 1 1 0; text-align: center; font-size: 11px; color: var(--ink-2);
+  padding-top: 3px; min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sc-xtitle { grid-column: 2; text-align: center; font-size: 12px; color: var(--ink-2); }
+.sc-heat { display: grid; column-gap: 2px; row-gap: 2px; align-items: center; }
+.sc-heat .sc-rowlabel { font-size: 12px; padding-right: 8px; white-space: nowrap; }
+.sc-heat .sc-cell { height: 18px; border-radius: 2px; }
+.sc-heat .sc-cell:hover, .sc-heat .sc-cell:focus-visible { outline: 2px solid #191919; outline-offset: -1px; }
+.sc-heat .sc-collabel { font-size: 11px; color: var(--ink-2); text-align: center; white-space: nowrap;
+  overflow: visible; font-variant-numeric: tabular-nums; }
+.sc-multi { display: grid; grid-template-columns: 9rem 1fr; column-gap: 8px; row-gap: 14px; }
+.sc-multi .sc-rowlabel { font-size: 12px; align-self: end; line-height: 1.2; }
+.sc-multi .sc-rowlabel small { color: var(--ink-2); display: block; }
+.sc-mini { height: 54px; display: flex; gap: 2px; align-items: flex-end;
+  border-bottom: 1px solid var(--base); }
+.sc-mini .sc-colwrap { height: 100%; }
+.sc-mini-empty { font-size: 12px; color: var(--ink-2); align-self: center; }
+.sc-table { margin-top: .5rem; font-size: 13px; }
+.sc-table summary { color: var(--ink-2); cursor: pointer; font-size: 12px; }
+.sc-table table { margin-top: .4rem; }
+.sc-tip { position: fixed; z-index: 2000; pointer-events: none; background: #fff;
+  border: 1px solid rgba(11,11,11,.10); border-radius: 6px; padding: 6px 9px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.14); font: 12px system-ui, -apple-system, sans-serif;
+  color: #191919; max-width: 22rem; display: none; }
+.sc-tip .sc-tip-title { color: #666666; margin-bottom: 3px; }
+.sc-tip .sc-tip-row { display: flex; align-items: center; gap: 6px; }
+.sc-tip .sc-tip-row b { font-variant-numeric: tabular-nums; }
+.sc-tip .sc-line { width: 12px; height: 2px; flex: 0 0 auto; }
+</style>
+<script>
+(function () {
+  if (window.__seacarTips) { return; }
+  window.__seacarTips = true;
+  var tip = null;
+  function show(el, x, y) {
+    var data = JSON.parse(el.getAttribute('data-tip'));
+    if (!tip) { tip = document.createElement('div'); tip.className = 'sc-tip'; document.body.appendChild(tip); }
+    tip.replaceChildren();
+    var title = document.createElement('div');
+    title.className = 'sc-tip-title'; title.textContent = data.title; tip.appendChild(title);
+    data.rows.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'sc-tip-row';
+      if (r[2]) { var k = document.createElement('span'); k.className = 'sc-line'; k.style.background = r[2]; row.appendChild(k); }
+      var v = document.createElement('b'); v.textContent = r[0]; row.appendChild(v);
+      var l = document.createElement('span'); l.textContent = r[1]; row.appendChild(l);
+      tip.appendChild(row);
+    });
+    tip.style.display = 'block';
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(x + 14, window.innerWidth - w - 8);
+    var top = y + 14 + h > window.innerHeight ? y - h - 10 : y + 14;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  }
+  function hide() { if (tip) { tip.style.display = 'none'; } }
+  document.addEventListener('pointermove', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tip]');
+    if (el) { show(el, e.clientX, e.clientY); } else { hide(); }
+  });
+  document.addEventListener('focusin', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tip]');
+    if (el) { var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom); } else { hide(); }
+  });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('scroll', hide, true);
+})();
+</script>
+
+<div class="sc-viz"><div class="sc-title">Occurrences per taxon</div><div class="sc-sub">Ranked by occurrence records. ⚠ marks a taxon with no WoRMS LSID.</div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Halodule wrightii&quot;, &quot;rows&quot;: [[&quot;7,951&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;7,951&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:208925&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Halodule wrightii</em></div><div class="sc-track"><span class="sc-bar" style="--f:1.0000"><span class="sc-seg" style="flex:7951 1 0;background:#257de0"></span></span><span class="sc-val">7,951</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Thalassia testudinum&quot;, &quot;rows&quot;: [[&quot;3,784&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;3,784&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:374720&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Thalassia testudinum</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.4759"><span class="sc-seg" style="flex:3784 1 0;background:#257de0"></span></span><span class="sc-val">3,784</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Syringodium filiforme&quot;, &quot;rows&quot;: [[&quot;1,232&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;1,232&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:374715&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Syringodium filiforme</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.1549"><span class="sc-seg" style="flex:1232 1 0;background:#257de0"></span></span><span class="sc-val">1,232</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Ruppia maritima&quot;, &quot;rows&quot;: [[&quot;280&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;280&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:234031&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Ruppia maritima</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0352"><span class="sc-seg" style="flex:280 1 0;background:#257de0"></span></span><span class="sc-val">280</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Vallisneria americana&quot;, &quot;rows&quot;: [[&quot;152&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;152&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;none&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Vallisneria americana</em><span class="sc-flag">⚠ no LSID</span></div><div class="sc-track"><span class="sc-bar" style="--f:0.0191"><span class="sc-seg" style="flex:152 1 0;background:#257de0"></span></span><span class="sc-val">152</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Halophila engelmannii&quot;, &quot;rows&quot;: [[&quot;112&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;112&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:374722&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Halophila engelmannii</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0141"><span class="sc-seg" style="flex:112 1 0;background:#257de0"></span></span><span class="sc-val">112</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Caulerpa prolifera&quot;, &quot;rows&quot;: [[&quot;69&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;69&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:144471&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Caulerpa prolifera</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0087"><span class="sc-seg" style="flex:69 1 0;background:#257de0"></span></span><span class="sc-val">69</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Halophila&quot;, &quot;rows&quot;: [[&quot;48&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;48&quot;, &quot;events with the taxon present&quot;], [&quot;genus&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:468368&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Halophila</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0060"><span class="sc-seg" style="flex:48 1 0;background:#257de0"></span></span><span class="sc-val">48</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Caulerpa&quot;, &quot;rows&quot;: [[&quot;38&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;38&quot;, &quot;events with the taxon present&quot;], [&quot;genus&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:143816&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Caulerpa</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0048"><span class="sc-seg" style="flex:38 1 0;background:#257de0"></span></span><span class="sc-val">38</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Halophila decipiens&quot;, &quot;rows&quot;: [[&quot;23&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;23&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:145713&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Halophila decipiens</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0029"><span class="sc-seg" style="flex:23 1 0;background:#257de0"></span></span><span class="sc-val">23</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Caulerpa sertularioides&quot;, &quot;rows&quot;: [[&quot;18&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;18&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:144474&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Caulerpa sertularioides</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0023"><span class="sc-seg" style="flex:18 1 0;background:#257de0"></span></span><span class="sc-val">18</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Penicillus capitatus&quot;, &quot;rows&quot;: [[&quot;9&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;9&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:144484&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Penicillus capitatus</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0011"><span class="sc-seg" style="flex:9 1 0;background:#257de0"></span></span><span class="sc-val">9</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Caulerpa mexicana&quot;, &quot;rows&quot;: [[&quot;3&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;3&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:144468&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Caulerpa mexicana</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0004"><span class="sc-seg" style="flex:3 1 0;background:#257de0"></span></span><span class="sc-val">3</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Hydrilla verticillata&quot;, &quot;rows&quot;: [[&quot;3&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;3&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Plantae&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:594785&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Hydrilla verticillata</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0004"><span class="sc-seg" style="flex:3 1 0;background:#257de0"></span></span><span class="sc-val">3</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;Sargassum buxifolium&quot;, &quot;rows&quot;: [[&quot;3&quot;, &quot;present&quot;, &quot;#257de0&quot;], [&quot;3&quot;, &quot;events with the taxon present&quot;], [&quot;species&quot;, &quot;rank&quot;], [&quot;Chromista&quot;, &quot;kingdom&quot;], [&quot;urn:lsid:marinespecies.org:taxname:416992&quot;, &quot;WoRMS LSID&quot;]]}"><div class="sc-name"><em>Sargassum buxifolium</em></div><div class="sc-track"><span class="sc-bar" style="--f:0.0004"><span class="sc-seg" style="flex:3 1 0;background:#257de0"></span></span><span class="sc-val">3</span></div></div><details class="sc-table"><summary>Table view</summary>
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">scientific name</th>
+<th data-quarto-table-cell-role="th">rank</th>
+<th data-quarto-table-cell-role="th">kingdom</th>
+<th data-quarto-table-cell-role="th">present</th>
+<th data-quarto-table-cell-role="th">absent</th>
+<th data-quarto-table-cell-role="th">present events</th>
+<th data-quarto-table-cell-role="th">occurrences</th>
+<th data-quarto-table-cell-role="th">WoRMS LSID</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Halodule wrightii</td>
+<td>species</td>
+<td>Plantae</td>
+<td>7,951</td>
+<td>0</td>
+<td>7,951</td>
+<td>7,951</td>
+<td>urn:lsid:marinespecies.org:taxname:208925</td>
+</tr>
+<tr class="even">
+<td>Thalassia testudinum</td>
+<td>species</td>
+<td>Plantae</td>
+<td>3,784</td>
+<td>0</td>
+<td>3,784</td>
+<td>3,784</td>
+<td>urn:lsid:marinespecies.org:taxname:374720</td>
+</tr>
+<tr class="odd">
+<td>Syringodium filiforme</td>
+<td>species</td>
+<td>Plantae</td>
+<td>1,232</td>
+<td>0</td>
+<td>1,232</td>
+<td>1,232</td>
+<td>urn:lsid:marinespecies.org:taxname:374715</td>
+</tr>
+<tr class="even">
+<td>Ruppia maritima</td>
+<td>species</td>
+<td>Plantae</td>
+<td>280</td>
+<td>0</td>
+<td>280</td>
+<td>280</td>
+<td>urn:lsid:marinespecies.org:taxname:234031</td>
+</tr>
+<tr class="odd">
+<td>Vallisneria americana</td>
+<td>species</td>
+<td>Plantae</td>
+<td>152</td>
+<td>0</td>
+<td>152</td>
+<td>152</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Halophila engelmannii</td>
+<td>species</td>
+<td>Plantae</td>
+<td>112</td>
+<td>0</td>
+<td>112</td>
+<td>112</td>
+<td>urn:lsid:marinespecies.org:taxname:374722</td>
+</tr>
+<tr class="odd">
+<td>Caulerpa prolifera</td>
+<td>species</td>
+<td>Plantae</td>
+<td>69</td>
+<td>0</td>
+<td>69</td>
+<td>69</td>
+<td>urn:lsid:marinespecies.org:taxname:144471</td>
+</tr>
+<tr class="even">
+<td>Halophila</td>
+<td>genus</td>
+<td>Plantae</td>
+<td>48</td>
+<td>0</td>
+<td>48</td>
+<td>48</td>
+<td>urn:lsid:marinespecies.org:taxname:468368</td>
+</tr>
+<tr class="odd">
+<td>Caulerpa</td>
+<td>genus</td>
+<td>Plantae</td>
+<td>38</td>
+<td>0</td>
+<td>38</td>
+<td>38</td>
+<td>urn:lsid:marinespecies.org:taxname:143816</td>
+</tr>
+<tr class="even">
+<td>Halophila decipiens</td>
+<td>species</td>
+<td>Plantae</td>
+<td>23</td>
+<td>0</td>
+<td>23</td>
+<td>23</td>
+<td>urn:lsid:marinespecies.org:taxname:145713</td>
+</tr>
+<tr class="odd">
+<td>Caulerpa sertularioides</td>
+<td>species</td>
+<td>Plantae</td>
+<td>18</td>
+<td>0</td>
+<td>18</td>
+<td>18</td>
+<td>urn:lsid:marinespecies.org:taxname:144474</td>
+</tr>
+<tr class="even">
+<td>Penicillus capitatus</td>
+<td>species</td>
+<td>Plantae</td>
+<td>9</td>
+<td>0</td>
+<td>9</td>
+<td>9</td>
+<td>urn:lsid:marinespecies.org:taxname:144484</td>
+</tr>
+<tr class="odd">
+<td>Caulerpa mexicana</td>
+<td>species</td>
+<td>Plantae</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>urn:lsid:marinespecies.org:taxname:144468</td>
+</tr>
+<tr class="even">
+<td>Hydrilla verticillata</td>
+<td>species</td>
+<td>Plantae</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>urn:lsid:marinespecies.org:taxname:594785</td>
+</tr>
+<tr class="odd">
+<td>Sargassum buxifolium</td>
+<td>species</td>
+<td>Chromista</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>urn:lsid:marinespecies.org:taxname:416992</td>
+</tr>
+</tbody>
+</table>
+</details></div>
+<p><strong>Blank classification fields:</strong> scientificNameID: 152</p>
+</section>
+<section id="measurement-extent" class="level2">
+<h2 class="anchored" data-anchor-id="measurement-extent">Measurement extent</h2>
+<p><strong>Measurement rows:</strong> <strong>28,269</strong> · <strong>occurrence-level:</strong> <strong>13,731</strong> · <strong>event-level:</strong> <strong>14,538</strong> · <strong>blank values:</strong> <strong>1</strong></p>
+<div class="sc-viz"><div class="sc-title">percentCover (Percent)</div><div class="sc-sub">25,544 rows · min 0 · mean 18.98 · max 88 · ⚠ 1 blank or non-numeric value(s)</div><div class="sc-split" tabindex="0" data-tip="{&quot;title&quot;: &quot;percentCover (Percent)&quot;, &quot;rows&quot;: [[&quot;13,588&quot;, &quot;occurrence-level&quot;, &quot;#257de0&quot;], [&quot;11,956&quot;, &quot;event-level&quot;, &quot;#f47230&quot;]]}"><span class="sc-seg" style="flex:13588 1 0;background:#257de0"></span><span class="sc-seg" style="flex:11956 1 0;background:#f47230"></span></div><div class="sc-legend"><span><span class="sc-key" style="background:#257de0"></span>occurrence-level 13,588</span><span><span class="sc-key" style="background:#f47230"></span>event-level 11,956</span></div><div class="sc-sub" style="margin-top:.5rem">Value distribution</div><div class="sc-hist"><div class="sc-yaxis"><span style="bottom:0.00%">0</span><span style="bottom:25.00%">2,000</span><span style="bottom:50.00%">4,000</span><span style="bottom:75.00%">6,000</span><span style="bottom:100.00%">8,000</span></div><div class="sc-plot"><div class="sc-grid" style="bottom:25.00%"></div><div class="sc-grid" style="bottom:50.00%"></div><div class="sc-grid" style="bottom:75.00%"></div><div class="sc-grid" style="bottom:100.00%"></div><div class="sc-cols"><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 0 Percent&quot;, &quot;rows&quot;: [[&quot;2,397&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;9.4%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:29.96%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 0.1 Percent&quot;, &quot;rows&quot;: [[&quot;1,285&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;5.0%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:16.06%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 0.5 Percent&quot;, &quot;rows&quot;: [[&quot;4,782&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;18.7%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:59.77%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 2.5 Percent&quot;, &quot;rows&quot;: [[&quot;6,230&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;24.4%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:77.88%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 15 Percent&quot;, &quot;rows&quot;: [[&quot;4,495&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;17.6%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:56.19%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 38 Percent&quot;, &quot;rows&quot;: [[&quot;2,229&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;8.7%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:27.86%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 63 Percent&quot;, &quot;rows&quot;: [[&quot;1,932&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;7.6%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:24.15%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 88 Percent&quot;, &quot;rows&quot;: [[&quot;2,193&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;8.6%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:27.41%"></div></div></div></div><div class="sc-xlabels"><span>0</span><span>0.1</span><span>0.5</span><span>2.5</span><span>15</span><span>38</span><span>63</span><span>88</span></div><div class="sc-xtitle">distinct values (Percent)</div></div><details class="sc-table"><summary>Table view</summary>
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">value</th>
+<th data-quarto-table-cell-role="th">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>2,397</td>
+</tr>
+<tr class="even">
+<td>0.1</td>
+<td>1,285</td>
+</tr>
+<tr class="odd">
+<td>0.5</td>
+<td>4,782</td>
+</tr>
+<tr class="even">
+<td>2.5</td>
+<td>6,230</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>4,495</td>
+</tr>
+<tr class="even">
+<td>38</td>
+<td>2,229</td>
+</tr>
+<tr class="odd">
+<td>63</td>
+<td>1,932</td>
+</tr>
+<tr class="even">
+<td>88</td>
+<td>2,193</td>
+</tr>
+</tbody>
+</table>
+</details></div>
+<div class="sc-viz"><div class="sc-title">macroalgaeCover (Percent)</div><div class="sc-sub">2,725 rows · min 0.1 · mean 15.90 · max 88</div><div class="sc-split" tabindex="0" data-tip="{&quot;title&quot;: &quot;macroalgaeCover (Percent)&quot;, &quot;rows&quot;: [[&quot;143&quot;, &quot;occurrence-level&quot;, &quot;#257de0&quot;], [&quot;2,582&quot;, &quot;event-level&quot;, &quot;#f47230&quot;]]}"><span class="sc-seg" style="flex:143 1 0;background:#257de0"></span><span class="sc-seg" style="flex:2582 1 0;background:#f47230"></span></div><div class="sc-legend"><span><span class="sc-key" style="background:#257de0"></span>occurrence-level 143</span><span><span class="sc-key" style="background:#f47230"></span>event-level 2,582</span></div><div class="sc-sub" style="margin-top:.5rem">Value distribution</div><div class="sc-hist"><div class="sc-yaxis"><span style="bottom:0.00%">0</span><span style="bottom:25.00%">200</span><span style="bottom:50.00%">400</span><span style="bottom:75.00%">600</span><span style="bottom:100.00%">800</span></div><div class="sc-plot"><div class="sc-grid" style="bottom:25.00%"></div><div class="sc-grid" style="bottom:50.00%"></div><div class="sc-grid" style="bottom:75.00%"></div><div class="sc-grid" style="bottom:100.00%"></div><div class="sc-cols"><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 0.1 Percent&quot;, &quot;rows&quot;: [[&quot;175&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;6.4%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:21.88%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 0.5 Percent&quot;, &quot;rows&quot;: [[&quot;700&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;25.7%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:87.50%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 2.5 Percent&quot;, &quot;rows&quot;: [[&quot;798&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;29.3%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:99.75%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 15 Percent&quot;, &quot;rows&quot;: [[&quot;513&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;18.8%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:64.12%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 38 Percent&quot;, &quot;rows&quot;: [[&quot;202&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;7.4%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:25.25%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 63 Percent&quot;, &quot;rows&quot;: [[&quot;163&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;6.0%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:20.38%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 88 Percent&quot;, &quot;rows&quot;: [[&quot;174&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;6.4%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:21.75%"></div></div></div></div><div class="sc-xlabels"><span>0.1</span><span>0.5</span><span>2.5</span><span>15</span><span>38</span><span>63</span><span>88</span></div><div class="sc-xtitle">distinct values (Percent)</div></div><details class="sc-table"><summary>Table view</summary>
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">value</th>
+<th data-quarto-table-cell-role="th">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.1</td>
+<td>175</td>
+</tr>
+<tr class="even">
+<td>0.5</td>
+<td>700</td>
+</tr>
+<tr class="odd">
+<td>2.5</td>
+<td>798</td>
+</tr>
+<tr class="even">
+<td>15</td>
+<td>513</td>
+</tr>
+<tr class="odd">
+<td>38</td>
+<td>202</td>
+</tr>
+<tr class="even">
+<td>63</td>
+<td>163</td>
+</tr>
+<tr class="odd">
+<td>88</td>
+<td>174</td>
+</tr>
+</tbody>
+</table>
+</details></div>
+<div class="sc-viz"><div class="sc-title">Measurement rows per method</div><div class="sc-row sc-above" tabindex="0" data-tip="{&quot;title&quot;: &quot;Braun-Blanquet cover-abundance scale; midpoint percentCover conversion (raw class kept in measurementRemarks)&quot;, &quot;rows&quot;: [[&quot;28,269&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;100.0%&quot;, &quot;of measurement rows&quot;]]}"><div class="sc-name">Braun-Blanquet cover-abundance scale; midpoint percentCover conversion (raw class kept in measurementRemarks)</div><div class="sc-track"><span class="sc-bar" style="--f:1.0000"><span class="sc-seg" style="flex:28269 1 0;background:#257de0"></span></span><span class="sc-val">28,269</span></div></div><details class="sc-table"><summary>Table view</summary>
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">measurement method</th>
+<th data-quarto-table-cell-role="th">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Braun-Blanquet cover-abundance scale; midpoint percentCover conversion (raw class kept in measurementRemarks)</td>
+<td>28,269</td>
+</tr>
+</tbody>
+</table>
+</details></div>
+</section>
+<section id="obis-quality-checks" class="level2">
+<h2 class="anchored" data-anchor-id="obis-quality-checks">OBIS quality checks</h2>
+<p>The checks OBIS recommends before publishing (<a href="https://manual.obis.org/data_qc.html">OBIS manual: data quality control</a>), in the order of the obistools R package, run on the archive tables. Checks that <a href="#darwincore_quickcheck">DarwinCore_quickCheck</a> already runs (required columns, duplicate eventIDs and occurrenceIDs, coordinate bounds, column summaries) are reported there, not repeated here. Shoreline distance and bathymetry come from the OBIS <a href="https://api.obis.org/">xylookup</a> service; taxa from the <a href="https://www.marinespecies.org/">WoRMS</a> API. Both are the sources obistools uses.</p>
+<style>
+.sc-viz { --ink:#191919; --ink-2:#666666; --grid:#e7e7e7; --base:#c2c2c2;
+  font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+  margin: .75rem 0 1.25rem; }
+.sc-title { font-weight: 600; margin-bottom: .15rem; }
+.sc-sub { color: var(--ink-2); font-size: 12px; margin-bottom: .5rem; }
+.sc-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2);
+  font-size: 12px; margin-bottom: .5rem; }
+.sc-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  margin-right: 6px; vertical-align: -1px; }
+.sc-row { display: grid; grid-template-columns: 13rem 1fr; column-gap: 12px;
+  align-items: center; padding: 3px 0; border-radius: 4px; cursor: default; }
+.sc-row.sc-above { grid-template-columns: 1fr; row-gap: 3px; padding: 5px 0; }
+.sc-row:hover, .sc-row:focus-visible { background: #f4f6f9; outline: none; }
+.sc-name { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.sc-name em { font-style: italic; }
+.sc-flag { color: #b54708; font-size: 11px; margin-left: 4px; white-space: nowrap; }
+.sc-track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sc-bar { display: flex; gap: 2px; height: 16px; flex: 0 0 auto;
+  width: calc((100% - 4.5rem) * var(--f)); min-width: 2px; }
+.sc-seg { height: 100%; }
+.sc-bar .sc-seg:last-child { border-radius: 0 4px 4px 0; }
+.sc-val { font-size: 12px; color: var(--ink-2); white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.sc-split { display: flex; gap: 2px; height: 8px; margin: .25rem 0 .35rem; }
+.sc-split .sc-seg:first-child { border-radius: 4px 0 0 4px; }
+.sc-split .sc-seg:last-child { border-radius: 0 4px 4px 0; }
+.sc-split .sc-seg:only-child { border-radius: 4px; }
+.sc-hist { display: grid; grid-template-columns: 3rem 1fr; column-gap: 6px; margin-top: .5rem; }
+.sc-yaxis { position: relative; height: 170px; }
+.sc-yaxis span { position: absolute; right: 0; transform: translateY(50%); font-size: 11px;
+  color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sc-plot { position: relative; height: 170px; border-bottom: 1px solid var(--base); }
+.sc-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); }
+.sc-cols, .sc-xlabels { display: flex; gap: 2px; height: 100%; position: relative; }
+.sc-colwrap { flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center;
+  height: 100%; min-width: 0; }
+.sc-colwrap:hover .sc-col, .sc-colwrap:focus-visible .sc-col { filter: brightness(1.15); }
+.sc-colwrap:focus-visible { outline: none; background: #f4f6f9; }
+.sc-col { width: min(24px, 100%); border-radius: 4px 4px 0 0; background: var(--c); }
+.sc-xlabels { height: auto; grid-column: 2; }
+.sc-xlabels span { flex: 1 1 0; text-align: center; font-size: 11px; color: var(--ink-2);
+  padding-top: 3px; min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sc-xtitle { grid-column: 2; text-align: center; font-size: 12px; color: var(--ink-2); }
+.sc-heat { display: grid; column-gap: 2px; row-gap: 2px; align-items: center; }
+.sc-heat .sc-rowlabel { font-size: 12px; padding-right: 8px; white-space: nowrap; }
+.sc-heat .sc-cell { height: 18px; border-radius: 2px; }
+.sc-heat .sc-cell:hover, .sc-heat .sc-cell:focus-visible { outline: 2px solid #191919; outline-offset: -1px; }
+.sc-heat .sc-collabel { font-size: 11px; color: var(--ink-2); text-align: center; white-space: nowrap;
+  overflow: visible; font-variant-numeric: tabular-nums; }
+.sc-multi { display: grid; grid-template-columns: 9rem 1fr; column-gap: 8px; row-gap: 14px; }
+.sc-multi .sc-rowlabel { font-size: 12px; align-self: end; line-height: 1.2; }
+.sc-multi .sc-rowlabel small { color: var(--ink-2); display: block; }
+.sc-mini { height: 54px; display: flex; gap: 2px; align-items: flex-end;
+  border-bottom: 1px solid var(--base); }
+.sc-mini .sc-colwrap { height: 100%; }
+.sc-mini-empty { font-size: 12px; color: var(--ink-2); align-self: center; }
+.sc-table { margin-top: .5rem; font-size: 13px; }
+.sc-table summary { color: var(--ink-2); cursor: pointer; font-size: 12px; }
+.sc-table table { margin-top: .4rem; }
+.sc-tip { position: fixed; z-index: 2000; pointer-events: none; background: #fff;
+  border: 1px solid rgba(11,11,11,.10); border-radius: 6px; padding: 6px 9px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.14); font: 12px system-ui, -apple-system, sans-serif;
+  color: #191919; max-width: 22rem; display: none; }
+.sc-tip .sc-tip-title { color: #666666; margin-bottom: 3px; }
+.sc-tip .sc-tip-row { display: flex; align-items: center; gap: 6px; }
+.sc-tip .sc-tip-row b { font-variant-numeric: tabular-nums; }
+.sc-tip .sc-line { width: 12px; height: 2px; flex: 0 0 auto; }
+</style>
+<script>
+(function () {
+  if (window.__seacarTips) { return; }
+  window.__seacarTips = true;
+  var tip = null;
+  function show(el, x, y) {
+    var data = JSON.parse(el.getAttribute('data-tip'));
+    if (!tip) { tip = document.createElement('div'); tip.className = 'sc-tip'; document.body.appendChild(tip); }
+    tip.replaceChildren();
+    var title = document.createElement('div');
+    title.className = 'sc-tip-title'; title.textContent = data.title; tip.appendChild(title);
+    data.rows.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'sc-tip-row';
+      if (r[2]) { var k = document.createElement('span'); k.className = 'sc-line'; k.style.background = r[2]; row.appendChild(k); }
+      var v = document.createElement('b'); v.textContent = r[0]; row.appendChild(v);
+      var l = document.createElement('span'); l.textContent = r[1]; row.appendChild(l);
+      tip.appendChild(row);
+    });
+    tip.style.display = 'block';
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(x + 14, window.innerWidth - w - 8);
+    var top = y + 14 + h > window.innerHeight ? y - h - 10 : y + 14;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  }
+  function hide() { if (tip) { tip.style.display = 'none'; } }
+  document.addEventListener('pointermove', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tip]');
+    if (el) { show(el, e.clientX, e.clientY); } else { hide(); }
+  });
+  document.addEventListener('focusin', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tip]');
+    if (el) { var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom); } else { hide(); }
+  });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('scroll', hide, true);
+})();
+</script>
+
+<style>
+.qc-badge { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap;
+  font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid #d0d0d0; background: #fafafa; color: #191919; }
+.qc-table { font-size: 13px; }
+.qc-table td, .qc-table th { vertical-align: top; }
+.qc-table code { font-size: 12px; overflow-wrap: anywhere; }
+.qc-result { margin: .25rem 0 .75rem; }
+.qc-matrix td { text-align: left; }
+.quickcheck-results th[scope=row] { font-weight: 600; white-space: nowrap; }
+.quickcheck-results td { white-space: pre-wrap; overflow-wrap: anywhere; }
+.quickcheck-frames h4 { font-size: 1rem; margin: 1rem 0 .25rem; }
+.quickcheck-frames td:first-child code { white-space: nowrap; overflow-wrap: normal; }
+details.sample-records { margin: .5rem 0; border: 1px solid #e0e0e0; border-radius: 6px; }
+details.sample-records > summary { cursor: pointer; padding: .4rem .75rem; font-weight: 600; }
+details.sample-records[open] > summary { border-bottom: 1px solid #e0e0e0; }
+.sample-scroll { overflow-x: auto; padding: 0 .5rem; }
+.sample-table th[scope=row] { font-weight: 500; white-space: nowrap; color: #444; }
+.sample-table td { min-width: 12rem; max-width: 28rem; overflow-wrap: anywhere; }
+.sample-table .blank { color: #999; }
+.raw-columns td:first-child code { white-space: nowrap; }
+.raw-columns td:nth-child(2) { min-width: 12rem; max-width: 18rem; }
+.raw-columns td:nth-child(2) code { overflow-wrap: anywhere; }
+.raw-columns td:nth-child(3) { min-width: 14rem; }
+.raw-columns td:nth-child(4) { min-width: 16rem; color: #555; font-size: 12px; }
+</style>
+
+
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">result</th>
+<th data-quarto-table-cell-role="th">check</th>
+<th data-quarto-table-cell-role="th">equivalent</th>
+<th data-quarto-table-cell-role="th">finding</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="qc-badge">❌ Fail</span></td>
+<td><a href="#qc-taxa">Taxon names match WoRMS</a></td>
+<td><code>obistools::match_taxa</code></td>
+<td>15 taxon name(s): 2 would be dropped by OBIS, 0 to review</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">❌ Fail</span></td>
+<td><a href="#qc-required_fields">Required fields present</a></td>
+<td><code>obistools::check_fields</code></td>
+<td>2 required and 3 recommended term(s) missing, blank or invalid</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td><a href="#qc-coordinates">Coordinates in the expected area</a></td>
+<td><code>obistools::plot_map</code></td>
+<td>0 event(s) at 0,0; 0 of 62 station(s) outside the expected area (Florida)</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">⚠️ Review</span></td>
+<td><a href="#qc-onland">Points not on land</a></td>
+<td><code>obistools::check_onland</code></td>
+<td>6 of 62 station(s) on land (more than 0 m inland of the OBIS shoreline)</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">⏭️ Not run</span></td>
+<td><a href="#qc-depth">Depths plausible for the location</a></td>
+<td><code>obistools::check_depth</code></td>
+<td>no depth values recorded, nothing to check; 0 station(s) without bathymetry</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td><a href="#qc-dates">Dates follow ISO 8601</a></td>
+<td><code>obistools::check_eventdate</code></td>
+<td>13601 of 13601 eventDate value(s) are valid ISO 8601; 0 blank, 0 invalid, 0 in the future, 0 disagree with year/month</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td><a href="#qc-identifiers">measurementIDs unique; parentEventIDs match</a></td>
+<td><code>obistools::check_eventids</code></td>
+<td>measurementID present and unique; no parentEventID (flat event hierarchy)</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td><a href="#qc-extension_eventids">Extension IDs match the core</a></td>
+<td><code>obistools::check_extension_eventids</code></td>
+<td>every extension eventID / occurrenceID matches a core record</td>
+</tr>
+</tbody>
+</table>
+<section id="qc-taxa" class="level3">
+<h3 class="anchored" data-anchor-id="qc-taxa">Taxon names match WoRMS</h3>
+<p>Every <code>scientificNameID</code> should be a WoRMS LSID whose name matches <code>scientificName</code>. OBIS drops records of taxa WoRMS lists as neither marine nor brackish. Qualifiers such as <code>sp.</code> and <code>spp.</code> belong in <code>identificationQualifier</code>, not in <code>scientificName</code>.</p>
+<p class="qc-result"><span class="qc-badge">❌ Fail</span> 15 taxon name(s): 2 would be dropped by OBIS, 0 to review</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">result</th>
+<th data-quarto-table-cell-role="th">scientificName</th>
+<th data-quarto-table-cell-role="th">scientificNameID</th>
+<th data-quarto-table-cell-role="th">occurrences</th>
+<th data-quarto-table-cell-role="th">issue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="qc-badge">❌ Fail</span></td>
+<td><em>Hydrilla verticillata</em></td>
+<td><code>urn:lsid:marinespecies.org:taxname:594785</code></td>
+<td>3</td>
+<td>not marine or brackish in WoRMS (OBIS drops it)</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">❌ Fail</span></td>
+<td><em>Vallisneria americana</em></td>
+<td><code>(blank)</code></td>
+<td>152</td>
+<td>no scientificNameID</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="qc-required_fields" class="level3">
+<h3 class="anchored" data-anchor-id="qc-required_fields">Required fields</h3>
+<p>OBIS required and recommended terms. The Event core carries the date and location for its occurrences and measurements.</p>
+<p class="qc-result"><span class="qc-badge">❌ Fail</span> 2 required and 3 recommended term(s) missing, blank or invalid</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">result</th>
+<th data-quarto-table-cell-role="th">table</th>
+<th data-quarto-table-cell-role="th">term</th>
+<th data-quarto-table-cell-role="th">OBIS</th>
+<th data-quarto-table-cell-role="th">finding</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>eventID</code></td>
+<td>required</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>eventDate</code></td>
+<td>required</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>decimalLatitude</code></td>
+<td>required</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>decimalLongitude</code></td>
+<td>required</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>geodeticDatum</code></td>
+<td>recommended</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>countryCode</code></td>
+<td>recommended</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>samplingProtocol</code></td>
+<td>recommended</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>sampleSizeValue</code></td>
+<td>recommended</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>event</td>
+<td><code>sampleSizeUnit</code></td>
+<td>recommended</td>
+<td>all 13,601 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">⚠️ Review</span></td>
+<td>event</td>
+<td><code>coordinateUncertaintyInMeters</code></td>
+<td>recommended</td>
+<td>not in the archive</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">⚠️ Review</span></td>
+<td>event</td>
+<td><code>minimumDepthInMeters</code></td>
+<td>recommended</td>
+<td>not in the archive</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">⚠️ Review</span></td>
+<td>event</td>
+<td><code>maximumDepthInMeters</code></td>
+<td>recommended</td>
+<td>not in the archive</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>occurrence</td>
+<td><code>occurrenceID</code></td>
+<td>required</td>
+<td>all 13,725 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>occurrence</td>
+<td><code>eventID</code></td>
+<td>required</td>
+<td>all 13,725 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>occurrence</td>
+<td><code>scientificName</code></td>
+<td>required</td>
+<td>all 13,725 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">❌ Fail</span></td>
+<td>occurrence</td>
+<td><code>scientificNameID</code></td>
+<td>required</td>
+<td>152 of 13,725 rows blank</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>occurrence</td>
+<td><code>occurrenceStatus</code></td>
+<td>required</td>
+<td>all 13,725 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>occurrence</td>
+<td><code>basisOfRecord</code></td>
+<td>required</td>
+<td>all 13,725 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>occurrence</td>
+<td><code>taxonRank</code></td>
+<td>recommended</td>
+<td>all 13,725 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>occurrence</td>
+<td><code>kingdom</code></td>
+<td>recommended</td>
+<td>all 13,725 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>emof</td>
+<td><code>eventID</code></td>
+<td>required</td>
+<td>all 28,269 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>emof</td>
+<td><code>measurementType</code></td>
+<td>required</td>
+<td>all 28,269 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">❌ Fail</span></td>
+<td>emof</td>
+<td><code>measurementValue</code></td>
+<td>required</td>
+<td>1 of 28,269 rows blank</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>emof</td>
+<td><code>measurementUnit</code></td>
+<td>recommended</td>
+<td>all 28,269 rows populated</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>emof</td>
+<td><code>measurementTypeID</code></td>
+<td>recommended</td>
+<td>all 28,269 rows populated</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">✅ Pass</span></td>
+<td>emof</td>
+<td><code>measurementUnitID</code></td>
+<td>recommended</td>
+<td>all 28,269 rows populated</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="qc-coordinates" class="level3">
+<h3 class="anchored" data-anchor-id="qc-coordinates">Coordinates in the expected area</h3>
+<p>OBIS drops records at 0, 0 (missing and out-of-range coordinates are DarwinCore_quickCheck’s latitude and longitude checks). Stations outside the expected area, or on land, are shown in orange; hover a station for its shore distance and bathymetry.</p>
+<p class="qc-result"><span class="qc-badge">✅ Pass</span> 0 event(s) at 0,0; 0 of 62 station(s) outside the expected area (Florida)</p><ul><li>0 of 13,601 events at 0, 0 (dropped by OBIS)</li><li>0 of 62 stations outside the expected area: Florida, 24.3–31.1°N, 79.8–87.7°W</li><li>countryCode: US · stateProvince: Florida</li></ul>
+<link rel="stylesheet" href="../leaflet/leaflet.css">
+<div id="station-map-074c3cba5da0" style="height: 440px; width: 100%;">
+
+</div>
+<script>window.__seacarDefine = window.define; window.define = undefined;</script>
+<script src="../leaflet/leaflet.js"></script>
+<script>window.define = window.__seacarDefine; delete window.__seacarDefine;</script>
+<script>
+(function () {
+  var spec = {"groups":[{"label":"Flagged (6)","color":"#f47230","points":[[26.67266,-81.86553,"<b>(no locality)<\/b><br>26.67266, -81.86553<br>flagged: on land; shore distance -12 m; bathymetry -1 m"],[26.52975,-82.022611,"<b>(no locality)<\/b><br>26.52975, -82.02261<br>flagged: on land; shore distance -10 m; bathymetry -3 m"],[26.54638,-82.19305,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.54638, -82.19305<br>flagged: on land; shore distance -3 m; bathymetry -4 m"],[26.70118,-82.12165,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.70118, -82.12165<br>flagged: on land; shore distance -10 m; bathymetry 2 m"],[26.46846,-82.05805,"<b>(no locality)<\/b><br>26.46846, -82.05805<br>flagged: on land; shore distance -4 m; bathymetry 2 m"],[26.48421,-82.00986,"<b>(no locality)<\/b><br>26.48421, -82.00986<br>flagged: on land; shore distance -11 m; bathymetry -3 m"]]},{"label":"Passed (56)","color":"#257de0","points":[[26.689583,-81.829722,"<b>(no locality)<\/b><br>26.68958, -81.82972<br>shore distance 31 m; bathymetry -2 m"],[26.630778,-81.884694,"<b>(no locality)<\/b><br>26.63078, -81.88469<br>shore distance 44 m; bathymetry -1 m"],[26.631055,-81.885167,"<b>(no locality)<\/b><br>26.63105, -81.88517<br>shore distance 100 m; bathymetry -1 m"],[26.535305,-81.939,"<b>(no locality)<\/b><br>26.53531, -81.93900<br>shore distance 54 m; bathymetry -3 m"],[26.529139,-82.022417,"<b>(no locality)<\/b><br>26.52914, -82.02242<br>shore distance 54 m; bathymetry -3 m"],[26.52599,-81.95608,"<b>(no locality)<\/b><br>26.52599, -81.95608<br>shore distance 12 m; bathymetry -1 m"],[26.83225,-82.27144,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.83225, -82.27144<br>shore distance 12 m; bathymetry -1 m"],[26.83069,-82.26138,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.83069, -82.26138<br>shore distance 59 m; bathymetry 2 m"],[26.81481,-82.26983,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.81481, -82.26983<br>shore distance 382 m; bathymetry 2 m"],[26.79614,-82.26671,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.79614, -82.26671<br>shore distance 96 m; bathymetry -3 m"],[26.77149,-82.24035,"<b>Cape Haze Aquatic Preserve<\/b><br>26.77149, -82.24035<br>shore distance 802 m; bathymetry 2 m"],[26.99771,-82.40001,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.99771, -82.40001<br>shore distance 94 m; bathymetry -1 m"],[26.94486,-82.35401,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.94486, -82.35401<br>shore distance 28 m; bathymetry -2 m"],[26.9399,-82.36581,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.93990, -82.36581<br>shore distance 148 m; bathymetry -1 m"],[26.90757,-82.34927,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.90757, -82.34927<br>shore distance 14 m; bathymetry -3 m"],[26.88516,-82.32329,"<b>Lemon Bay Aquatic Preserve<\/b><br>26.88516, -82.32329<br>shore distance 44 m; bathymetry 2 m"],[26.90886,-82.09597,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.90886, -82.09597<br>shore distance 73 m; bathymetry -3 m"],[26.873,-82.06141,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.87300, -82.06141<br>shore distance 242 m; bathymetry 2 m"],[26.83585,-82.06573,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.83585, -82.06573<br>shore distance 324 m; bathymetry 2 m"],[26.78728,-82.14806,"<b>Cape Haze Aquatic Preserve<\/b><br>26.78728, -82.14806<br>shore distance 96 m; bathymetry 2 m"],[26.83121,-82.15071,"<b>Cape Haze Aquatic Preserve<\/b><br>26.83121, -82.15071<br>shore distance 276 m; bathymetry -2 m"],[26.86997,-82.15962,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.86997, -82.15962<br>shore distance 222 m; bathymetry -4 m"],[26.91387,-82.17718,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.91387, -82.17718<br>shore distance 207 m; bathymetry -4 m"],[26.92796,-82.135,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.92796, -82.13500<br>shore distance 100 m; bathymetry -1 m"],[26.70005,-82.08405,"<b>Matlacha Pass Aquatic Preserve<\/b><br>26.70005, -82.08405<br>shore distance 25 m; bathymetry 2 m"],[26.6392,-82.08044,"<b>Matlacha Pass Aquatic Preserve<\/b><br>26.63920, -82.08044<br>shore distance 54 m; bathymetry -1 m"],[26.59754,-82.0578,"<b>Matlacha Pass Aquatic Preserve<\/b><br>26.59754, -82.05780<br>shore distance 150 m; bathymetry 2 m"],[26.55894,-82.07053,"<b>Matlacha Pass Aquatic Preserve<\/b><br>26.55894, -82.07053<br>shore distance 71 m; bathymetry 2 m"],[26.51696,-82.05627,"<b>(no locality)<\/b><br>26.51696, -82.05627<br>shore distance 260 m; bathymetry 2 m"],[27.00527,-82.25212,"<b>(no locality)<\/b><br>27.00527, -82.25212<br>shore distance 30 m; bathymetry -1 m"],[26.96207,-82.2081,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.96207, -82.20810<br>shore distance 48 m; bathymetry -1 m"],[26.96082,-82.18362,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.96082, -82.18362<br>shore distance 72 m; bathymetry 2 m"],[26.94048,-82.17177,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.94048, -82.17177<br>shore distance 99 m; bathymetry 2 m"],[26.94671,-82.20085,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.94671, -82.20085<br>shore distance 64 m; bathymetry -4 m"],[26.67694,-82.22517,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.67694, -82.22517<br>shore distance 26 m; bathymetry -2 m"],[26.63204,-82.17657,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.63204, -82.17657<br>shore distance 47 m; bathymetry 2 m"],[26.60329,-82.2159,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.60329, -82.21590<br>shore distance 39 m; bathymetry 2 m"],[26.59966,-82.15293,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.59966, -82.15293<br>shore distance 22 m; bathymetry 2 m"],[26.56688,-82.11992,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.56688, -82.11992<br>shore distance 26 m; bathymetry -3 m"],[26.51689,-82.18182,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.51689, -82.18182<br>shore distance 58 m; bathymetry 2 m"],[26.50404,-82.13016,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.50404, -82.13016<br>shore distance 36 m; bathymetry 2 m"],[26.48635,-82.14862,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.48635, -82.14862<br>shore distance 213 m; bathymetry 2 m"],[26.49355,-82.170823,"<b>(no locality)<\/b><br>26.49355, -82.17082<br>shore distance 8 m; bathymetry -1 m"],[26.76001,-82.0646,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.76001, -82.06460<br>shore distance 181 m; bathymetry 2 m"],[26.74843,-82.06801,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.74843, -82.06801<br>shore distance 270 m; bathymetry 2 m"],[26.69915,-82.18065,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.69915, -82.18065<br>shore distance 59 m; bathymetry -3 m"],[26.73912,-82.25524,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.73912, -82.25524<br>shore distance 111 m; bathymetry -1 m"],[26.76698,-82.24732,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.76698, -82.24732<br>shore distance 85 m; bathymetry 2 m"],[26.77211,-82.20769,"<b>Cape Haze Aquatic Preserve<\/b><br>26.77211, -82.20769<br>shore distance 24 m; bathymetry 2 m"],[26.9628,-81.9997,"<b>(no locality)<\/b><br>26.96280, -81.99970<br>shore distance 109 m; bathymetry -2 m"],[26.94633,-82.03752,"<b>(no locality)<\/b><br>26.94633, -82.03752<br>shore distance 134 m; bathymetry -1 m"],[26.92119,-82.09382,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.92119, -82.09382<br>shore distance 87 m; bathymetry -1 m"],[26.95281,-82.11451,"<b>Gasparilla Sound-Charlotte Harbor Aquatic Preserve<\/b><br>26.95281, -82.11451<br>shore distance 119 m; bathymetry 2 m"],[26.45807,-82.08589,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.45807, -82.08589<br>shore distance 131 m; bathymetry -2 m"],[26.4866,-82.09004,"<b>Pine Island Sound Aquatic Preserve<\/b><br>26.48660, -82.09004<br>shore distance 81 m; bathymetry -2 m"],[26.47767,-82.02605,"<b>(no locality)<\/b><br>26.47767, -82.02605<br>shore distance 77 m; bathymetry 2 m"]]}],"basemaps":[{"name":"OpenStreetMap","url":"https://tile.openstreetmap.org/{z}/{x}/{y}.png","options":{"maxZoom":19,"attribution":"&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap<\/a> contributors"}},{"name":"Satellite (Esri)","url":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}","options":{"maxZoom":19,"attribution":"Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"}},{"name":"Ocean (Esri)","url":"https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}","options":{"maxZoom":19,"maxNativeZoom":13,"attribution":"Tiles &copy; Esri &mdash; Sources: GEBCO, NOAA, CHS, OSU, UNH, CSUMB, National Geographic, DeLorme, NAVTEQ, and Esri"}}],"collapsed":false,"id":"station-map-074c3cba5da0"};
+  var map = L.map(spec.id, {preferCanvas: true, scrollWheelZoom: false});
+  // Wheel zoom only after the map is clicked, so page scrolling isn't hijacked.
+  map.on('click', function () { map.scrollWheelZoom.enable(); });
+  map.on('mouseout', function () { map.scrollWheelZoom.disable(); });
+
+  var basemaps = {};
+  spec.basemaps.forEach(function (b, i) {
+    basemaps[b.name] = L.tileLayer(b.url, b.options);
+    if (i === 0) { basemaps[b.name].addTo(map); }
+  });
+
+  var overlays = {}, bounds = [];
+  spec.groups.forEach(function (g) {
+    var layer = L.layerGroup();
+    g.points.forEach(function (p) {
+      L.circleMarker([p[0], p[1]], {
+        radius: 5, weight: 1, color: '#ffffff',
+        fillColor: g.color, fillOpacity: 0.9
+      }).bindTooltip(p[2]).addTo(layer);
+      bounds.push([p[0], p[1]]);
+    });
+    layer.addTo(map);
+    var swatch = '<span style="display:inline-block;width:10px;height:10px;' +
+      'border-radius:50%;margin-right:4px;background:' + g.color + '"></span>';
+    overlays[swatch + g.label] = layer;
+  });
+
+  if (bounds.length) {
+    map.fitBounds(bounds, {padding: [24, 24], maxZoom: 12});
+  } else {
+    map.setView([27.8, -83.5], 6);  // Florida
+  }
+  L.control.layers(basemaps, overlays, {collapsed: spec.collapsed}).addTo(map);
+  L.control.scale({imperial: false}).addTo(map);
+})();
+</script>
+</section>
+<section id="qc-onland" class="level3">
+<h3 class="anchored" data-anchor-id="qc-onland">Points not on land</h3>
+<p class="qc-result"><span class="qc-badge">⚠️ Review</span> 6 of 62 station(s) on land (more than 0 m inland of the OBIS shoreline)</p><div class="sc-viz"><div class="sc-title">Stations flagged on land, by buffer</div><div class="sc-sub">check_onland(buffer =): a station is flagged when it lies more than the buffer inland of the OBIS shoreline. Coarse shorelines often put nearshore seagrass stations just 'inland'.</div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;0 m buffer&quot;, &quot;rows&quot;: [[&quot;6&quot;, &quot;stations flagged&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">0 m buffer</div><div class="sc-track"><span class="sc-bar" style="--f:1.0000"><span class="sc-seg" style="flex:6 1 0;background:#257de0"></span></span><span class="sc-val">6</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;100 m buffer&quot;, &quot;rows&quot;: [[&quot;0&quot;, &quot;stations flagged&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">100 m buffer</div><div class="sc-track"><span class="sc-bar" style="--f:0.0000"></span><span class="sc-val">0</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;250 m buffer&quot;, &quot;rows&quot;: [[&quot;0&quot;, &quot;stations flagged&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">250 m buffer</div><div class="sc-track"><span class="sc-bar" style="--f:0.0000"></span><span class="sc-val">0</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;500 m buffer&quot;, &quot;rows&quot;: [[&quot;0&quot;, &quot;stations flagged&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">500 m buffer</div><div class="sc-track"><span class="sc-bar" style="--f:0.0000"></span><span class="sc-val">0</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;1000 m buffer&quot;, &quot;rows&quot;: [[&quot;0&quot;, &quot;stations flagged&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">1000 m buffer</div><div class="sc-track"><span class="sc-bar" style="--f:0.0000"></span><span class="sc-val">0</span></div></div><details class="sc-table"><summary>Table view</summary>
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">buffer</th>
+<th data-quarto-table-cell-role="th">stations flagged</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 m buffer</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>100 m buffer</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>250 m buffer</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>500 m buffer</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>1000 m buffer</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</details></div>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">locality</th>
+<th data-quarto-table-cell-role="th">latitude</th>
+<th data-quarto-table-cell-role="th">longitude</th>
+<th data-quarto-table-cell-role="th">shore distance (m)</th>
+<th data-quarto-table-cell-role="th">bathymetry (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(blank)</td>
+<td>26.6727</td>
+<td>-81.8655</td>
+<td>-12</td>
+<td>-1</td>
+</tr>
+<tr class="even">
+<td>(blank)</td>
+<td>26.4842</td>
+<td>-82.0099</td>
+<td>-11</td>
+<td>-3</td>
+</tr>
+<tr class="odd">
+<td>(blank)</td>
+<td>26.5297</td>
+<td>-82.0226</td>
+<td>-10</td>
+<td>-3</td>
+</tr>
+<tr class="even">
+<td>Gasparilla Sound-Charlotte Harbor Aquatic Preserve</td>
+<td>26.7012</td>
+<td>-82.1217</td>
+<td>-10</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>(blank)</td>
+<td>26.4685</td>
+<td>-82.058</td>
+<td>-4</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>Pine Island Sound Aquatic Preserve</td>
+<td>26.5464</td>
+<td>-82.193</td>
+<td>-3</td>
+<td>-4</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="qc-depth" class="level3">
+<h3 class="anchored" data-anchor-id="qc-depth">Depths and bathymetry</h3>
+<p><code>check_depth</code> flags depths deeper than the OBIS bathymetry at the point plus a depth margin, which absorbs the coarse bathymetry grid in shallow water. It also flags negative depths offshore, and points with no bathymetry value (for example, latitude or longitude outside the grid).</p>
+<p>Depth field: <code>verbatimDepth</code> · depth margin: <strong>5 m</strong></p>
+<p class="qc-result"><span class="qc-badge">⏭️ Not run</span> no depth values recorded, nothing to check; 0 station(s) without bathymetry</p><div class="sc-viz"><div class="sc-title">Stations where any recorded depth would be flagged, by margin</div><div class="sc-sub">Stations whose bathymetry + margin is 0 m or less: the grid reports land or zero depth there, so any depth greater than 0 m would exceed it.</div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;0 m margin&quot;, &quot;rows&quot;: [[&quot;35&quot;, &quot;stations&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">0 m margin</div><div class="sc-track"><span class="sc-bar" style="--f:1.0000"><span class="sc-seg" style="flex:35 1 0;background:#257de0"></span></span><span class="sc-val">35</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;1 m margin&quot;, &quot;rows&quot;: [[&quot;35&quot;, &quot;stations&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">1 m margin</div><div class="sc-track"><span class="sc-bar" style="--f:1.0000"><span class="sc-seg" style="flex:35 1 0;background:#257de0"></span></span><span class="sc-val">35</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;2 m margin&quot;, &quot;rows&quot;: [[&quot;20&quot;, &quot;stations&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">2 m margin</div><div class="sc-track"><span class="sc-bar" style="--f:0.5714"><span class="sc-seg" style="flex:20 1 0;background:#257de0"></span></span><span class="sc-val">20</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;5 m margin&quot;, &quot;rows&quot;: [[&quot;0&quot;, &quot;stations&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">5 m margin</div><div class="sc-track"><span class="sc-bar" style="--f:0.0000"></span><span class="sc-val">0</span></div></div><div class="sc-row" tabindex="0" data-tip="{&quot;title&quot;: &quot;10 m margin&quot;, &quot;rows&quot;: [[&quot;0&quot;, &quot;stations&quot;, &quot;#257de0&quot;]]}"><div class="sc-name">10 m margin</div><div class="sc-track"><span class="sc-bar" style="--f:0.0000"></span><span class="sc-val">0</span></div></div><details class="sc-table"><summary>Table view</summary>
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">depth margin</th>
+<th data-quarto-table-cell-role="th">stations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 m margin</td>
+<td>35</td>
+</tr>
+<tr class="even">
+<td>1 m margin</td>
+<td>35</td>
+</tr>
+<tr class="odd">
+<td>2 m margin</td>
+<td>20</td>
+</tr>
+<tr class="even">
+<td>5 m margin</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>10 m margin</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</details></div><div class="sc-viz"><div class="sc-title">OBIS bathymetry at each station</div><div class="sc-sub">Metres below sea level; negative values are above sea level on the bathymetry grid.</div><div class="sc-hist"><div class="sc-yaxis"><span style="bottom:0.00%">0</span><span style="bottom:33.33%">10</span><span style="bottom:66.67%">20</span><span style="bottom:100.00%">30</span></div><div class="sc-plot"><div class="sc-grid" style="bottom:33.33%"></div><div class="sc-grid" style="bottom:66.67%"></div><div class="sc-grid" style="bottom:100.00%"></div><div class="sc-cols"><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value -4 m&quot;, &quot;rows&quot;: [[&quot;4&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;6.5%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:13.33%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value -3 m&quot;, &quot;rows&quot;: [[&quot;9&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;14.5%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:30.00%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value -2 m&quot;, &quot;rows&quot;: [[&quot;7&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;11.3%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:23.33%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value -1 m&quot;, &quot;rows&quot;: [[&quot;15&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;24.2%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:50.00%"></div></div><div class="sc-colwrap" tabindex="0" data-tip="{&quot;title&quot;: &quot;value 2 m&quot;, &quot;rows&quot;: [[&quot;27&quot;, &quot;rows&quot;, &quot;#257de0&quot;], [&quot;43.5%&quot;, &quot;of numeric values&quot;]]}"><div class="sc-col" style="--c:#257de0;height:90.00%"></div></div></div></div><div class="sc-xlabels"><span>-4</span><span>-3</span><span>-2</span><span>-1</span><span>2</span></div><div class="sc-xtitle">distinct values (m)</div></div></div>
+</section>
+<section id="qc-dates" class="level3">
+<h3 class="anchored" data-anchor-id="qc-dates">Dates follow ISO 8601</h3>
+<p class="qc-result"><span class="qc-badge">✅ Pass</span> 13601 of 13601 eventDate value(s) are valid ISO 8601; 0 blank, 0 invalid, 0 in the future, 0 disagree with year/month</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">eventDate form</th>
+<th data-quarto-table-cell-role="th">events</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>date (YYYY-MM-DD)</td>
+<td>13,601</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="qc-identifiers" class="level3">
+<h3 class="anchored" data-anchor-id="qc-identifiers">Measurement and parent identifiers</h3>
+<p>Every measurementID must be present and unique, and every parentEventID must be an eventID. Duplicate eventIDs and occurrenceIDs are checked in DarwinCore_quickCheck.</p>
+<p class="qc-result"><span class="qc-badge">✅ Pass</span> measurementID present and unique; no parentEventID (flat event hierarchy)</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">table</th>
+<th data-quarto-table-cell-role="th">identifier</th>
+<th data-quarto-table-cell-role="th">rows</th>
+<th data-quarto-table-cell-role="th">blank</th>
+<th data-quarto-table-cell-role="th">distinct</th>
+<th data-quarto-table-cell-role="th">duplicated</th>
+<th data-quarto-table-cell-role="th">examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>emof</td>
+<td><code>measurementID</code></td>
+<td>28,269</td>
+<td>0</td>
+<td>28,269</td>
+<td>0</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>No <code>parentEventID</code> column: every event is a top-level sampling event, so there is no hierarchy to cross-check.</p>
+</section>
+<section id="qc-extension_eventids" class="level3">
+<h3 class="anchored" data-anchor-id="qc-extension_eventids">Extension identifiers</h3>
+<p>Every eventID in the Occurrence and eMoF extensions must exist in the Event core, and every eMoF occurrenceID in the Occurrence extension.</p>
+<p class="qc-result"><span class="qc-badge">✅ Pass</span> every extension eventID / occurrenceID matches a core record</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">extension key</th>
+<th data-quarto-table-cell-role="th">must match</th>
+<th data-quarto-table-cell-role="th">rows with a value</th>
+<th data-quarto-table-cell-role="th">unmatched</th>
+<th data-quarto-table-cell-role="th">examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>occurrence.<code>eventID</code></td>
+<td>event</td>
+<td>13,725</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>emof.<code>eventID</code></td>
+<td>event</td>
+<td>28,269</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>emof.<code>occurrenceID</code></td>
+<td>occurrence</td>
+<td>13,731</td>
+<td>0</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="darwincore_quickcheck" class="level2">
+<h2 class="anchored" data-anchor-id="darwincore_quickcheck">DarwinCore_quickCheck</h2>
+<p>The checks of the <a href="https://mathewbiddle.github.io/DarwinCore_quickCheck/">Darwin Core Checker</a> (<a href="https://github.com/mathewbiddle/DarwinCore_quickCheck">DarwinCore_quickCheck</a>), run on the archive tables and laid out like its output: a results table, then a summary of each loaded table. The last two rows, merge tables and Darwin Core terms, come from the project’s notebook rather than its web page. Scientific names are looked up in WoRMS by name, as the web checker does; the <a href="#qc-taxa">taxon check</a> above uses each record’s LSID instead.</p>
+<section id="results" class="level3">
+<h3 class="anchored" data-anchor-id="results">Results:</h3>
+<table class="table table-sm qc-table quickcheck-results caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr id="qc-quick-event_required" class="odd">
+<th data-quarto-table-cell-role="th" scope="row">Required columns</th>
+<td>✅ Passed required columns!</td>
+</tr>
+<tr id="qc-quick-event_dupes" class="even">
+<th data-quarto-table-cell-role="th" scope="row">Duplicate eventIDs</th>
+<td>✅ No duplicate eventIDs!</td>
+</tr>
+<tr id="qc-quick-occurrence_required" class="odd">
+<th data-quarto-table-cell-role="th" scope="row">Required occur columns</th>
+<td>✅ Passed required columns!</td>
+</tr>
+<tr id="qc-quick-occurrence_dupes" class="even">
+<th data-quarto-table-cell-role="th" scope="row">Duplicate occurrenceIDs</th>
+<td>✅ No duplicate occurrenceIDs!</td>
+</tr>
+<tr id="qc-quick-emof_required" class="odd">
+<th data-quarto-table-cell-role="th" scope="row">Required emof columns</th>
+<td>✅ Passed required columns!</td>
+</tr>
+<tr id="qc-quick-event_nulls" class="even">
+<th data-quarto-table-cell-role="th" scope="row">Check event null values</th>
+<td>⚠️ Columns ['locality', 'verbatimDepth'] have missing values.</td>
+</tr>
+<tr id="qc-quick-occurrence_nulls" class="odd">
+<th data-quarto-table-cell-role="th" scope="row">Check occurrence null values</th>
+<td>⚠️ Columns ['scientificNameID', 'vernacularName', 'taxonID', 'occurrenceRemarks', 'recordedBy', 'identifiedBy', 'identificationQualifier'] have missing values.</td>
+</tr>
+<tr id="qc-quick-emof_nulls" class="even">
+<th data-quarto-table-cell-role="th" scope="row">Check emof null values</th>
+<td>⚠️ Columns ['occurrenceID', 'measurementValue', 'measurementAccuracy', 'measurementDeterminedBy', 'measurementValueID'] have missing values.</td>
+</tr>
+<tr id="qc-quick-latitude" class="odd">
+<th data-quarto-table-cell-role="th" scope="row">Check latitude</th>
+<td>✅ Passed `decimalLatitude` bounds!</td>
+</tr>
+<tr id="qc-quick-longitude" class="even">
+<th data-quarto-table-cell-role="th" scope="row">Check longitude</th>
+<td>✅ Passed `decimalLongitude` bounds!</td>
+</tr>
+<tr id="qc-quick-depth" class="odd">
+<th data-quarto-table-cell-role="th" scope="row">Check depth consistency</th>
+<td>⚠️ No depth information found (minimumDepthInMeters/maximumDepthInMeters).</td>
+</tr>
+<tr id="qc-quick-scientific_names" class="even">
+<th data-quarto-table-cell-role="th" scope="row">Check scientific names</th>
+<td>⚠️ response.status_code=204 for name='Hydrilla verticillata'.<br>
+⚠️ response.status_code=204 for name='Vallisneria americana'.</td>
+</tr>
+<tr id="qc-quick-merge" class="odd">
+<th data-quarto-table-cell-role="th" scope="row">Merge tables</th>
+<td>✅ 28,269 of 28,269 measurement rows flatten into one event + occurrence + measurement record</td>
+</tr>
+<tr id="qc-quick-terms" class="even">
+<th data-quarto-table-cell-role="th" scope="row">Check Darwin Core terms</th>
+<td>✅ 46 of 49 meta.xml column(s) are current Darwin Core terms; 0 unknown or deprecated</td>
+</tr>
+</tbody>
+</table>
+<details class="sample-records quickcheck-frames"><summary>Summary of Loaded DataFrames</summary><div class="sample-scroll"><h4 class="anchored">Event</h4><p>Rows: 13,601 | Columns: 16</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">unique</th>
+<th data-quarto-table-cell-role="th">top</th>
+<th data-quarto-table-cell-role="th">freq</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">5%</th>
+<th data-quarto-table-cell-role="th">25%</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">75%</th>
+<th data-quarto-table-cell-role="th">95%</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>eventID</code></td>
+<td>13,601</td>
+<td>13,601</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52</td>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>eventDate</code></td>
+<td>13,601</td>
+<td>877</td>
+<td>1998-07-24</td>
+<td>85</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>year</code></td>
+<td>13,601</td>
+<td>28</td>
+<td>2003</td>
+<td>761</td>
+<td>1998</td>
+<td>1999</td>
+<td>2004</td>
+<td>2012</td>
+<td>2018</td>
+<td>2024</td>
+<td>2025</td>
+</tr>
+<tr class="even">
+<td><code>month</code></td>
+<td>13,601</td>
+<td>12</td>
+<td>8</td>
+<td>3,430</td>
+<td>1</td>
+<td>2</td>
+<td>8</td>
+<td>9</td>
+<td>10</td>
+<td>11</td>
+<td>12</td>
+</tr>
+<tr class="odd">
+<td><code>samplingProtocol</code></td>
+<td>13,601</td>
+<td>1</td>
+<td>Braun-Blanquet percent-cover quadrat; fixed 1 m x 1 m quadrat; regularly-spaced quadrats along shore-to-deep-edge transe</td>
+<td>13,601</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>sampleSizeValue</code></td>
+<td>13,601</td>
+<td>1</td>
+<td>1</td>
+<td>13,601</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><code>sampleSizeUnit</code></td>
+<td>13,601</td>
+<td>1</td>
+<td>square metre</td>
+<td>13,601</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>habitat</code></td>
+<td>13,601</td>
+<td>1</td>
+<td>Submerged Aquatic Vegetation</td>
+<td>13,601</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>decimalLatitude</code></td>
+<td>13,601</td>
+<td>62</td>
+<td>26.51696</td>
+<td>1,094</td>
+<td>26.4581</td>
+<td>26.4777</td>
+<td>26.5297</td>
+<td>26.7391</td>
+<td>26.87</td>
+<td>26.9608</td>
+<td>27.0053</td>
+</tr>
+<tr class="even">
+<td><code>decimalLongitude</code></td>
+<td>13,601</td>
+<td>62</td>
+<td>-82.05627</td>
+<td>1,094</td>
+<td>-82.4</td>
+<td>-82.3493</td>
+<td>-82.1836</td>
+<td>-82.0938</td>
+<td>-82.0563</td>
+<td>-81.939</td>
+<td>-81.8297</td>
+</tr>
+<tr class="odd">
+<td><code>geodeticDatum</code></td>
+<td>13,601</td>
+<td>1</td>
+<td>WGS84</td>
+<td>13,601</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>countryCode</code></td>
+<td>13,601</td>
+<td>1</td>
+<td>US</td>
+<td>13,601</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>stateProvince</code></td>
+<td>13,601</td>
+<td>1</td>
+<td>Florida</td>
+<td>13,601</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>locality</code></td>
+<td>9,656</td>
+<td>5</td>
+<td>Gasparilla Sound-Charlotte Harbor Aquatic Preserve</td>
+<td>4,601</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>verbatimDepth</code></td>
+<td>0</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>eventRemarks</code></td>
+<td>13,601</td>
+<td>3,415</td>
+<td>station=SC03; quadrat=50; QAQC=1Q/7Q,7Q</td>
+<td>98</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 class="anchored">Occurrence</h4><p>Rows: 13,725 | Columns: 19</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">unique</th>
+<th data-quarto-table-cell-role="th">top</th>
+<th data-quarto-table-cell-role="th">freq</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">5%</th>
+<th data-quarto-table-cell-role="th">25%</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">75%</th>
+<th data-quarto-table-cell-role="th">95%</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>occurrenceID</code></td>
+<td>13,725</td>
+<td>13,725</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52:5157</td>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>eventID</code></td>
+<td>13,725</td>
+<td>10,888</td>
+<td>urn:seacar:event:570:SC02:2023-08-22:50</td>
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>basisOfRecord</code></td>
+<td>13,725</td>
+<td>1</td>
+<td>HumanObservation</td>
+<td>13,725</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>occurrenceStatus</code></td>
+<td>13,725</td>
+<td>1</td>
+<td>present</td>
+<td>13,725</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>scientificName</code></td>
+<td>13,725</td>
+<td>15</td>
+<td>Halodule wrightii</td>
+<td>7,951</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>scientificNameID</code></td>
+<td>13,573</td>
+<td>14</td>
+<td>urn:lsid:marinespecies.org:taxname:208925</td>
+<td>7,951</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>taxonRank</code></td>
+<td>13,725</td>
+<td>2</td>
+<td>species</td>
+<td>13,639</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>kingdom</code></td>
+<td>13,725</td>
+<td>2</td>
+<td>Plantae</td>
+<td>13,722</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>phylum</code></td>
+<td>13,725</td>
+<td>3</td>
+<td>Tracheophyta</td>
+<td>13,585</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>class</code></td>
+<td>13,725</td>
+<td>3</td>
+<td>Magnoliopsida</td>
+<td>13,585</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>order</code></td>
+<td>13,725</td>
+<td>3</td>
+<td>Alismatales</td>
+<td>13,585</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>family</code></td>
+<td>13,725</td>
+<td>6</td>
+<td>Cymodoceaceae</td>
+<td>9,183</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>genus</code></td>
+<td>13,725</td>
+<td>10</td>
+<td>Halodule</td>
+<td>7,951</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>vernacularName</code></td>
+<td>13,537</td>
+<td>8</td>
+<td>Shoalweed</td>
+<td>7,951</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>taxonID</code></td>
+<td>0</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>occurrenceRemarks</code></td>
+<td>140</td>
+<td>1</td>
+<td>Attached</td>
+<td>140</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>recordedBy</code></td>
+<td>0</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>identifiedBy</code></td>
+<td>0</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>identificationQualifier</code></td>
+<td>86</td>
+<td>2</td>
+<td>sp.</td>
+<td>48</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4 class="anchored">EMOF</h4><p>Rows: 28,269 | Columns: 14</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">unique</th>
+<th data-quarto-table-cell-role="th">top</th>
+<th data-quarto-table-cell-role="th">freq</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">5%</th>
+<th data-quarto-table-cell-role="th">25%</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">75%</th>
+<th data-quarto-table-cell-role="th">95%</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>measurementID</code></td>
+<td>28,269</td>
+<td>28,269</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52:S5157:P21</td>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>eventID</code></td>
+<td>28,269</td>
+<td>13,312</td>
+<td>urn:seacar:event:570:MC05:2008-08-26:250</td>
+<td>6</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>occurrenceID</code></td>
+<td>13,731</td>
+<td>13,725</td>
+<td>urn:seacar:event:570:PI09:2003-09-11:150:4963</td>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>measurementType</code></td>
+<td>28,269</td>
+<td>2</td>
+<td>percentCover</td>
+<td>25,544</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>measurementValue</code></td>
+<td>28,268</td>
+<td>8</td>
+<td>2.5</td>
+<td>7,028</td>
+<td>0</td>
+<td>0</td>
+<td>0.5</td>
+<td>2.5</td>
+<td>15</td>
+<td>88</td>
+<td>88</td>
+</tr>
+<tr class="even">
+<td><code>measurementUnit</code></td>
+<td>28,269</td>
+<td>1</td>
+<td>Percent</td>
+<td>28,269</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>measurementMethod</code></td>
+<td>28,269</td>
+<td>1</td>
+<td>Braun-Blanquet cover-abundance scale; midpoint percentCover conversion (raw class kept in measurementRemarks)</td>
+<td>28,269</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>measurementRemarks</code></td>
+<td>28,269</td>
+<td>32</td>
+<td>Braun-Blanquet class 1; QAQC 7Q - No defined thresholds for this parameter</td>
+<td>3,781</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>measurementAccuracy</code></td>
+<td>18,929</td>
+<td>3</td>
+<td>2.5</td>
+<td>7,028</td>
+<td>2.5</td>
+<td>2.5</td>
+<td>2.5</td>
+<td>10</td>
+<td>12.5</td>
+<td>12.5</td>
+<td>12.5</td>
+</tr>
+<tr class="even">
+<td><code>measurementDeterminedBy</code></td>
+<td>0</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>measurementDeterminedDate</code></td>
+<td>28,269</td>
+<td>877</td>
+<td>1998-07-24</td>
+<td>158</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>measurementValueID</code></td>
+<td>0</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>measurementTypeID</code></td>
+<td>28,269</td>
+<td>1</td>
+<td>https://vocab.nerc.ac.uk/collection/P01/current/PCOV7736/</td>
+<td>28,269</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>measurementUnitID</code></td>
+<td>28,269</td>
+<td>1</td>
+<td>https://vocab.nerc.ac.uk/collection/P06/current/UPCT/</td>
+<td>28,269</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div></details>
+</section>
+<section id="qc-flatten" class="level3">
+<h3 class="anchored" data-anchor-id="qc-flatten">Merge tables</h3>
+<p>Joining Event → Occurrence → eMoF one-to-many should give exactly one row per measurement. Occurrence-level measurements join on occurrenceID and must share their occurrence’s eventID; event-level measurements join on eventID.</p>
+<p class="qc-result"><span class="qc-badge">✅ Pass</span> 28,269 of 28,269 measurement rows flatten into one event + occurrence + measurement record</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">join</th>
+<th data-quarto-table-cell-role="th">rows</th>
+<th data-quarto-table-cell-role="th">result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>event → occurrence on eventID</td>
+<td>13,725</td>
+<td>✅ one-to-many</td>
+</tr>
+<tr class="even">
+<td>occurrence → eMoF on occurrenceID</td>
+<td>13,731</td>
+<td>✅ one-to-many</td>
+</tr>
+<tr class="odd">
+<td>event → event-level eMoF on eventID</td>
+<td>14,538</td>
+<td>✅ one-to-many</td>
+</tr>
+<tr class="even">
+<td><strong>flattened records</strong></td>
+<td><strong>28,269</strong></td>
+<td>eMoF has 28,269 rows ✅</td>
+</tr>
+</tbody>
+</table>
+<div id="64bdd18a" class="cell" data-execution_count="27">
+<div class="cell-output cell-output-display">
+<style type="text/css">
+</style>
+
+<table id="T_62697" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th id="T_62697_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">link</th>
+<th id="T_62697_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td id="T_62697_row0_col0" class="data row0 col0">Events with occurrences</td>
+<td id="T_62697_row0_col1" class="data row0 col1">10,888</td>
+</tr>
+<tr class="even">
+<td id="T_62697_row1_col0" class="data row1 col0">Events without occurrences</td>
+<td id="T_62697_row1_col1" class="data row1 col1">2,713</td>
+</tr>
+<tr class="odd">
+<td id="T_62697_row2_col0" class="data row2 col0">Events with measurements</td>
+<td id="T_62697_row2_col1" class="data row2 col1">13,312</td>
+</tr>
+<tr class="even">
+<td id="T_62697_row3_col0" class="data row3 col0">Events without measurements</td>
+<td id="T_62697_row3_col1" class="data row3 col1">289</td>
+</tr>
+<tr class="odd">
+<td id="T_62697_row4_col0" class="data row4 col0">Occurrences with measurements</td>
+<td id="T_62697_row4_col1" class="data row4 col1">13,725</td>
+</tr>
+<tr class="even">
+<td id="T_62697_row5_col0" class="data row5 col0">Occurrences without measurements</td>
+<td id="T_62697_row5_col1" class="data row5 col1">0</td>
+</tr>
+<tr class="odd">
+<td id="T_62697_row6_col0" class="data row6 col0">Measurements linked to occurrences</td>
+<td id="T_62697_row6_col1" class="data row6 col1">13,731</td>
+</tr>
+<tr class="even">
+<td id="T_62697_row7_col0" class="data row7 col0">Measurements linked to events only</td>
+<td id="T_62697_row7_col1" class="data row7 col1">14,538</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="qc-terms" class="level3">
+<h3 class="anchored" data-anchor-id="qc-terms">Check Darwin Core terms</h3>
+<p>Every term in <code>meta.xml</code> should be in the <a href="https://dwc.tdwg.org/list/">TDWG Darwin Core term list</a> and not deprecated.</p>
+<p class="qc-result"><span class="qc-badge">✅ Pass</span> 46 of 49 meta.xml column(s) are current Darwin Core terms; 0 unknown or deprecated</p>
+<table class="table table-sm qc-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">result</th>
+<th data-quarto-table-cell-role="th">file</th>
+<th data-quarto-table-cell-role="th">term</th>
+<th data-quarto-table-cell-role="th">issue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="qc-badge">⏭️ Not run</span></td>
+<td>extendedmeasurementorfact.txt</td>
+<td><code>http://rs.iobis.org/obis/terms/measurementValueID</code></td>
+<td>not a Darwin Core namespace term; not checked</td>
+</tr>
+<tr class="even">
+<td><span class="qc-badge">⏭️ Not run</span></td>
+<td>extendedmeasurementorfact.txt</td>
+<td><code>http://rs.iobis.org/obis/terms/measurementTypeID</code></td>
+<td>not a Darwin Core namespace term; not checked</td>
+</tr>
+<tr class="odd">
+<td><span class="qc-badge">⏭️ Not run</span></td>
+<td>extendedmeasurementorfact.txt</td>
+<td><code>http://rs.iobis.org/obis/terms/measurementUnitID</code></td>
+<td>not a Darwin Core namespace term; not checked</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="archive-files-and-eml-metadata" class="level2">
+<h2 class="anchored" data-anchor-id="archive-files-and-eml-metadata">Archive files and EML metadata</h2>
+<div id="e8b3212d" class="cell" data-execution_count="29">
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">file</th>
+<th data-quarto-table-cell-role="th">rows</th>
+<th data-quarto-table-cell-role="th">size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>event.txt</td>
+<td>13,601</td>
+<td>5.0 MB</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>occurrence.txt</td>
+<td>13,725</td>
+<td>3.5 MB</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>extendedmeasurementorfact.txt</td>
+<td>28,269</td>
+<td>12.4 MB</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>meta.xml</td>
+<td>—</td>
+<td>4.4 KB</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>eml.xml</td>
+<td>—</td>
+<td>6.1 KB</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Zip entries: eml.xml, event.txt, extendedmeasurementorfact.txt, meta.xml, occurrence.txt</code></pre>
+</div>
+</div>
+<p><strong>EML title:</strong> Charlotte Harbor Seagrass Monitoring</p>
+<p><strong>EML package ID:</strong> <code>urn:seacar:dataset:570:20261211</code></p>
+<p><strong>EML publication date:</strong> 2026-12-11</p>
+<p><strong>Keywords:</strong> seagrass, submerged aquatic vegetation, Braun-Blanquet, percent cover, Charlotte Harbor, Florida, SEACAR, Darwin Core, Cape Haze AP, Gasparilla Sound-Charlotte Harbor AP, Lemon Bay AP, Matlacha Pass AP, Pine Island Sound AP</p>
+<blockquote class="blockquote">
+<p>Florida Department of Environmental Protection (DEP), Office of Resilience and Coastal Protection (RCP), Charlotte Harbor Aquatic Preserves. (2025). Charlotte Harbor Seagrass Monitoring. Updated 03/23/2026. Distributed by: SEACAR Data Discovery Interface, Office of Resilience and Coastal Protection, Florida Department of Environmental Protection. https://data.florida-seacar.org/programs/details/570</p>
+</blockquote>
+<div id="b67e3f50" class="cell" data-execution_count="31">
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">organization</th>
+<th data-quarto-table-cell-role="th">role</th>
+<th data-quarto-table-cell-role="th">email</th>
+<th data-quarto-table-cell-role="th">phone</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Melynda Brown</td>
+<td></td>
+<td>Southwest Florida Aquatic Preserves Manager</td>
+<td>Melynda.A.Brown@FloridaDEP.gov</td>
+<td></td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Arielle Taylor-Manges</td>
+<td></td>
+<td>Environmental Specialist III</td>
+<td>Arielle.TaylorManges@FloridaDEP.gov</td>
+<td></td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Florida Department of Environmental Protection...</td>
+<td>Florida Department of Environmental Protection...</td>
+<td>owner</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="sample-records" class="level2">
+<h2 class="anchored" data-anchor-id="sample-records">Sample records</h2>
+<p>The first few rows of each archive table, every column, as they will be published. Expand a table to see them.</p>
+<details class="sample-records"><summary>Event: first 3 of 13,601 records, 16 columns</summary><div class="sample-scroll">
+<table class="table table-sm qc-table sample-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" scope="col">Column</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 1</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 2</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>eventID</code></th>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:0</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:25</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>eventDate</code></th>
+<td>2000-12-11</td>
+<td>2000-12-11</td>
+<td>2000-12-11</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>year</code></th>
+<td>2000</td>
+<td>2000</td>
+<td>2000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>month</code></th>
+<td>12</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>samplingProtocol</code></th>
+<td>Braun-Blanquet percent-cover quadrat; fixed 1 m x 1 m quadrat; regularly-spaced quadrats along shore-to-deep-edge transects; percent cover by species plus total seagrass</td>
+<td>Braun-Blanquet percent-cover quadrat; fixed 1 m x 1 m quadrat; regularly-spaced quadrats along shore-to-deep-edge transects; percent cover by species plus total seagrass</td>
+<td>Braun-Blanquet percent-cover quadrat; fixed 1 m x 1 m quadrat; regularly-spaced quadrats along shore-to-deep-edge transects; percent cover by species plus total seagrass</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>sampleSizeValue</code></th>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>sampleSizeUnit</code></th>
+<td>square metre</td>
+<td>square metre</td>
+<td>square metre</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>habitat</code></th>
+<td>Submerged Aquatic Vegetation</td>
+<td>Submerged Aquatic Vegetation</td>
+<td>Submerged Aquatic Vegetation</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>decimalLatitude</code></th>
+<td>26.689583</td>
+<td>26.689583</td>
+<td>26.689583</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>decimalLongitude</code></th>
+<td>-81.8297222</td>
+<td>-81.8297222</td>
+<td>-81.8297222</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>geodeticDatum</code></th>
+<td>WGS84</td>
+<td>WGS84</td>
+<td>WGS84</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>countryCode</code></th>
+<td>US</td>
+<td>US</td>
+<td>US</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>stateProvince</code></th>
+<td>Florida</td>
+<td>Florida</td>
+<td>Florida</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>locality</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>verbatimDepth</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>eventRemarks</code></th>
+<td>station=CR01; quadrat=-0.52; QAQC=1Q/7Q,7Q</td>
+<td>station=CR01; quadrat=0; QAQC=1Q/7Q,7Q</td>
+<td>station=CR01; quadrat=25; QAQC=1Q/7Q,7Q</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+<details class="sample-records"><summary>Occurrence: first 3 of 13,725 records, 19 columns</summary><div class="sample-scroll">
+<table class="table table-sm qc-table sample-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" scope="col">Column</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 1</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 2</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>occurrenceID</code></th>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52:5157</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:0:5157</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:25:5157</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>eventID</code></th>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:0</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:25</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>basisOfRecord</code></th>
+<td>HumanObservation</td>
+<td>HumanObservation</td>
+<td>HumanObservation</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>occurrenceStatus</code></th>
+<td>present</td>
+<td>present</td>
+<td>present</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>scientificName</code></th>
+<td>Vallisneria americana</td>
+<td>Vallisneria americana</td>
+<td>Vallisneria americana</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>scientificNameID</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>taxonRank</code></th>
+<td>species</td>
+<td>species</td>
+<td>species</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>kingdom</code></th>
+<td>Plantae</td>
+<td>Plantae</td>
+<td>Plantae</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>phylum</code></th>
+<td>Tracheophyta</td>
+<td>Tracheophyta</td>
+<td>Tracheophyta</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>class</code></th>
+<td>Magnoliopsida</td>
+<td>Magnoliopsida</td>
+<td>Magnoliopsida</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>order</code></th>
+<td>Alismatales</td>
+<td>Alismatales</td>
+<td>Alismatales</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>family</code></th>
+<td>Hydrocharitaceae</td>
+<td>Hydrocharitaceae</td>
+<td>Hydrocharitaceae</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>genus</code></th>
+<td>Vallisneria</td>
+<td>Vallisneria</td>
+<td>Vallisneria</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>vernacularName</code></th>
+<td>Tapegrass; American Eelgrass</td>
+<td>Tapegrass; American Eelgrass</td>
+<td>Tapegrass; American Eelgrass</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>taxonID</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>occurrenceRemarks</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>recordedBy</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>identifiedBy</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>identificationQualifier</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+<details class="sample-records"><summary>eMoF: first 3 of 28,269 records, 14 columns</summary><div class="sample-scroll">
+<table class="table table-sm qc-table sample-table caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" scope="col">Column</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 1</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 2</th>
+<th data-quarto-table-cell-role="th" scope="col">Record 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementID</code></th>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52:S5157:P21</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52:S15472:P21</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:0:S5157:P21</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>eventID</code></th>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>occurrenceID</code></th>
+<td>urn:seacar:event:570:CR01:2000-12-11:-0.52:5157</td>
+<td class="blank">—</td>
+<td>urn:seacar:event:570:CR01:2000-12-11:0:5157</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementType</code></th>
+<td>percentCover</td>
+<td>percentCover</td>
+<td>percentCover</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementValue</code></th>
+<td>0.5</td>
+<td>0.5</td>
+<td>0.5</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementUnit</code></th>
+<td>Percent</td>
+<td>Percent</td>
+<td>Percent</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementMethod</code></th>
+<td>Braun-Blanquet cover-abundance scale; midpoint percentCover conversion (raw class kept in measurementRemarks)</td>
+<td>Braun-Blanquet cover-abundance scale; midpoint percentCover conversion (raw class kept in measurementRemarks)</td>
+<td>Braun-Blanquet cover-abundance scale; midpoint percentCover conversion (raw class kept in measurementRemarks)</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementRemarks</code></th>
+<td>Braun-Blanquet class 0.5; QAQC 7Q - No defined thresholds for this parameter</td>
+<td>Total seagrass; Braun-Blanquet class 0.5; QAQC 7Q - No defined thresholds for this parameter</td>
+<td>Braun-Blanquet class 0.5; QAQC 7Q - No defined thresholds for this parameter</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementAccuracy</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementDeterminedBy</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementDeterminedDate</code></th>
+<td>2000-12-11</td>
+<td>2000-12-11</td>
+<td>2000-12-11</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementValueID</code></th>
+<td class="blank">—</td>
+<td class="blank">—</td>
+<td class="blank">—</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementTypeID</code></th>
+<td>https://vocab.nerc.ac.uk/collection/P01/current/PCOV7736/</td>
+<td>https://vocab.nerc.ac.uk/collection/P01/current/PCOV7736/</td>
+<td>https://vocab.nerc.ac.uk/collection/P01/current/PCOV7736/</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th" scope="row"><code>measurementUnitID</code></th>
+<td>https://vocab.nerc.ac.uk/collection/P06/current/UPCT/</td>
+<td>https://vocab.nerc.ac.uk/collection/P06/current/UPCT/</td>
+<td>https://vocab.nerc.ac.uk/collection/P06/current/UPCT/</td>
+</tr>
+</tbody>
+</table>
+</div></details>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
