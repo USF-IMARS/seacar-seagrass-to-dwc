@@ -1,0 +1,30 @@
+# Fetched source data and everything derived from it (regenerable)
+data/
+transformations/*/output/
+transformations/*/error.log
+archives/*/archive/
+
+# Report site intermediates: bundles are regenerated locally; only rendered
+# HTML ships to GitHub Pages (via `make deploy`), never the data behind it
+report/bundles/
+report/reports/
+report/_site/
+report/.quarto/
+report/*/downloads/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+
+# Quarto
+*.html.md
+.quarto/
+
+# Scratch
+notes~
+*.log
